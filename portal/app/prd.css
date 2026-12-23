@@ -179,3 +179,80 @@ html:has(dialog[open]){overflow:hidden}
 }
 @media(max-width:1050px) and (max-height:480px){header:has(+ main :is(input,textarea,select):focus){position:static}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+/* Decorative footage stays behind the portrait and public service links. */
+.flagsFilm,.mast::before{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.flagsFilm{z-index:-3;object-fit:cover;object-position:center}
+.mast::before{content:"";z-index:-2;background:rgba(9,18,35,.44)}
+.mast .intro,.mast .intro p,.mast .intro small,.mast .intro .link{color:white;text-shadow:0 1px 4px #091223aa}
+.mast .intro .btn{text-shadow:none}
+.mast .intro h1:before{background:linear-gradient(90deg,#ff9933 33%,white 33% 66%,#4eda59 66%)}
+.mast .intro .link:hover{color:#ffda89}
+.mast .intro .outlineBtn{background:white}
+header nav>a.officeEntry:last-child{display:flex;align-items:center;gap:7px;border:1px solid #c6d8ca;background:#f1f8ee;color:#105b1a;padding:10px 14px;white-space:nowrap;border-radius:24px}
+@media(min-width:1271px) and (max-width:1410px){header nav{gap:14px;font-size:.87rem}}
+@media(max-width:1270px){header nav.open>a.officeEntry:last-child{margin-top:10px;border-radius:9px}}
+.filmToggle{position:absolute;bottom:18px;left:5%;z-index:1;display:grid;place-items:center;min-height:44px;width:44px;border-radius:50%;color:var(--navy);background:#ffffffed;border:1px solid #17255440;box-shadow:0 2px 10px #17255415}
+.filmToggle:hover{color:#096c08;background:white}
+@media(min-width:701px) and (max-width:1050px), (min-width:701px) and (max-height:520px){
+ .intro{padding-bottom:68px}
+ .filmToggle{bottom:12px}
+}
+@media(max-width:700px){
+ .flagsFilm{object-position:38% center}
+ .mast::before{background:rgba(9,18,35,.47)}
+ .filmToggle{bottom:14px;left:14px}
+}
+.adminShell{background:#f5f7f6;min-height:100dvh;color:#192e42}
+.access{display:grid;place-items:center;min-height:calc(100dvh - 10px);padding:32px 16px;background:linear-gradient(140deg,#fff3de,#fbfbf8 48%,#e4f1e7)}
+.loginPanel{display:grid;gap:30px;width:min(100%,460px);padding:clamp(24px,5vw,44px);background:white;border:1px solid #dce3dd;border-radius:22px;box-shadow:0 20px 64px #1b352012;min-width:0}
+.officeBrand,.accessFoot,.accessFoot>*,.topActions,.topActions>*,.officeTop,.workspaceTitle,.statGrid span,.office aside button{display:flex;align-items:center;gap:9px}
+.officeBrand{font-weight:700;font-size:1.15rem;letter-spacing:-.025em}
+.officeBrand svg{color:#106537}
+.officeLabel{color:#14633e;font-weight:700;font-size:.73rem;letter-spacing:.13em;text-transform:uppercase}
+.loginPanel h1,.workspaceTitle h1{font:700 clamp(1.75rem,3vw,2.35rem)/1.14 Georgia,serif;letter-spacing:-.04em;margin:8px 0 12px}
+.loginPanel p{color:#536473}
+.loginPanel form{display:grid;gap:16px}
+.loginPanel input{margin-top:6px}
+.passField{position:relative}
+.passField button{position:absolute;right:3px;bottom:3px;display:grid;place-items:center}
+.passField input{padding-right:48px!important}
+.accessFoot,.officeTop,.workspaceTitle,.statGrid span{justify-content:space-between;flex-wrap:wrap}
+.accessFoot{font-size:.88rem;color:#506355;border-top:1px solid var(--line);padding-top:16px}
+.officeTop{padding:14px 4vw;background:white;border-bottom:1px solid var(--line)}
+.topActions{gap:24px;font-size:.9rem;font-weight:600}
+.topActions>span{color:#145537;background:#e5f3ea;border-radius:40px;padding:5px 14px;text-transform:capitalize}
+.adminShell .office{width:min(92%,1520px);margin:32px auto 0;padding-bottom:80px;gap:32px}
+.office #office-menu{padding:12px}
+.office #office-menu button{border-radius:8px;padding:12px;font-size:.94rem;font-weight:600;text-transform:none;gap:12px;min-width:0}
+.office #office-menu button:hover{background:#f4f7f2}
+.office #office-menu button.active{background:#105d39;color:white}
+.workspaceTitle{margin:4px 0 20px}
+.workspace .toolbar{margin:8px 0 20px}
+.workspace .toolbar input{flex:1 1 220px}
+.workspace .toolbar select{max-width:200px}
+.statGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin:0 0 32px}
+.statGrid button{display:grid;text-align:left;align-content:space-between;color:#172554;gap:15px;background:white;border:1px solid var(--line);border-radius:14px;padding:18px}
+.statGrid button:hover{border-color:#18734c}
+.statGrid span{font-size:.92rem;color:#445965;font-weight:600}
+.statGrid svg{color:#197646}
+.statGrid strong{font-size:2rem;line-height:1}
+.workspace>.picks{grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:32px}
+.workspace>.picks img{height:auto;aspect-ratio:1.4;object-fit:cover}
+@media(min-width:1051px){.office aside{position:sticky;top:15px;max-height:calc(100dvh - 30px);overflow:auto}}
+@media(max-width:1050px){.adminShell .office{gap:16px;margin-top:16px}.office>.drawerBtn{justify-self:start}.statGrid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:700px){
+ .officeTop{padding:14px 4vw 8px;gap:8px}
+ .topActions{justify-content:space-between;gap:6px;width:100%;font-size:.8rem;flex-wrap:wrap}
+ .topActions>span{padding:4px 8px}
+ .topActions>*{gap:4px}
+ .adminShell .office{width:92%}
+ .workspaceTitle{gap:0;margin-bottom:12px}
+ .statGrid,.workspace>.picks{grid-template-columns:1fr 1fr;gap:10px}
+ .statGrid button{padding:14px}
+ .statGrid svg{display:none}
+ .workspace .toolbar select{max-width:100%}
+ .workspace .toolbar input{flex-basis:100%}
+ .office .toolbar .btn{font-size:.9rem}
+ .access{align-content:start;padding-top:9vh}
+ .loginPanel{gap:22px}
+}

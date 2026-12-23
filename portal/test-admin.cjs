@@ -1,0 +1,46 @@
+const {chromium}=require('playwright'),fs=require('fs'),assert=require('node:assert/strict'),sharp=require('sharp')
+const env=fs.readFileSync('.env.local','utf8')
+assert(env.includes('LOCAL_ONLY=1'))
+const baseURL='http://127.0.0.1:3000'
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+ const p=await b.newPage({baseURL,viewport:{width:1440,height:900}})
+ const errors=[]
+ p.on('pageerror',e=>errors.push(e.message))
+ p.setDefaultTimeout(8500)
+ const fit=async()=>assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
+ async function snap(name){await fit();const screenshot=await p.screenshot({path:'.local/'+name+'.png'});await sharp(screenshot).resize({width:790,withoutEnlargement:true}).toFile('.local/'+name+'-sm.png')}
+ const login=async key=>{
+ await p.locator('input[name=password]').fill(env.split(/\r?\n/).find(line=>line.startsWith(key+'=')).split('=')[1])
+ await p.getByRole('button',{name:'Sign in',exact:true}).click()
+ await p.locator('.officeTop').waitFor()
+ }
+ await p.goto('/')
+ await p.locator('nav .officeEntry').click()
+ await p.locator('input[name=password]').waitFor()
+ await snap('office-access')
+ await login('LOCAL_PASSWORD')
+ await p.locator('.statGrid').waitFor()
+ await p.waitForTimeout(800)
+ await snap('office-dashboard')
+ await p.locator('#office-menu button').filter({hasText:'Complaints'}).click()
+ assert.equal(await p.locator('.workspace select').count(),3)
+ await p.setViewportSize({width:360,height:800})
+ await fit()
+ await p.getByText('Office menu').click()
+ await p.locator('#office-menu button').filter({hasText:'Dashboard'}).click()
+ await snap('office-mobile')
+ await p.getByText('Sign out',{exact:true}).click()
+ await p.locator('input[name=password]').waitFor()
+ await p.goto('/admin?module=tickets')
+ await login('LOCAL_EDITOR_PASSWORD')
+ await p.getByText('Access denied').waitFor()
+ assert.equal(await p.locator('#office-menu button').filter({hasText:'Complaints'}).count(),0)
+ await p.getByText('Back to dashboard').click()
+ await p.locator('.statGrid').waitFor()
+ await fit()
+ assert.deepEqual(errors,[])
+ console.log('Navigation, admin login, filters, mobile drawer, sign out, restricted access OK')
+ }finally{await b.close()}
+})().catch(e=>{console.error(e);process.exitCode=1})
