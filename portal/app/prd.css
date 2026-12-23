@@ -1,0 +1,92 @@
+.intro h1{font:700 clamp(3.8rem,6.6vw,7.4rem)/1.04 Georgia,serif;letter-spacing:-.055em}
+.intro .link{display:flex;width:fit-content;margin-top:18px}
+.switch button{border-radius:50px;padding:7px 14px;min-height:44px}
+button,summary,.link,.hamb,.switch button{min-height:44px;min-width:44px}
+button:disabled{opacity:.57;cursor:default}
+summary{cursor:pointer;padding:10px 0;font-weight:600}
+input,textarea,select{font-size:1rem}textarea{min-height:130px}
+nav .drop{top:48px;min-width:260px}
+nav .drop a{padding:7px 0}
+header .switch{flex-shrink:0}
+main h1,main h2,main h3,main p,main button,main a,main label,footer a{overflow-wrap:anywhere}
+.aboutRow,.dual{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
+.aboutRow{align-items:center}
+.portraits{display:flex;gap:10px}
+.portraits img{max-height:300px;min-width:0;object-fit:contain;border-radius:20px;background:linear-gradient(160deg,#ffdfbc,#fff 55%,#d2eccb)}
+.sectionHead,.toolbar,.contactBlock{display:flex;align-items:center;gap:13px;flex-wrap:wrap;margin:16px 0}
+.sectionHead{justify-content:space-between}
+.sectionHead h2,.case h2{margin:0}
+.sectionHead{margin-bottom:28px}
+.sectionHead h2:before{content:'';display:block;width:64px;height:4px;background:linear-gradient(90deg,#138808 50%,#f93 50%);margin-bottom:18px}
+.portfolio,.issueGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin:25px 0}
+.post{display:flex;flex-direction:column;background:white;border-radius:20px;overflow:hidden;text-align:left;border:1px solid var(--line);padding-bottom:12px}
+.post img{width:100%;aspect-ratio:1.5;object-fit:cover}
+.post span,.post strong,.post p{padding:7px 22px}
+.post span{display:flex;align-items:center;gap:10px;color:#08670a;font-weight:600;margin-top:10px}
+.post strong{font:700 1.55rem/1.3 Georgia,serif}
+.post p,.rich{white-space:pre-line;overflow-wrap:anywhere;color:#3e495f;line-height:1.75}
+.rich p,.rich ul{margin:16px 0}.rich ul{list-style:disc;padding-inline-start:25px}
+.toolbar.filters button{border:1px solid #bbc9c1;background:white;border-radius:24px;padding:9px 16px}
+.toolbar.filters button[aria-pressed=true]{color:white;background:#126611}
+.viewer.single{grid-template-columns:1fr}
+.case{max-width:890px;margin:auto}
+.case .box{margin-top:18px;padding:clamp(16px,3vw,46px)}
+.case h2{font-size:clamp(1.7rem,3vw,2.6rem)}
+.issueGrid button{display:flex;align-items:center;gap:14px;padding:18px;border:1px solid #cfd9e0;border-radius:13px;text-align:left;font-weight:600}
+.issueGrid button:hover,.office aside button.active,.picks button:hover{background:#edf6ea;color:#085709}
+.issueGrid svg{flex-shrink:0;color:#137610}
+.error{color:#982619}
+.timeline{border-left:3px solid var(--green);margin:10px;padding-left:22px}
+.timeline li{position:relative;margin:15px 0}
+.timeline li:before{content:'';position:absolute;left:-30px;top:6px;width:13px;height:13px;background:#147511;border-radius:50%}
+.timeline li:last-child{background:#edf6ea;padding:12px}
+.office{display:grid;grid-template-columns:225px minmax(0,1fr);gap:26px}
+.office aside{display:flex;flex-direction:column;align-self:start;border-radius:14px;background:white;border:1px solid var(--line);padding:10px}
+.office aside button{text-align:left;text-transform:capitalize;font-weight:600;padding:10px 14px;border-radius:6px}
+.office .box{overflow-wrap:anywhere}
+.office .cards{grid-template-columns:repeat(auto-fill,minmax(min(225px,100%),1fr))}
+.office h2{font-size:2rem}
+.picks{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(148px,100%),1fr));gap:15px;margin:16px 0}
+.picks img{width:100%;height:130px;object-fit:cover;border-radius:10px}
+.picks button{font-size:1rem;text-align:left;padding:4px 8px}
+.savebar{background:white;padding:12px 0 calc(12px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}
+.drawerBtn{display:none}
+fieldset,form,article,.office .toolbar>*{min-width:0}
+.legacynav{display:none}
+html:lang(kn) .intro h1{font-size:clamp(2.8rem,4.9vw,5.7rem)}
+html:lang(kn) h1,html:lang(kn) h2,html:lang(kn) h3,html:lang(kn) .brand{letter-spacing:0;line-height:1.45}
+@media(max-width:1050px){.portfolio{grid-template-columns:repeat(2,minmax(0,1fr))}.intro h1{font-size:6.8vw}.office{grid-template-columns:minmax(0,1fr)}.office aside{display:none}.office aside.drawer{display:grid;grid-template-columns:1fr 1fr}.drawerBtn{display:inline-flex}.issueGrid{grid-template-columns:repeat(2,minmax(0,1fr))}.dual{grid-template-columns:1fr}}
+@media(max-width:700px){
+ .switch button{padding:4px 8px;font-size:.8rem}
+ .intro h1{font-size:clamp(2.6rem,12vw,4.5rem)}
+ .intro .link{margin:10px auto}
+ .intro .actions{flex-direction:column;max-width:360px;margin:22px auto 0}
+ .intro .actions .btn{font-size:1rem}
+ .leader{margin-top:-8vw;width:80%}
+ .aboutRow,.portfolio,.issueGrid{grid-template-columns:1fr}
+ .issueGrid{gap:8px;margin:0}
+ .issueGrid button{padding:11px}
+ .case .toolbar>*,.savebar>*{width:100%}
+ .brand{min-width:0;overflow-wrap:anywhere}
+ header>.wrap{width:96%;gap:4px}
+ .office .box,.case .box{padding:14px}
+ .office h2,.sectionHead h2{font-size:1.8rem}
+ .inner h1{font-size:2.3rem}
+ .sectionHead{gap:2px;margin:0 0 14px}
+ .switch{gap:0}
+ .picks{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .picks img{height:105px}
+ .toolbar{gap:8px}
+ .office .filters button{font-size:1rem}
+ .office aside.drawer{grid-template-columns:1fr}
+ .office fieldset{padding-bottom:env(safe-area-inset-bottom)}
+}
+@media(max-width:430px){header .brand span{display:none}.brand em{font-size:.7rem}.brand{font-size:.88rem}.hamb{display:grid;place-items:center}}
+@media(max-width:359px){.brand em{display:none}header .switch button{padding:3px 6px}}
+.intro h1{font-size:clamp(3rem,5.6vw,7rem);letter-spacing:-.045em}
+.intro h1:before{content:'';display:block;width:105px;background:linear-gradient(90deg,#138808 42%,#ff9933 42%);height:4px;margin:0 0 25px}
+.intro small:after{display:none}
+@media(max-width:700px){.intro h1{font-size:10.5vw}.intro h1:before{margin:0 auto 18px}html:lang(kn) .intro h1{font-size:9vw}}
+@media(min-width:701px){html:lang(kn) .intro h1{font-size:4.2vw}}
+
+
