@@ -16,7 +16,7 @@ export default function Complaints({kn,local,office}:{kn:boolean,local:boolean,o
  const track=t('Track My Complaint','ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ'),submit=t('Raise a Complaint','ದೂರು ಸಲ್ಲಿಸಿ')
  const labels=[t('Choose an issue','ಸಮಸ್ಯೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ'),t('Description & location','ವಿವರಣೆ ಮತ್ತು ಸ್ಥಳ'),t('Contact information','ಸಂಪರ್ಕ ಮಾಹಿತಿ'),t('Review your complaint','ದೂರನ್ನು ಪರಿಶೀಲಿಸಿ'),t('Complaint received','ದೂರು ಸ್ವೀಕರಿಸಲಾಗಿದೆ'),track,t('Verify your mobile','ಮೊಬೈಲ್ ಪರಿಶೀಲಿಸಿ'),t('Complaint timeline','ದೂರಿನ ಪ್ರಗತಿ')]
  function input(k:string,label:string,pattern?:string){
- return <label>{label}<input name={k} required={k!=='landmark'} inputMode={k==='mobile'||k==='code'?'numeric':'text'} maxLength={k==='mobile'?10:k==='code'?6:200} pattern={pattern} value={b[k]||''} onChange={e=>set(k,e.target.value)} onInvalid={()=>E(k)}/>{error===k&&<span className="error">{t('Check this field.','ಈ ವಿವರವನ್ನು ಪರಿಶೀಲಿಸಿ.')}</span>}</label>
+ return <label>{label}<input name={k} autoComplete={({mobile:'tel-national',name:'name',code:'one-time-code'} as Record<string,string>)[k]||'off'} autoCapitalize="none" spellCheck={false} enterKeyHint={k==='code'?'done':'next'} required={k!=='landmark'} inputMode={k==='mobile'||k==='code'?'numeric':'text'} maxLength={k==='mobile'?10:k==='code'?6:200} pattern={pattern} value={b[k]||''} onChange={e=>set(k,e.target.value)} onInvalid={()=>E(k)}/>{error===k&&<span className="error">{t('Check this field.','ಈ ವಿವರವನ್ನು ಪರಿಶೀಲಿಸಿ.')}</span>}</label>
  }
  async function send(action:string,choice=''){
  if(busy)return
@@ -46,7 +46,7 @@ export default function Complaints({kn,local,office}:{kn:boolean,local:boolean,o
  {input('ward',t('Location or ward','ಸ್ಥಳ ಅಥವಾ ವಾರ್ಡ್'))}<button type="button" className="link" onClick={locate}><LocateFixed/>{t('Use my location','ನನ್ನ ಸ್ಥಳ ಬಳಸಿ')}</button>
  {error==='gps'&&<p>{t('Enter a location manually.','ಸ್ಥಳವನ್ನು ನೀವೇ ನಮೂದಿಸಿ.')}</p>}
  {input('landmark',t('Nearby landmark (optional)','ಹತ್ತಿರದ ಗುರುತು (ಐಚ್ಛಿಕ)'))}
- <p>{t('Optional photo · up to 4 MB','ಐಚ್ಛಿಕ ಫೋಟೋ · 4 MB ವರೆಗೆ')}</p><div className="toolbar">{upload(true)}{upload(false)}</div>
+ <p>{t('Optional photo · up to 4 MB','ಐಚ್ಛಿಕ ಫೋಟೋ · 4 MB ವರೆಗೆ')}</p><div className="toolbar attachments">{upload(true)}{upload(false)}</div>
  {error==='file'&&t('Choose a smaller file.','ಚಿಕ್ಕ ಫೈಲ್ ಆಯ್ಕೆಮಾಡಿ.')}
  {preview&&<><img className="max-h-56" src={preview} alt={t('Attachment','ಲಗತ್ತು')}/><button type="button" onClick={()=>F(undefined)}>{t('Remove photo','ಚಿತ್ರ ತೆಗೆದುಹಾಕಿ')}</button></>}</>}
  {step===2&&<>{input('name',t('Full name','ಪೂರ್ಣ ಹೆಸರು'))}{input('mobile',t('Mobile number · 10 digits','ಮೊಬೈಲ್ ಸಂಖ್ಯೆ · 10 ಅಂಕೆಗಳು'),'[6-9][0-9]{9}')}

@@ -23,6 +23,13 @@ export default async function Page(p:Props){
  const data=visible(records)
  if(args.page===6)data.albums.push(...galleryDrafts(records))
  if(args.page===0||args.page===3)data.albums.push(...galleryDrafts(records).filter(a=>a.curated&&a.category==='Work'))
+ // Send only the collections rendered by this route.
+ const page=args.page
+ if(![0,3,4,5,6].includes(page))data.albums=[]
+ if(![0,3,4,5,8,13].includes(page))data.posts=[]
+ if(![0,3,13].includes(page))data.projects=[]
+ if(page!==7)data.news=[]
+ if(![0,14].includes(page))data.books=[]
  return <Portal {...args} data={data} local={local}/>
 }
 

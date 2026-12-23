@@ -88,5 +88,94 @@ html:lang(kn) h1,html:lang(kn) h2,html:lang(kn) h3,html:lang(kn) .brand{letter-s
 .intro small:after{display:none}
 @media(max-width:700px){.intro h1{font-size:10.5vw}.intro h1:before{margin:0 auto 18px}html:lang(kn) .intro h1{font-size:9vw}}
 @media(min-width:701px){html:lang(kn) .intro h1{font-size:4.2vw}}
-
-
+/* Touch navigation, safe areas and compact landscape screens. */
+.portraitSource{display:contents}
+.albumFilters{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:28px}
+img.thumb:not([src]),.cover:not([src]){background:#edf0e9;color:transparent}
+html:has(dialog[open]){overflow:hidden}
+.viewerTools{position:sticky;top:0;z-index:1;background:#071f19;gap:6px}
+.viewerTools strong{margin-right:auto;overflow-wrap:anywhere}
+@media(max-width:1270px){
+ header{padding-top:env(safe-area-inset-top)}
+ header>.wrap{padding-inline:env(safe-area-inset-left) env(safe-area-inset-right)}
+ header nav.open{display:flex;align-items:stretch;gap:0;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;max-height:calc(100dvh - 108px - env(safe-area-inset-top));padding:8px max(5%,env(safe-area-inset-right)) calc(16px + env(safe-area-inset-bottom)) max(5%,env(safe-area-inset-left));border-radius:0 0 20px 20px;box-shadow:0 20px 32px #17255426;font-size:1rem}
+ header nav.open a,header nav.open button{min-height:48px;display:flex;align-items:center;width:100%;border-bottom:1px solid #e6eae9;box-shadow:none;padding:10px 12px;text-align:left}
+ header nav.open a[aria-current],header nav.open button[aria-expanded=true]{background:#ecf5ea;color:#096c08;border-radius:9px}
+ header nav.open button{justify-content:space-between}
+ header nav.open button[aria-expanded=true] svg{transform:rotate(180deg)}
+ header nav.open .drop{position:static;gap:0;margin-left:16px;min-width:0;padding:0 0 0 10px;border-left:2px solid #f93;box-shadow:none;border-radius:0}
+ html:has(nav.open){overflow:hidden}
+ header .hamb{display:grid;place-items:center}
+}
+@media(pointer:coarse){
+ a,button,summary{touch-action:manipulation}
+ .toolbar label,.toolbar button,footer a,summary,.picks button{min-height:44px;display:inline-flex;align-items:center}
+ .picks>button{flex-direction:column}
+}
+@media(max-width:700px){
+ :root{scroll-padding-top:calc(92px + env(safe-area-inset-top));scroll-padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ input:not([type=checkbox]),select,textarea{font-size:max(16px,1rem);width:100%;min-height:48px;scroll-margin-block:18px}
+ input[type=file]{white-space:normal;overflow:hidden;font-size:1rem}
+ .attachments label{position:relative;min-height:48px}
+ .attachments label:focus-within{outline:3px solid var(--saffron);outline-offset:3px}
+ .wrap{width:min(91%,600px)}
+ .inner{padding:28px 0 48px}
+ .inner h1{margin:10px 0 24px;font-size:clamp(2rem,8.5vw,2.6rem)}
+ .intro{padding-top:clamp(20px,4svh,36px)}
+ .intro p{max-width:360px;line-height:1.5}
+ .intro .actions{margin-top:16px}
+ .intro .actions .btn{min-height:48px}
+ .intro .link{justify-content:center;margin:4px auto 0}
+ .leader{width:min(80%,max(250px,42svh));margin-top:-5vw}
+ .ribbons{height:min(95vw,58svh);width:132%;left:-32%}
+ .switch button{min-width:50px}
+ .post span,.post strong,.post p{padding-inline:16px}
+ .work-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .work-grid button{aspect-ratio:1.08}
+ .albumFilters{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:20px}
+ .albumFilters button{line-height:1.35;padding:10px 6px;min-height:48px;font-size:.94rem}
+ .case .toolbar{display:grid;grid-template-columns:minmax(0,1fr)}
+ .case>.toolbar{grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+ .case>.toolbar .btn{padding:10px 6px;line-height:1.4;font-size:.95rem}
+ .issueGrid button{padding:13px;min-height:54px}
+ .office .savebar{padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+ .office .savebar button,.office .toolbar>button,.office .toolbar input{min-height:48px}
+ .office input,.office select,.office textarea{font-size:1rem}
+ .office .toolbar.filters{gap:6px}
+ .office .toolbar.filters button{font-size:.94rem;text-align:start;padding:10px 12px}
+ .office .cards{grid-template-columns:minmax(0,1fr)}
+ .office aside.drawer{max-height:60dvh;overflow-y:auto;overscroll-behavior:contain}
+ footer{padding:36px 0 calc(28px + env(safe-area-inset-bottom))}
+ footer .wrap>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+ footer a{padding:10px 0;line-height:1.45}
+}
+@media(max-width:700px),(max-height:520px){
+ dialog[open]{padding:env(safe-area-inset-top) env(safe-area-inset-right) 0 env(safe-area-inset-left);inset:0}
+ .viewerTools{padding:6px 12px;min-height:56px}
+ dialog .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:8px;gap:8px}
+ dialog .cards button{padding:0}
+ dialog .cards img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:10px}
+ dialog[open]:has(.viewer){display:flex;flex-direction:column;overflow:hidden}
+ .viewer{flex:1;min-height:0;height:auto;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr) auto;gap:8px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+ .viewer.single{grid-template-rows:minmax(0,1fr)}
+ .viewer>div{grid-row:1;grid-column:1/-1;height:100%;width:100%;max-height:none;overscroll-behavior:contain}
+ .viewer img{height:100%;max-height:none;width:100%;object-fit:contain;touch-action:pan-y pinch-zoom}
+ .viewer img.zoom{width:200%;height:auto;min-height:100%;touch-action:auto}
+ .viewer button:not([hidden]){display:grid;place-items:center;justify-self:center;background:#ffffff21;border-radius:28px;width:min(84%,130px);min-height:48px}
+}
+@media(max-height:520px) and (orientation:landscape){
+ header>.wrap{min-height:56px}
+ header nav.open{max-height:calc(100dvh - 66px - env(safe-area-inset-top))}
+ .intro{padding:22px 0}
+ .intro h1{margin:10px 0;font-size:5.9vw}
+ .intro h1:before{display:none}
+ .intro .actions{margin-top:12px}
+ .mast .wrap{min-height:0}
+ .intro p{font-size:1rem}
+ .viewer:not(.single){grid-template-columns:56px minmax(0,1fr) 56px;grid-template-rows:minmax(0,1fr)}
+ .viewer:not(.single)>div{grid-column:2;grid-row:1}
+ .viewer button{grid-row:1}
+ .viewer button:last-child{grid-column:3}
+}
+@media(max-width:1050px) and (max-height:480px){header:has(+ main :is(input,textarea,select):focus){position:static}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}

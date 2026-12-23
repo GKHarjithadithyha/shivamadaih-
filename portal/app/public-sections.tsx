@@ -3,7 +3,8 @@ import {Data,fields,paths,kannada,names} from '../lib/shared'
 import {sections,titles,titlesKn} from '../lib/prd'
 import {Collection,Rich} from './collection'
 import {Gallery,Form,photo} from './widgets'
-import Complaints from './complaints'
+import dynamic from 'next/dynamic'
+const Complaints=dynamic(()=>import('./complaints'))
 import {ArrowRight,FilePenLine,SearchCheck,MapPin} from 'lucide-react'
 export function PageSections({data,kn,page,local}:{data:Data,kn:boolean,page:number,local:boolean}){
  const t=(a:string,b:string)=>kn?b:a
@@ -13,7 +14,7 @@ export function PageSections({data,kn,page,local}:{data:Data,kn:boolean,page:num
  const n=kn?kannada:names
  const route=(i:number)=>(kn?'/kn':'')+'/'+paths[i]
  const idx=[3,4,5,13]
- const about=<div className="aboutRow"><div className="portraits"><img loading="lazy" alt={org} src={p?.photos?.[0]?photo(p.photos[0]):'/mla-480.webp'}/>{settings?.son&&<img loading="lazy" alt={t('Son of R. Shivamadaiah','ಆರ್. ಶಿವಮಾದಯ್ಯ ಅವರ ಪುತ್ರ')} src={photo(settings.son,true)}/>}</div><div><small>{n[1]}</small><h2>{org}</h2>{[3,4,5,6,7,8].filter(i=>v(i)).map(i=><div key={i}><h3>{t(fields[i],['ಜೀವನ ಪರಿಚಯ','ಶಿಕ್ಷಣ','ರಾಜಕೀಯ ಪಯಣ','ಸಾರ್ವಜನಿಕ ಸೇವೆ','ಸಾಧನೆಗಳು','ದೂರದೃಷ್ಟಿ'][i-3])}</h3><Rich text={v(i)}/></div>)}{!v(3)&&<a className="link" href={route(3)}>{t('Explore Our Work','ನಮ್ಮ ಕಾರ್ಯಗಳು')} <ArrowRight/></a>}</div></div>
+ const about=<div className="aboutRow"><div className="portraits"><img loading="lazy" alt={org} src={p?.photos?.[0]?photo(p.photos[0],true):'/mla-640.webp'}/>{settings?.son&&<img loading="lazy" alt={t('Son of R. Shivamadaiah','ಆರ್. ಶಿವಮಾದಯ್ಯ ಅವರ ಪುತ್ರ')} src={photo(settings.son,true)}/>}</div><div><small>{n[1]}</small><h2>{org}</h2>{[3,4,5,6,7,8].filter(i=>v(i)).map(i=><div key={i}><h3>{t(fields[i],['ಜೀವನ ಪರಿಚಯ','ಶಿಕ್ಷಣ','ರಾಜಕೀಯ ಪಯಣ','ಸಾರ್ವಜನಿಕ ಸೇವೆ','ಸಾಧನೆಗಳು','ದೂರದೃಷ್ಟಿ'][i-3])}</h3><Rich text={v(i)}/></div>)}{!v(3)&&<a className="link" href={route(3)}>{t('Explore Our Work','ನಮ್ಮ ಕಾರ್ಯಗಳು')} <ArrowRight/></a>}</div></div>
  const rows=(i:number)=>[...data.posts.filter(r=>r.section===sections[idx.indexOf(i)]),...data.projects.filter(r=>i===(r.status==='Completed'?3:13)),...data.albums.filter(a=>a.category===({3:'Work',4:'Inauguration',5:'Public Meeting'} as any)[i]).map(a=>({...a,title:a.title||n[i],titleKn:a.titleKn||titlesKn[idx.indexOf(i)]}))]
  const links=<div className="toolbar"><a className="btn" href={route(8)+'#submit'}><FilePenLine size={19}/>{t('Raise a Complaint','ದೂರು ಸಲ್ಲಿಸಿ')}</a><a className="btn outlineBtn" href={route(8)+'#track'}><SearchCheck/>{t('Track My Complaint','ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ')}</a></div>
  const stories=data.posts.filter(r=>r.story)

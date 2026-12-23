@@ -32,11 +32,26 @@ export function Form({ta,kn=false,mode,local}:{ta:boolean,kn?:boolean,mode:strin
  <button className="btn" disabled={busy}>{busy?'…':track?t('Check status',(kn?'ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ':'நிலை அறிய')):t('Submit',(kn?'ಸಲ್ಲಿಸಿ':'சமர்ப்பிக்க'))} <ArrowRight/></button>
  <strong role="status" className="break-all">{result}</strong></form>
 }
+// Browser lazy loading can request the entire photo grid several screens ahead.
+function Thumbnail({id,alt,cover=false}:{id:string,alt:string,cover?:boolean}){
+ const img=useRef<HTMLImageElement>(null)
+ const [ready,setReady]=useState(false)
+ useEffect(()=>{
+ const element=img.current
+ if(!element||!('IntersectionObserver' in window)){setReady(true);return}
+ const observer=new IntersectionObserver(entries=>{
+ if(entries.some(entry=>entry.isIntersecting)){setReady(true);observer.disconnect()}
+ },{rootMargin:'180px 0px'})
+ observer.observe(element)
+ return ()=>observer.disconnect()
+ },[])
+ return <img ref={img} className={cover?'cover':'thumb'} decoding="async" loading="lazy" alt={alt} src={ready?photo(id,true):undefined}/>
+}
 export function Gallery({rows,inline=false,ta,kn=false,kind='albums',fixed=''}:{rows:Row[],inline?:boolean,ta:boolean,kn?:boolean,kind?:string,fixed?:string}){
  const t=(a:string,b:string)=>ta?b:a
  const [cat,C]=useState(fixed),[limit,L]=useState(12),[item,I]=useState<Row>(),[idx,N]=useState(-1),[zoom,Z]=useState(false)
  const [filters,F]=useState<Record<string,string>>({}),[q,Q]=useState(''),[reverse,R]=useState(false)
- const dialog=useRef<HTMLDialogElement>(null),x=useRef(0)
+ const dialog=useRef<HTMLDialogElement>(null),touch=useRef<{x:number,y:number}|null>(null)
  const album=kind==='albums',news=kind==='news'
  const val=(r:Row,k:string)=>ta&&r[k+(kn?'Kn':'Ta')]||r[k]||''
  const cats=album?categories.slice(0,3):news?media:Array.from(new Set(rows.map(r=>r.category)))
@@ -47,16 +62,16 @@ export function Gallery({rows,inline=false,ta,kn=false,kind='albums',fixed=''}:{
  useEffect(()=>{if(item){dialog.current?.showModal();dialog.current?.querySelector<HTMLButtonElement>('[data-close]')?.focus()}},[item,idx])
  return <>
  {inline&&list.length?<><div className="flex items-center gap-3 mb-4 text-sm">{list[0].draft&&<span className="rounded-full bg-orange-100 px-3 py-1">{kn?'ಸ್ಥಳೀಯ ಪೂರ್ವವೀಕ್ಷಣೆ':ta?'உள்ளூர் முன்னோட்டம்':'Local preview'}</span>}{list[0].photos.length} {kn?'ಚಿತ್ರಗಳು':ta?'படங்கள்':'photos'}</div>
- <div className="work-grid">{list[0].photos.map((id:string,i:number)=><button key={id} onClick={()=>{I(list[0]);N(i);Z(false)}}><img alt={name(list[0].category)+' '+(i+1)} loading="lazy" src={photo(id,true)}/></button>)}</div></>:<>
- {!fixed&&<div className="flex gap-3 flex-wrap mb-7">
- {album?['',...cats].map((s,i)=><button key={s} className={cat===s?'btn':'btn outlineBtn'} onClick={()=>{C(s);L(12)}}>{i===0?t('All Activities',(kn?'ಎಲ್ಲವೂ':'அனைத்தும்')):t(['','Development Works','Inaugurations','Public Meetings'][i],name(s))}</button>):<>
+ <div className="work-grid">{list[0].photos.map((id:string,i:number)=><button key={id} onClick={()=>{I(list[0]);N(i);Z(false)}}><Thumbnail id={id} alt={name(list[0].category)+' '+(i+1)}/></button>)}</div></>:<>
+ {!fixed&&<div className={album?"albumFilters":"flex gap-3 flex-wrap mb-7"}>
+ {album?['',...cats].map((s,i)=><button key={s} aria-pressed={cat===s} className={cat===s?'btn':'btn outlineBtn'} onClick={()=>{C(s);L(12)}}>{i===0?t('All Activities',(kn?'ಎಲ್ಲವೂ':'அனைத்தும்')):t(['','Development Works','Inaugurations','Public Meetings'][i],name(s))}</button>):<>
  <input className="grow" aria-label="Search" placeholder={t('Search…',(kn?'ಹುಡುಕಿ…':'தேடல்…'))} value={q} onChange={e=>Q(e.target.value)}/>
  <select aria-label="Category" value={cat} onChange={e=>C(e.target.value)}><option value="">{t('All categories',(kn?'ಎಲ್ಲಾ ವರ್ಗಗಳು':'அனைத்துப் பிரிவுகள்'))}</option>{cats.map(s=><option value={s} key={s}>{name(s)}</option>)}</select>
  {news?<button className="btn outlineBtn" onClick={()=>R(!reverse)}>{reverse?t('Oldest first',(kn?'ಹಳೆಯವು ಮೊದಲು':'பழையவை முதலில்')):t('Newest first',(kn?'ಹೊಸವು ಮೊದಲು':'புதியவை முதலில்'))}</button>:['location','year','status'].map((k,i)=><select aria-label={k} key={k} onChange={e=>F({...filters,[k]:e.target.value})}><option value="">{t(['Location','Year','Status'][i],[(kn?'ಸ್ಥಳ':'இடம்'),(kn?'ವರ್ಷ':'ஆண்டு'),(kn?'ಸ್ಥಿತಿ':'நிலை')][i])}</option>{(k==='status'?phases:Array.from(new Set(rows.flatMap(r=>k==='year'?year(r):[r[k]]).filter(Boolean)))).map(v=><option key={v} value={v}>{name(v)}</option>)}</select>)}</>}
  </div>}
  {!list.length&&<p className="empty"><Images/>{t('No published entries match this selection.',(kn?'ಈ ಆಯ್ಕೆಗೆ ಯಾವುದೇ ಪ್ರಕಟಿತ ದಾಖಲೆಗಳಿಲ್ಲ.':'இந்தப் பிரிவில் பதிவுகள் இல்லை.'))}</p>}
  <div className="cards">{list.slice(0,limit).map(r=><article key={r.id} className="box">
- {r.photos.length>0&&<button className="block w-full" onClick={()=>{I(r);N(-1)}}><img className="cover" loading="lazy" src={photo(r.photos[0],true)} alt={val(r,'title')||name(r.category)}/></button>}
+ {r.photos.length>0&&<button className="block w-full" onClick={()=>{I(r);N(-1)}}><Thumbnail cover id={r.photos[0]} alt={val(r,'title')||name(r.category)}/></button>}
  {r.draft&&<div className="text-sm mb-2">{kn?'ಕರಡು':ta?'வரைவு':'Draft'} · {r.photos.length} {kn?'ಚಿತ್ರಗಳು':ta?'படங்கள்':r.photos.length===1?'photo':'photos'}</div>}
  <small>{name(r.category)} {r.status&&' • '+name(r.status)}</small>
  <h3>{val(r,'title')||name(r.category)}</h3><p>{[val(r,'location'),r.start&&t('Start ',(kn?'ಆರಂಭ ':'தொடக்கம் '))+r.start,r.date&&(!album&&!news?t('Completion ',(kn?'ಮುಕ್ತಾಯ ':'நிறைவு ')):'')+r.date,r.budget&&'₹'+r.budget].filter(Boolean).join(' · ')}</p>
@@ -64,11 +79,16 @@ export function Gallery({rows,inline=false,ta,kn=false,kind='albums',fixed=''}:{
  {r.photos.length>0&&<button className="link" onClick={()=>{I(r);N(-1)}}>{t('View album',(kn?'ಚಿತ್ರಸಂಪುಟ ನೋಡಿ':'படங்களைப் பார்க்க'))} ({r.photos.length}) <ArrowRight/></button>}</article>)}</div>
  {list.length>limit&&<button className="btn mt-6" onClick={()=>L(limit+12)}>{t('Load more',(kn?'ಇನ್ನಷ್ಟು':'மேலும்'))}</button>}
  </>}
- <dialog ref={dialog} onClose={()=>I(undefined)} onKeyDown={e=>{if(idx>=0&&e.key==='ArrowRight')step(1);if(idx>=0&&e.key==='ArrowLeft')step(-1)}}>
- {item&&<><div className="flex items-center justify-between p-4"><strong>{val(item,'title')||name(item.category)} {idx>=0&&(idx+1)+' / '+item.photos.length}</strong>
+ <dialog aria-label={kn?'ಚಿತ್ರಸಂಪುಟ':'Gallery'} ref={dialog} onClose={()=>I(undefined)} onKeyDown={e=>{if(idx>=0&&e.key==='ArrowRight')step(1);if(idx>=0&&e.key==='ArrowLeft')step(-1)}}>
+ {item&&<><div className="viewerTools flex items-center justify-between p-4"><strong aria-live="polite">{val(item,'title')||name(item.category)} {idx>=0&&(idx+1)+' / '+item.photos.length}</strong>
  {idx>=0&&<button aria-label={kn?"ಹಿಗ್ಗಿಸಿ":"Zoom"} onClick={()=>Z(!zoom)}><ZoomIn/></button>}<button data-close aria-label={kn?"ಮುಚ್ಚಿ":"Close"} onClick={()=>idx>=0&&!inline?N(-1):dialog.current?.close()}><X/></button></div>
  {idx<0?<div className="cards">{item.photos.map((p:string,i:number)=><button key={p} onClick={()=>{N(i);Z(false)}}><img src={photo(p,true)} loading="lazy" alt={name(item.category)+' '+(i+1)}/></button>)}</div>:<div className={item.photos.length===1?"viewer single":"viewer"}>
- <button hidden={item.photos.length===1} aria-label={kn?"ಹಿಂದಿನ":"Previous"} onClick={()=>step(-1)}><ChevronLeft/></button><div className="overflow-auto" onTouchStart={e=>x.current=e.touches[0].clientX} onTouchEnd={e=>{const d=x.current-e.changedTouches[0].clientX;if(!zoom&&Math.abs(d)>50)step(Math.sign(d))}}><img className={zoom?'zoom':''} src={photo(item.photos[idx])} alt={name(item.category)}/></div><button hidden={item.photos.length===1} aria-label={kn?"ಮುಂದಿನ":"Next"} onClick={()=>step(1)}><ChevronRight/></button></div>}</>}
+ <button hidden={item.photos.length===1} aria-label={kn?"ಹಿಂದಿನ":"Previous"} onClick={()=>step(-1)}><ChevronLeft/></button><div className="overflow-auto" onTouchStart={e=>{touch.current=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null}} onTouchCancel={()=>touch.current=null} onTouchEnd={e=>{
+ const start=touch.current;touch.current=null
+ if(!start||zoom||item.photos.length<2)return
+ const dx=start.x-e.changedTouches[0].clientX,dy=start.y-e.changedTouches[0].clientY
+ if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.4)step(Math.sign(dx))
+ }}><img className={zoom?'zoom':''} key={item.photos[idx]} src={photo(item.photos[idx])} alt={val(item,'title')||name(item.category)||t('Photo','ಚಿತ್ರ')}/></div><button hidden={item.photos.length===1} aria-label={kn?"ಮುಂದಿನ":"Next"} onClick={()=>step(1)}><ChevronRight/></button></div>}</>}
  </dialog></>
 }
 
