@@ -53,17 +53,18 @@ A project stays one row for its whole life.
 
 ## Functions callable through the API
 
-| Function                                                                        | Caller                                     |
-| ------------------------------------------------------------------------------- | ------------------------------------------ |
-| `complete_project(project_id, publish_now)`                                     | Content manager                            |
-| `update_complaint_status(p_complaint_id, p_status, p_public_remarks)`           | Complaint staff with access to the case    |
-| `assign_complaint(p_complaint_id, p_department_id, p_assignee)`                 | Same                                       |
-| `close_complaint(p_complaint_id, p_closure_type, p_reason, p_duplicate_number)` | Same                                       |
-| `get_unassigned_complaint_queue()`                                              | Complaint officers and super admin         |
-| `create_public_story(...)`                                                      | Same; complaint must be resolved or closed |
-| `approve_public_story(p_post_id)`                                               | Super admin                                |
-| `get_complaint_for_citizen(number, phone)`                                      | Backend (`service_role`) only              |
-| `reopen_complaint_for_citizen(number, phone, reason)`                           | Backend only                               |
+| Function                                                                        | Caller                                             |
+| ------------------------------------------------------------------------------- | -------------------------------------------------- |
+| `complete_project(project_id, publish_now)`                                     | Content manager                                    |
+| `update_complaint_status(p_complaint_id, p_status, p_public_remarks)`           | Complaint staff with access to the case            |
+| `assign_complaint(p_complaint_id, p_department_id, p_assignee)`                 | Same                                               |
+| `close_complaint(p_complaint_id, p_closure_type, p_reason, p_duplicate_number)` | Same                                               |
+| `get_unassigned_complaint_queue()`                                              | Complaint officers and super admin                 |
+| `create_public_story(...)`                                                      | Same; complaint must be resolved or closed         |
+| `approve_public_story(p_post_id)`                                               | Super admin                                        |
+| `get_complaint_for_citizen(number, phone)`                                      | Backend (`service_role`) only                      |
+| `reopen_complaint_for_citizen(number, phone, reason)`                           | Backend only                                       |
+| `get_tracking_challenge_phone(p_id)`                                            | Backend only; open challenges only (Twilio Verify) |
 
 **The two citizen functions do not verify the phone number.** The backend must complete mobile (OTP) verification before calling them.
 

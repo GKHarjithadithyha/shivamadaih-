@@ -26,6 +26,18 @@ const eslintConfig = defineConfig([
     "coverage/**",
     "next-env.d.ts",
     "supabase/.temp/**",
+    // The earlier photo tooling and browser scripts are kept unchanged while their author
+    // still uses them. They are CommonJS command-line scripts, not part of the Next.js app.
+    "classify-queue.cjs",
+    "import-media.cjs",
+    "test.cjs",
+    "test-admin.cjs",
+    "test-book.cjs",
+    "test-design.cjs",
+    "test-mobile.cjs",
+    "test-office.cjs",
+    "test-prd.cjs",
+    "test-video.cjs",
   ]),
 ]);
 

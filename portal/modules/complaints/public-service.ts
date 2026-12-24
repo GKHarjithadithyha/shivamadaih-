@@ -6,7 +6,12 @@ import { after } from "next/server";
 
 import { getSupabaseAdminEnv } from "@/config/env";
 import { STORAGE_BUCKETS } from "@/constants";
-import { isSmsConfigured, sendVerificationCode } from "@/lib/sms";
+import {
+  checkTwilioVerification,
+  sendVerificationCode,
+  smsProvider,
+  startTwilioVerification,
+} from "@/lib/sms";
 import { buildStorageObjectPath } from "@/lib/storage";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import { unwrap } from "@/lib/supabase/db-error";
@@ -148,7 +153,8 @@ export async function startTracking(
   reference: string,
   phone: string,
 ): Promise<{ challenge: string }> {
-  if (!isSmsConfigured()) {
+  const provider = smsProvider();
+  if (!provider) {
     throw new AppError({
       code: "SMS_NOT_CONFIGURED",
       message: "Online tracking is not available yet. Please contact the office.",
@@ -158,19 +164,20 @@ export async function startTracking(
   }
   await limit(`track-ip:${address}`, 30, HOUR);
   const challenge = randomUUID();
-  const code = String(randomInt(1_000_000)).padStart(6, "0");
+  // Twilio makes and checks its own code. Its approval is then the only way to the stored hash.
+  const code = provider === "webhook" ? String(randomInt(1_000_000)).padStart(6, "0") : null;
   const matched = unwrap(
     await createSupabaseAdminClient().rpc("create_tracking_challenge", {
       p_id: challenge,
       p_complaint_number: reference,
       p_phone: phone,
-      p_code_hash: keyedHash(`code:${challenge}:${code}`),
+      p_code_hash: keyedHash(code === null ? `twilio:${challenge}` : `code:${challenge}:${code}`),
     }),
   );
   if (matched) {
     after(() =>
-      sendVerificationCode(phone, code).catch((error: unknown) =>
-        console.error("[SMS] code not sent", error),
+      (code === null ? startTwilioVerification(phone) : sendVerificationCode(phone, code)).catch(
+        (error: unknown) => console.error("[SMS] code not sent", error),
       ),
     );
   }
@@ -184,11 +191,29 @@ export async function verifyTracking(
   code: string,
 ): Promise<string> {
   await limit(`verify-ip:${address}`, 60, HOUR);
+  const supabase = createSupabaseAdminClient();
+  let codeHash = keyedHash(`code:${challenge}:${code}`);
+  if (smsProvider() === "twilio") {
+    // The number comes from the open challenge, never from the request.
+    const phone = unwrap(await supabase.rpc("get_tracking_challenge_phone", { p_id: challenge }));
+    if (!phone) throw new AuthenticationError("Invalid or expired code.");
+    const result = await checkTwilioVerification(phone, code);
+    if (result === "unavailable") {
+      throw new AppError({
+        code: "SMS_UNAVAILABLE",
+        message: "Verification is temporarily unavailable. Please try again.",
+        statusCode: 503,
+        expose: true,
+      });
+    }
+    // A refused code keeps its never-matching hash, so the database still counts the try.
+    if (result === "approved") codeHash = keyedHash(`twilio:${challenge}`);
+  }
   const session = randomBytes(32).toString("base64url");
   const verified = unwrap(
-    await createSupabaseAdminClient().rpc("verify_tracking_challenge", {
+    await supabase.rpc("verify_tracking_challenge", {
       p_id: challenge,
-      p_code_hash: keyedHash(`code:${challenge}:${code}`),
+      p_code_hash: codeHash,
       p_session_hash: keyedHash(`session:${session}`),
     }),
   );

@@ -1,5 +1,18 @@
 # MLA constituency portal
 
+## Integrated application (read this first)
+
+This app now uses Supabase Auth, the migrations in `supabase/migrations/` and Row Level Security. The staff panel is at `/admin` (sign in at `/admin/login`). The public site reads its content from Supabase.
+
+These parts of the sections below are superseded. Do not follow them:
+
+- `schema.sql`, `office_roles` and the `records` table. Do not run `schema.sql` against any Supabase project. Apply `supabase/migrations/` in order instead, as `docs/database/setup-instructions.md` describes.
+- The local office password, `LOCAL_PASSWORD`, `SESSION_SECRET` and the `abc`, `def` and `ace` test accounts. Staff accounts are Supabase Auth users with the roles `super_admin`, `content_editor` and `complaint_officer`.
+- Cloudinary. Media is stored in Supabase Storage.
+- `npm test` now runs the Vitest suite. The earlier browser scripts run with `npm run test:legacy` and target the earlier interface.
+
+Environment variable names are listed in `.env.example`. The database guides are in `docs/database/`.
+
 ## PRD implementation
 
 Open [the design handoff](Design-handoff.html) locally while the server runs. It links the 31 named screens to the working prototype. The editable source is TypeScript, JSX and CSS. The Kannada manuscript draft is ../Kannada-manuscript.md and must remain outside any deployment.

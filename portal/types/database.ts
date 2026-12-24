@@ -1595,6 +1595,7 @@ export interface Database {
         Returns: { id: string; name_en: string; name_kn: string }[];
       };
       get_public_story_ids: { Args: Record<string, never>; Returns: string[] };
+      get_tracking_challenge_phone: { Args: { p_id: string }; Returns: string | null };
       get_tracking_session: {
         Args: { p_session_hash: string | null };
         Returns: { complaint_id: string; complaint_number: string; phone: string }[];

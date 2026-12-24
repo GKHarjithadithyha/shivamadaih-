@@ -4,16 +4,16 @@ This repository establishes the backend foundation for the **R. Shivamadaiah Dig
 
 ## Layer Separation
 
-1. **HTTP Transport (`src/app/api/v1/`)**
+1. **HTTP Transport (`app/api/v1/`)**
    - Thin Route Handlers grouped by domain surface: `public`, `admin`, `auth`, `complaints`, `media`, and `health`.
-   - Responsible strictly for parsing requests, invoking validation schemas, delegating to `src/modules/*`, and formatting responses via `apiSuccess` / `withApiHandler`.
+   - Responsible strictly for parsing requests, invoking validation schemas, delegating to `modules/*`, and formatting responses via `apiSuccess` / `withApiHandler`.
 
-2. **Domain Modules (`src/modules/`)**
+2. **Domain Modules (`modules/`)**
    - Isolated business logic and repository boundaries:
      `authentication`, `dashboard`, `cms`, `projects`, `media`, `complaints`, `departments`, `notifications`, `publications`, `settings`, and `audit`.
    - Each module is planned to separate database access (`repository.ts`), business rules (`service.ts`), and request/domain schemas (`schemas.ts`) once the database schema phase is implemented.
 
-3. **Shared Infrastructure (`src/lib/`)**
+3. **Shared Infrastructure (`lib/`)**
    - `supabase/client.ts`: Browser client (`createBrowserClient`, public URL + publishable/anon key, RLS enforced).
    - `supabase/server.ts`: Server client (`server-only`, cookie-bound `createServerClient`, RLS enforced).
    - `supabase/admin.ts`: Privileged admin client (`server-only`, secret/service-role key, bypasses RLS — must only run after explicit authorization).
@@ -22,9 +22,9 @@ This repository establishes the backend foundation for the **R. Shivamadaiah Dig
    - `storage/`: Magic-byte file validation (JPEG/PNG/WebP/PDF), EXIF-stripping Sharp WebP optimization, and safe object path builders.
    - `utils/`: Centralized `AppError` hierarchy, standardized API JSON response helpers, `nanoid` ID helpers, and `date-fns` date utilities.
 
-4. **Configuration, Constants & Types (`src/config/`, `src/constants/`, `src/types/`)**
-   - `src/config/public-env.ts` handles client-safe `NEXT_PUBLIC_*` reads.
-   - `src/config/env.ts` is strictly `server-only` and validates secret keys, `DATABASE_URL`, and `APP_URL`.
+4. **Configuration, Constants & Types (`config/`, `constants/`, `types/`)**
+   - `config/public-env.ts` handles client-safe `NEXT_PUBLIC_*` reads.
+   - `config/env.ts` is strictly `server-only` and validates secret keys, `DATABASE_URL`, and `APP_URL`.
 
 ## Supabase Setup Notes
 

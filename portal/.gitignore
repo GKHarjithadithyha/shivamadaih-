@@ -7,3 +7,8 @@ node_modules
 test-results
 next-env.d.ts
 public/landscape.png
+*.pem
+*.crt
+coverage
+supabase/.branches
+supabase/.temp

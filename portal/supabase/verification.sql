@@ -85,3 +85,10 @@ select oid::regprocedure,
   has_function_privilege('authenticated',oid,'execute') as staff,
   has_function_privilege('service_role',oid,'execute') as service
 from pg_proc where oid = 'public.get_complaint_for_citizen(text,text)'::regprocedure;
+
+-- 15. Expect one row: security definer with a fixed search_path, service-only execution.
+select oid::regprocedure, prosecdef as security_definer, proconfig is not null as fixed_search_path,
+  has_function_privilege('anon',oid,'execute') as anonymous,
+  has_function_privilege('authenticated',oid,'execute') as staff,
+  has_function_privilege('service_role',oid,'execute') as service
+from pg_proc where oid = 'public.get_tracking_challenge_phone(uuid)'::regprocedure;

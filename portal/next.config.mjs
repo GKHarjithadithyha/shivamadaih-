@@ -1,2 +1,33 @@
-export default {outputFileTracingRoot:process.cwd(),devIndicators:false,experimental:{cpus:2},serverExternalPackages:['sharp','cloudinary']}
+const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || "http://127.0.0.1:54321");
 
+/** @type {import("next").NextConfig} */
+const nextConfig = {
+  outputFileTracingRoot: process.cwd(),
+  devIndicators: false,
+  poweredByHeader: false,
+  experimental: { cpus: 2 },
+  serverExternalPackages: ["sharp", "cloudinary"],
+  images: {
+    // Only public buckets of this project can be resized. Private evidence never matches.
+    remotePatterns: [new URL("/storage/v1/object/public/**", supabase)],
+    // A local Supabase stack runs on the loopback address, which Next.js refuses by default.
+    dangerouslyAllowLocalIP: supabase.hostname === "127.0.0.1",
+  },
+  // Earlier Tamil addresses keep working: they open the English page.
+  redirects: async () => [
+    { source: "/ta", destination: "/", permanent: true },
+    { source: "/ta/:path*", destination: "/:path*", permanent: true },
+  ],
+  headers: async () => [
+    {
+      source: "/:path*",
+      headers: [
+        { key: "X-Content-Type-Options", value: "nosniff" },
+        { key: "X-Frame-Options", value: "DENY" },
+        { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
+      ],
+    },
+  ],
+};
+
+export default nextConfig;

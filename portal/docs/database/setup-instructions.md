@@ -17,12 +17,16 @@ Run these two files in the SQL Editor, in this order. They add functions and two
 
 ## Citizen tracking by SMS
 
-Citizens confirm their mobile number with a code before they see a complaint. The server sends each code to a webhook in front of your SMS provider. Set both values in `.env.local` and on the hosting platform:
+Citizens confirm their mobile number with a code before they see a complaint. Two providers are supported. Set the values in `.env.local` and on the hosting platform.
+
+**Twilio Verify (preferred, used when all three are valid):** `TWILIO_ACCOUNT_SID` (`AC…`), `TWILIO_AUTH_TOKEN`, `TWILIO_VERIFY_SERVICE_SID` (`VA…`). Twilio sends and checks the code; the database still enforces expiry, attempts and single use. See `live-testing.md`.
+
+**Webhook (fallback):**
 
 - `SMS_WEBHOOK_URL`: an `https://` address. It receives `POST {"phone", "type": "otp", "code", "expiresInMinutes"}`.
 - `SMS_WEBHOOK_TOKEN`: sent as `Authorization: Bearer <token>`.
 
-In India the provider also needs a registered DLT template. Until both values are set, complaints can be submitted but tracking answers "503".
+In India the provider also needs a registered DLT template. Until one provider is configured, complaints can be submitted but tracking answers "503". `npm run check:env` reports which provider is active.
 
 Rate limits and codes are hashed with the Supabase secret key. Changing that key ends open tracking sessions and restarts the limits.
 
@@ -53,7 +57,7 @@ Creating an auth account alone grants nothing. Disable public sign-up if only st
 After applying, replace the provisional types:
 
 ```sh
-npx supabase gen types typescript --linked > src/types/database.ts
+npx supabase gen types typescript --linked > types/database.ts
 ```
 
 The generated file does not include the `TableName` and `Row` helpers at the end of the current one.

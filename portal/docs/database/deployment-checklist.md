@@ -2,6 +2,8 @@
 
 Project `tohzrgilkuztwgdrplvk`. Do these in order. Nothing here has been run yet.
 
+This checklist is for an empty project. The live project already has tables: follow `live-testing.md` instead, which finds and applies only the missing migrations.
+
 ## Before
 
 - [ ] Rotate the exposed secret key and database password; update `.env.local`.
@@ -35,4 +37,4 @@ npx supabase migration list
 - [ ] Create the first super admin (`setup-instructions.md`).
 - [ ] Sign in as an officer and confirm another officer's case is not visible.
 - [ ] `npm run verify:supabase` reports no FAIL.
-- [ ] Regenerate types: `npx supabase gen types typescript --linked > src/types/database.ts`.
+- [ ] Regenerate types: `npx supabase gen types typescript --linked > types/database.ts`.
