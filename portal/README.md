@@ -13,6 +13,16 @@ These parts of the sections below are superseded. Do not follow them:
 
 Environment variable names are listed in `.env.example`. The database guides are in `docs/database/`.
 
+## Bundled gallery photographs
+
+`public/gallery/` holds 30 approved photographs in three albums (development works, inaugurations, public meetings). Each one has a `-sm.webp` thumbnail. `public/gallery/index.json` lists the albums, the photo order and the photo locations in English and Kannada.
+
+The public site does not read these files directly. Supabase stays the only content source: the files are imported into Supabase Storage and the CMS (see `docs/reports/phase12b-ui-content-integration.md`), and the albums are published from the admin panel.
+
+Files in `public/` can be downloaded by anyone. Never copy private records, raw originals or GPS metadata into this folder. Removing a file later does not remove it from Git history.
+
+`test-gallery.cjs` targets the earlier interface, like `test-design.cjs` and `test.cjs`. Do not run it against this version.
+
 ## PRD implementation
 
 Open [the design handoff](Design-handoff.html) locally while the server runs. It links the 31 named screens to the working prototype. The editable source is TypeScript, JSX and CSS. The Kannada manuscript draft is ../Kannada-manuscript.md and must remain outside any deployment.

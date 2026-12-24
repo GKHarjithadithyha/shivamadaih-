@@ -34,6 +34,7 @@ const eslintConfig = defineConfig([
     "test-admin.cjs",
     "test-book.cjs",
     "test-design.cjs",
+    "test-gallery.cjs",
     "test-mobile.cjs",
     "test-office.cjs",
     "test-prd.cjs",
