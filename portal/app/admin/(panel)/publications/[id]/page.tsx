@@ -53,13 +53,17 @@ export default async function EditPublicationPage({
           <section className="card">
             <h2>Visibility</h2>
             <div className="actions">
-              <ActionForm
-                action={setPublicationStatus}
-                submitLabel={next === "published" ? "Publish" : "Unpublish"}
-              >
-                <input type="hidden" name="id" value={item.id} />
-                <input type="hidden" name="status" value={next} />
-              </ActionForm>
+              {next === "published" && !item.pdfUrl ? (
+                <p className="muted">Upload the PDF to publish this.</p>
+              ) : (
+                <ActionForm
+                  action={setPublicationStatus}
+                  submitLabel={next === "published" ? "Publish" : "Unpublish"}
+                >
+                  <input type="hidden" name="id" value={item.id} />
+                  <input type="hidden" name="status" value={next} />
+                </ActionForm>
+              )}
               {item.publication_status !== "archived" && (
                 <ActionForm action={setPublicationStatus} secondary submitLabel="Archive">
                   <input type="hidden" name="id" value={item.id} />

@@ -59,12 +59,43 @@ export async function deleteMedia(form: FormData): Promise<ActionResult> {
     const id = uuidSchema.parse(form.get("id"));
     await requireStaff("media:manage");
     const supabase = await createSupabaseServerClient();
-    const response = await supabase
-      .from("media")
-      .delete()
-      .eq("id", id)
-      .select("bucket_name, storage_path")
-      .single();
+    const removeMedia = () =>
+      supabase.from("media").delete().eq("id", id).select("bucket_name, storage_path").single();
+    let response = await removeMedia();
+    if (response.error?.code === "23503") {
+      const links = unwrap(
+        await supabase
+          .from("album_media")
+          .select("id, albums!album_media_album_id_fkey!inner(id)")
+          .eq("media_id", id)
+          .not("albums.deleted_at", "is", null),
+      );
+      if (links.length) {
+        // albums_cover_is_attached_fk also clears the matching album cover.
+        unwrap(
+          await supabase
+            .from("album_media")
+            .delete()
+            .eq("media_id", id)
+            .in("id", links.map((link) => link.id)),
+        );
+      }
+      unwrap(
+        await supabase
+          .from("news")
+          .update({ cover_image_id: null })
+          .eq("cover_image_id", id)
+          .not("deleted_at", "is", null),
+      );
+      unwrap(
+        await supabase
+          .from("publications")
+          .update({ cover_media_id: null })
+          .eq("cover_media_id", id)
+          .not("deleted_at", "is", null),
+      );
+      response = await removeMedia();
+    }
     if (response.error?.code === "23503") {
       return {
         ok: false,

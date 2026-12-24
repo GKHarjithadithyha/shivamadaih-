@@ -13,7 +13,7 @@
     "test:integration": "vitest run tests/integration",
     "test:concurrency": "tsx scripts/test-concurrency.ts",
     "test:legacy": "node test-prd.cjs && node test-office.cjs",
-    "dev": "next dev -H 127.0.0.1",
+    "dev": "next dev --webpack -H 127.0.0.1",
     "build": "next build --webpack",
     "start": "next start -H 127.0.0.1",
     "lint": "eslint .",

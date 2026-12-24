@@ -25,7 +25,10 @@ export const POST = withApiHandler(async (request) => {
     .update(Buffer.from(await file.arrayBuffer()))
     .digest("hex");
   const perceptual_hash = await perceptualHash(image.buffer);
-  const matches = await findMatches(supabase, sha256, perceptual_hash);
+  const matches = await findMatches(supabase, sha256, perceptual_hash, bucket);
+  if (matches.duplicate) {
+    return apiSuccess({ data: { ...matches, ...matches.duplicate, name: filename } });
+  }
   const media = await storeFile(
     supabase,
     { bucket, path, body: image.buffer, contentType: image.mimeType },

@@ -32,10 +32,16 @@ export function toAppError(error: DatabaseError): AppError {
       return make("CONFLICT", "An item with the same details already exists.", 409);
     case "23514":
       return make("VALIDATION_ERROR", "Some values are not allowed. Check the form.", 400);
+    // Missing function, column or table: the code is newer than the database schema.
     case "PGRST202":
+    case "PGRST204":
+    case "PGRST205":
+    case "42703":
+    case "42P01":
+    case "42883":
       return make(
         "DATABASE_UPDATE_REQUIRED",
-        "The database is missing an update. Run the latest file in supabase/migrations.",
+        "The database is missing an update, so nothing was changed. Ask the developer to apply the latest database migration.",
         503,
       );
   }
@@ -46,10 +52,12 @@ export function toAppError(error: DatabaseError): AppError {
   if (/bucket not found/i.test(error.message)) {
     return make("STORAGE_NOT_READY", "Storage is not set up yet: the bucket does not exist.", 503);
   }
+  // The cause stays in the server log; staff get a safe, actionable message.
   return new AppError({
     code: "DATABASE_ERROR",
-    message: "Database request failed",
+    message: "The database could not complete this request, so nothing was changed. Try again in a moment.",
     statusCode: 500,
+    expose: true,
     cause: error,
   });
 }

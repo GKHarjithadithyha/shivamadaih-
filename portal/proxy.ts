@@ -3,7 +3,12 @@ import { NextResponse, type NextRequest } from "next/server";
 
 import { getPublicEnv } from "@/config/public-env";
 
-const PUBLIC_PATHS = ["/admin/login", "/admin/forgot-password", "/admin/auth/callback"];
+const PUBLIC_PATHS = [
+  "/admin/login",
+  "/admin/forgot-password",
+  "/admin/auth/callback",
+  "/admin/confirm",
+];
 
 /** Refreshes the session cookie and keeps signed-out visitors out of /admin. Roles are checked per page. */
 export async function proxy(request: NextRequest) {

@@ -18,6 +18,8 @@ export async function signIn(form: FormData): Promise<ActionResult> {
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.signInWithPassword({ email, password });
     if (error) {
+      // Status and provider code only: never the email or password.
+      console.warn("[Sign-in]", error.status, error.code ?? error.name);
       return {
         ok: false,
         error:

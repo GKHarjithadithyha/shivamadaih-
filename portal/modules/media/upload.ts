@@ -39,6 +39,7 @@ export async function storeFile<T>(
   supabase: SupabaseClient<Database>,
   file: { bucket: string; path: string; body: Buffer; contentType: string },
   saveRecord: () => Promise<T>,
+  rollback?: () => Promise<boolean>,
 ): Promise<T> {
   const bucket = supabase.storage.from(file.bucket);
   const { error } = await bucket.upload(file.path, file.body, { contentType: file.contentType });
@@ -46,8 +47,11 @@ export async function storeFile<T>(
   try {
     return await saveRecord();
   } catch (cause) {
-    const removed = await bucket.remove([file.path]);
-    if (!removed.data?.length) console.error("[Upload] orphaned file", file.bucket, file.path);
+    const cleanup =
+      rollback ?? (async () => Boolean((await bucket.remove([file.path])).data?.length));
+    if (!(await cleanup().catch(() => false))) {
+      console.error("[Upload] cleanup unconfirmed", file.bucket, file.path);
+    }
     throw cause;
   }
 }

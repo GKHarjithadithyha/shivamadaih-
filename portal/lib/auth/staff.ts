@@ -23,17 +23,19 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
   const user = await getAuthenticatedUser();
   if (!user) return null;
   const supabase = await createSupabaseServerClient();
-  const { data } = await supabase
+  const { data, error } = await supabase
     .from("profiles")
     .select("full_name, is_active, user_roles(roles(name))")
     .eq("id", user.id)
     .maybeSingle();
-  if (!data?.is_active) return null;
-  const names = data.user_roles.map((row) => row.roles?.name);
+  const names = data?.is_active ? data.user_roles.map((row) => row.roles?.name) : [];
   const roles = STAFF_ROLES.filter((role) => names.includes(role));
-  return roles.length > 0
-    ? { id: user.id, name: data.full_name, email: user.email ?? "", roles }
-    : null;
+  if (!data || roles.length === 0) {
+    // Which stage denied access, without personal data.
+    console.warn("[Staff lookup]", error?.code ?? (data ? "inactive_or_no_role" : "no_profile"));
+    return null;
+  }
+  return { id: user.id, name: data.full_name, email: user.email ?? "", roles };
 });
 
 /** For pages: sends the visitor to sign-in or the access-denied screen. */

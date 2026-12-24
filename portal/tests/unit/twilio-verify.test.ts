@@ -117,6 +117,8 @@ describe("Twilio Verify client", () => {
 
 describe("tracking with Twilio Verify", () => {
   it("stores a hash no typed code can produce, and asks Twilio only for a matching number", async () => {
+    vi.stubEnv("SMS_WEBHOOK_URL", "");
+    vi.stubEnv("SMS_WEBHOOK_TOKEN", "");
     const request = answer(201, { status: "pending" });
     const { challenge } = await startTracking("203.0.113.7", "RSM-2026-000001", PHONE);
     const [created] = called("create_tracking_challenge");

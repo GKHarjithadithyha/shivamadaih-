@@ -24,6 +24,7 @@ export async function findMatches(
   db: Awaited<ReturnType<typeof createSupabaseServerClient>>,
   sha: string,
   hash: string,
+  bucket: string,
 ) {
   const library = () =>
     db
@@ -31,7 +32,8 @@ export async function findMatches(
       .select("id,bucket_name,storage_path,sha256,perceptual_hash")
       .is("deleted_at", null)
       .neq("bucket_name", "original-photos");
-  const exact = unwrap(await library().eq("sha256", sha).limit(1))[0];
+  const exact = unwrap(await library().eq("bucket_name", bucket).eq("sha256", sha).limit(1))[0];
+  if (exact) return { duplicate: { id: exact.id, url: publicFileUrl(exact) }, similar: [] };
   const similar: { id: string; url: string; distance: number }[] = [];
   for (let offset = 0; ; offset += 500) {
     const rows = unwrap(
@@ -48,7 +50,7 @@ export async function findMatches(
     if (rows.length < 500) break;
   }
   return {
-    duplicate: exact ? { id: exact.id, url: publicFileUrl(exact) } : null,
+    duplicate: null,
     similar: similar.sort((a, b) => a.distance - b.distance),
   };
 }
