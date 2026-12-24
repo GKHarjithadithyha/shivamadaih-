@@ -7,3 +7,12 @@ node_modules
 test-results
 next-env.d.ts
 public/landscape.png
+# Only reviewed gallery assets and the public album manifest belong in Git.
+/public/gallery/*
+!/public/gallery/index.json
+!/public/gallery/work-??.webp
+!/public/gallery/work-??-sm.webp
+!/public/gallery/inauguration-??.webp
+!/public/gallery/inauguration-??-sm.webp
+!/public/gallery/meeting-??.webp
+!/public/gallery/meeting-??-sm.webp

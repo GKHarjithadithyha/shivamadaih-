@@ -1,0 +1,226 @@
+{
+  "albums": [
+    {
+      "id": "gallery-work",
+      "category": "Work",
+      "title": "Development Works",
+      "titleKn": "ಅಭಿವೃದ್ಧಿ ಕಾರ್ಯಗಳು",
+      "published": true,
+      "curated": true,
+      "photos": [
+        "work-01",
+        "work-02",
+        "work-03",
+        "work-04",
+        "work-05",
+        "work-06",
+        "work-07",
+        "work-08",
+        "work-09",
+        "work-10"
+      ]
+    },
+    {
+      "id": "gallery-inauguration",
+      "category": "Inauguration",
+      "title": "Inaugurations",
+      "titleKn": "ಉದ್ಘಾಟನೆಗಳು",
+      "published": true,
+      "curated": true,
+      "photos": [
+        "inauguration-01",
+        "inauguration-02",
+        "inauguration-03",
+        "inauguration-04",
+        "inauguration-05",
+        "inauguration-06",
+        "inauguration-07",
+        "inauguration-08",
+        "inauguration-09",
+        "inauguration-10"
+      ]
+    },
+    {
+      "id": "gallery-meeting",
+      "category": "Public Meeting",
+      "title": "Public Meetings",
+      "titleKn": "ಜನಸಭೆಗಳು",
+      "published": true,
+      "curated": true,
+      "photos": [
+        "meeting-01",
+        "meeting-02",
+        "meeting-03",
+        "meeting-04",
+        "meeting-05",
+        "meeting-06",
+        "meeting-07",
+        "meeting-08",
+        "meeting-09",
+        "meeting-10"
+      ]
+    }
+  ],
+  "images": [
+    {
+      "id": "work-01",
+      "category": "Work",
+      "approved": true,
+      "location": "Near K.L. Interior",
+      "locationKn": "ಕೆ.ಎಲ್. ಇಂಟೀರಿಯರ್ ಬಳಿ"
+    },
+    {
+      "id": "work-02",
+      "category": "Work",
+      "approved": true
+    },
+    {
+      "id": "work-03",
+      "category": "Work",
+      "approved": true
+    },
+    {
+      "id": "work-04",
+      "category": "Work",
+      "approved": true
+    },
+    {
+      "id": "work-05",
+      "category": "Work",
+      "approved": true,
+      "location": "Bengaluru area, Karnataka",
+      "locationKn": "ಬೆಂಗಳೂರು ಪ್ರದೇಶ, ಕರ್ನಾಟಕ"
+    },
+    {
+      "id": "work-06",
+      "category": "Work",
+      "approved": true
+    },
+    {
+      "id": "work-07",
+      "category": "Work",
+      "approved": true
+    },
+    {
+      "id": "work-08",
+      "category": "Work",
+      "approved": true
+    },
+    {
+      "id": "work-09",
+      "category": "Work",
+      "approved": true
+    },
+    {
+      "id": "work-10",
+      "category": "Work",
+      "approved": true
+    },
+    {
+      "id": "inauguration-01",
+      "category": "Inauguration",
+      "approved": true,
+      "location": "Bengaluru area, Karnataka",
+      "locationKn": "ಬೆಂಗಳೂರು ಪ್ರದೇಶ, ಕರ್ನಾಟಕ"
+    },
+    {
+      "id": "inauguration-02",
+      "category": "Inauguration",
+      "approved": true,
+      "location": "Bengaluru area, Karnataka",
+      "locationKn": "ಬೆಂಗಳೂರು ಪ್ರದೇಶ, ಕರ್ನಾಟಕ"
+    },
+    {
+      "id": "inauguration-03",
+      "category": "Inauguration",
+      "approved": true
+    },
+    {
+      "id": "inauguration-04",
+      "category": "Inauguration",
+      "approved": true
+    },
+    {
+      "id": "inauguration-05",
+      "category": "Inauguration",
+      "approved": true
+    },
+    {
+      "id": "inauguration-06",
+      "category": "Inauguration",
+      "approved": true
+    },
+    {
+      "id": "inauguration-07",
+      "category": "Inauguration",
+      "approved": true
+    },
+    {
+      "id": "inauguration-08",
+      "category": "Inauguration",
+      "approved": true
+    },
+    {
+      "id": "inauguration-09",
+      "category": "Inauguration",
+      "approved": true,
+      "location": "Bengaluru area, Karnataka",
+      "locationKn": "ಬೆಂಗಳೂರು ಪ್ರದೇಶ, ಕರ್ನಾಟಕ"
+    },
+    {
+      "id": "inauguration-10",
+      "category": "Inauguration",
+      "approved": true
+    },
+    {
+      "id": "meeting-01",
+      "category": "Public Meeting",
+      "approved": true
+    },
+    {
+      "id": "meeting-02",
+      "category": "Public Meeting",
+      "approved": true
+    },
+    {
+      "id": "meeting-03",
+      "category": "Public Meeting",
+      "approved": true
+    },
+    {
+      "id": "meeting-04",
+      "category": "Public Meeting",
+      "approved": true
+    },
+    {
+      "id": "meeting-05",
+      "category": "Public Meeting",
+      "approved": true
+    },
+    {
+      "id": "meeting-06",
+      "category": "Public Meeting",
+      "approved": true
+    },
+    {
+      "id": "meeting-07",
+      "category": "Public Meeting",
+      "approved": true
+    },
+    {
+      "id": "meeting-08",
+      "category": "Public Meeting",
+      "approved": true
+    },
+    {
+      "id": "meeting-09",
+      "category": "Public Meeting",
+      "approved": true
+    },
+    {
+      "id": "meeting-10",
+      "category": "Public Meeting",
+      "approved": true
+    }
+  ]
+}

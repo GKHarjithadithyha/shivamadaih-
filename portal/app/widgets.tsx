@@ -2,7 +2,9 @@
 import {useState,useEffect,useRef} from 'react'
 import {MapPin,ArrowRight,ChevronLeft,ChevronRight,X,ZoomIn,Images} from 'lucide-react'
 import {categories,phases,topics,statuses,media,Row} from '../lib/shared'
-export const photo=(id:string,small=false)=>'/api/media?id='+id+(small?'&small=1':'')
+export const photo=(id:string,small=false)=>/^(work|meeting|inauguration)-\d{2}$/.test(id)
+ ? '/gallery/'+id+(small?'-sm':'')+'.webp'
+ : '/api/media?id='+id+(small?'&small=1':'')
 export async function api(action:string,body:any={},file?:File){
  const f=new FormData();f.set('action',action);f.set('body',JSON.stringify(body));if(file)f.set('file',file)
  const res=await fetch('/api',{method:'POST',body:f})

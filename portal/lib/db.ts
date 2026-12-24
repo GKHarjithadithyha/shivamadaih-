@@ -5,6 +5,7 @@ import {cookies} from 'next/headers'
 import {createClient} from '@supabase/supabase-js'
 import {v2 as cloud} from 'cloudinary'
 import {Data,Row} from './shared'
+import gallery from '../public/gallery/index.json'
 const env=process.env
 export const local=env.LOCAL_ONLY==='1'&&!env.VERCEL
 export const root=path.resolve(process.cwd(),'..','private-media')
@@ -39,6 +40,11 @@ export async function load(privateData=false):Promise<Data>{
  for(const row of data)merge(row.kind,row.body)
  if(data.length<500)break
  }}
+ // An explicitly configured content source retains control of publication.
+ if(!env.SUPABASE_URL&&(!local||!d.albums.length)){
+   d.albums.push(...gallery.albums)
+   d.images.push(...gallery.images)
+ }
  for(const rows of Object.values(d))rows.sort((a,b)=>String(b.updated||'').localeCompare(a.updated||''))
  return d
 }

@@ -1,5 +1,13 @@
 # MLA constituency portal
 
+## Public gallery without a database
+
+Use `portal` as the Vercel project root. For a gallery-only preview leave `SUPABASE_URL` and `LOCAL_ONLY` unset. Run `npm ci`, `npm run build` and `npm start` from this directory. Run `node test-gallery.cjs` with Chrome installed against the running preview. Set `GALLERY_TEST_URL` to change its default localhost port.
+
+The three published albums, image order and approved captions are in `public/gallery/index.json`. Each public WebP has a matching `-sm.webp` thumbnail. Files here are directly accessible to everyone. Never copy private records, raw originals or GPS metadata into this folder. Removing a caption or hiding an album does not remove public assets from Git history.
+
+When Supabase is configured it controls the gallery listings. The bundled gallery does not provide complaint storage, verification or admin services. Configure those separately before accepting real submissions.
+
 ## PRD implementation
 
 Open [the design handoff](Design-handoff.html) locally while the server runs. It links the 31 named screens to the working prototype. The editable source is TypeScript, JSX and CSS. The Kannada manuscript draft is ../Kannada-manuscript.md and must remain outside any deployment.
