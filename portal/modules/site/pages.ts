@@ -1,0 +1,64 @@
+/** Addresses and names of the public pages. The position in this list is the page number. */
+const PAGES = [
+  ["", "Home", "ಮುಖಪುಟ"],
+  ["about", "About", "ಪರಿಚಯ"],
+  ["constituency", "Constituency", "ಕ್ಷೇತ್ರ"],
+  ["works", "Completed Works", "ಪೂರ್ಣಗೊಂಡ ಕಾಮಗಾರಿಗಳು"],
+  ["inaugurations", "Functions & Inaugurations", "ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಉದ್ಘಾಟನೆಗಳು"],
+  ["meetings", "Public Meetings", "ಜನಸಭೆಗಳು"],
+  ["gallery", "Gallery", "ಚಿತ್ರಸಂಪುಟ"],
+  ["news", "News & Media", "ಸುದ್ದಿ"],
+  ["services", "Complaints", "ದೂರುಗಳು"],
+  ["contact", "Contact", "ಸಂಪರ್ಕ"],
+  ["privacy", "Privacy policy", "ಗೌಪ್ಯತೆ"],
+  ["accessibility", "Accessibility", "ಸುಲಭ ಪ್ರವೇಶ"],
+  ["admin", "Admin Sign In", "ಕಚೇರಿ ಪ್ರವೇಶ"],
+  ["upcoming", "Upcoming Projects", "ಮುಂಬರುವ ಯೋಜನೆಗಳು"],
+  ["publication", "Kannada Book", "ಕನ್ನಡ ಪುಸ್ತಕ"],
+] as const;
+
+export const PAGE = {
+  home: 0,
+  about: 1,
+  constituency: 2,
+  works: 3,
+  inaugurations: 4,
+  meetings: 5,
+  gallery: 6,
+  news: 7,
+  complaints: 8,
+  contact: 9,
+  privacy: 10,
+  accessibility: 11,
+  admin: 12,
+  upcoming: 13,
+  publication: 14,
+} as const;
+
+/** The four portfolio collections, in homepage order. */
+export const COLLECTION_PAGES: readonly number[] = [
+  PAGE.works,
+  PAGE.inaugurations,
+  PAGE.meetings,
+  PAGE.upcoming,
+];
+
+export const SITE_PATHS: readonly string[] = PAGES.map(([path]) => path);
+
+export function pageName(page: number, kn: boolean): string {
+  return PAGES[page]?.[kn ? 2 : 1] ?? "";
+}
+
+/** English pages live at /<path>, Kannada pages at /kn/<path>. Staff pages have one address. */
+export function pageHref(page: number, kn: boolean): string {
+  if (page === PAGE.admin) return "/admin";
+  return `${kn ? "/kn" : ""}${page ? `/${SITE_PATHS[page]}` : ""}` || "/";
+}
+
+export function resolveSlug(slug: readonly string[] = []): { page: number; kn: boolean } | null {
+  const kn = slug[0] === "kn";
+  const rest = kn ? slug.slice(1) : slug;
+  const page = SITE_PATHS.indexOf(rest[0] ?? "");
+  // "/kn/" + "" cannot be reached; an unknown or nested address does not exist.
+  return page < 0 || rest.length > 1 ? null : { page, kn };
+}

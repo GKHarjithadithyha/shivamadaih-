@@ -1,0 +1,97 @@
+import type { BilingualText } from "@/types/domain";
+import type { Row } from "@/types/database";
+
+export interface SitePhoto {
+  url: string;
+  width: number;
+  height: number;
+  alt: BilingualText;
+}
+
+export interface SitePost {
+  id: string;
+  /** Number of the page that lists this post. */
+  page: number;
+  title: BilingualText;
+  description: BilingualText;
+  tags: { id: string; name: BilingualText }[];
+  photos: SitePhoto[];
+  isStory: boolean;
+}
+
+export interface NamedOption {
+  id: string;
+  name: BilingualText;
+}
+
+export interface SitePublication {
+  id: string;
+  title: BilingualText;
+  summary: BilingualText;
+  author: BilingualText;
+  language: string;
+  publishedOn: string | null;
+  cover: SitePhoto | null;
+  coverUrl: string | null;
+  pdfUrl: string | null;
+  downloadUrl: string | null;
+}
+export interface SiteData {
+  news: {
+    id: string;
+    title: BilingualText;
+    description: BilingualText;
+    category: string;
+    newsDate: string;
+    sourceName: string | null;
+    sourceUrl: string | null;
+    cover: SitePhoto | null;
+    coverUrl: string | null;
+  }[];
+  albums: {
+    id: string;
+    title: BilingualText;
+    description: BilingualText;
+    eventDate: string | null;
+    photos: SitePhoto[];
+    coverUrl: string | null;
+  }[];
+  constituency: {
+    profile: Omit<Row<"constituency_profile">, "updated_by"> | null;
+    stats: Row<"constituency_stats">[];
+  } | null;
+  publications: SitePublication[];
+  name: BilingualText;
+  logo: SitePhoto | null;
+  footerLogo: SitePhoto | null;
+  address: BilingualText;
+  timings: BilingualText;
+  phone: string;
+  email: string;
+  social: { network: string; url: string }[];
+  /** What the map is centred on: exact coordinates when set, otherwise the address. */
+  mapQuery: BilingualText;
+  hero: {
+    heading: BilingualText;
+    description: BilingualText;
+    primaryLabel: BilingualText;
+    secondaryLabel: BilingualText;
+    photo: SitePhoto | null;
+  } | null;
+  about: {
+    biography: BilingualText;
+    journey: BilingualText;
+    vision: BilingualText;
+    portrait: SitePhoto | null;
+    son: SitePhoto | null;
+  } | null;
+  posts: SitePost[];
+  publication: (SitePublication & { pdfUrl: string }) | null;
+  categories: (NamedOption & { slug: string })[];
+  departments: NamedOption[];
+}
+
+/** Text in the visitor's language, or in the other one when it was not translated. */
+export function pick(text: BilingualText, kn: boolean): string {
+  return kn ? text.kn || text.en : text.en || text.kn;
+}

@@ -1,0 +1,3 @@
+-- Baseline data (roles, permissions, complaint categories, settings row) ships in
+-- migrations/20261223000600_baseline_data.sql so that `db push` includes it.
+-- Add local-only synthetic data here. Never put real citizen data in this file.

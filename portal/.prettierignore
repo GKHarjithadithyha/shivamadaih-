@@ -1,0 +1,11 @@
+.next/
+out/
+build/
+coverage/
+node_modules/
+package-lock.json
+next-env.d.ts
+supabase/.temp/
+supabase/config.jsonc
+R_Shivamadaiah_PRD.md
+R_Shivamadaiah_UI_UX_PRD.md
