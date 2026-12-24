@@ -1,14 +1,19 @@
 'use client'
 import {useState,useEffect} from 'react'
-import {LockKeyhole,Landmark,Menu,X,ArrowRight,ChevronDown,FilePenLine,SearchCheck,Construction} from 'lucide-react'
+import {Landmark,Menu,X,ArrowRight,ChevronDown,FilePenLine,SearchCheck,Construction} from 'lucide-react'
 import {Data,fields,names,kannada,paths} from '../lib/shared'
+import {useRouter} from 'next/navigation'
 import HeroVideo from './hero-video'
 import {PageSections} from './public-sections'
 import {photo} from './widgets'
-import dynamic from 'next/dynamic'
-const Admin=dynamic(()=>import('./admin'))
 export default function Portal({page,kn:initial,data,local}:{page:number,ta:boolean,kn:boolean,data:Data,local:boolean}){
- const [signed,A]=useState(false)
+ const router=useRouter()
+ useEffect(()=>{
+   const update=()=>{if(!document.hidden)router.refresh()}
+   const timer=setInterval(update,60000)
+   document.addEventListener('visibilitychange',update)
+   return ()=>{clearInterval(timer);document.removeEventListener('visibilitychange',update)}
+ },[router])
  const [kn,K]=useState(initial),[menu,M]=useState(false),[more,B]=useState(false),[large,L]=useState(false)
  const t=(en:string,k:string)=>kn?k:en
  const p=data.profile[0],settings=data.settings[0]
@@ -30,18 +35,16 @@ export default function Portal({page,kn:initial,data,local}:{page:number,ta:bool
  },[menu,more])
  function language(k:boolean){K(k);history.replaceState(history.state,'',route(page,k)+location.search+location.hash);M(false);B(false)}
  useEffect(()=>{document.documentElement.lang=kn?'kn':'en';document.title=n[page]+' | '+org},[kn,page])
- useEffect(()=>{if(page!==12)fetch('/api/session',{cache:'no-store'}).then(r=>A(r.ok)).catch(()=>{})},[page])
- if(page===12)return <main className="adminShell"><div className="stripe"/><Admin local={local}/></main>
  const logo=settings?.logo?<img src={photo(settings.logo,true)} alt="" width="52"/>:<span><Landmark size={30}/></span>
  return <>
  <a className="sr-only focus:not-sr-only" href="#main">{t('Skip to content','ವಿಷಯಕ್ಕೆ ಹೋಗಿ')}</a>
  <header><div className="stripe"/><div className="wrap flex items-center justify-between gap-3"><a className="brand" href={route(0)}>{logo}<div>{org}<em>{v(1)||t('Public service portal','ಜನಸೇವಾ ತಾಣ')}</em></div></a>
- <nav id="main-nav" aria-label={t('Main navigation','ಮುಖ್ಯ ಮೆನು')} className={menu?'open':''}>{nav(0)}{nav(1)}<div className="relative"><button className={[3,4,5,13].includes(page)?'selected':''} aria-expanded={more} onClick={()=>B(!more)}>{t('Our Work','ನಮ್ಮ ಕಾರ್ಯಗಳು')}<ChevronDown size={15}/></button>{more&&<div className="drop">{[3,4,5,13,6,7].map(nav)}</div>}</div>{nav(8)}{nav(14)}{nav(9)}<a className="officeEntry" href={route(12)}><LockKeyhole size={16}/>{signed?t('Admin Dashboard','ಆಡಳಿತ ಫಲಕ'):t('Admin Portal','ಆಡಳಿತ ಪ್ರವೇಶ')}</a></nav>
+ <nav id="main-nav" aria-label={t('Main navigation','ಮುಖ್ಯ ಮೆನು')} className={menu?'open':''}>{nav(0)}{nav(1)}<div className="relative"><button className={[3,4,5,12].includes(page)?'selected':''} aria-expanded={more} onClick={()=>B(!more)}>{t('Our Work','ನಮ್ಮ ಕಾರ್ಯಗಳು')}<ChevronDown size={15}/></button>{more&&<div className="drop">{[3,4,5,12,6,7].map(nav)}</div>}</div>{nav(8)}{nav(13)}{nav(9)}</nav>
  <div className="switch"><button className={kn?'chosen':''} onClick={()=>language(true)} lang="kn">ಕನ್ನಡ</button><button className={!kn?'chosen':''} onClick={()=>language(false)} lang="en">English</button></div>
  <button className="hamb" aria-label={t('Menu','ಮೆನು')} aria-controls="main-nav" aria-expanded={menu} onClick={()=>{M(!menu);B(false)}}>{menu?<X/>:<Menu/>}</button></div></header>
  <main id="main" inert={menu}>
  {page===0?<><div className="mast">
- <HeroVideo kn={kn}/>
+ <HeroVideo/>
  <picture className="portraitSource"><source media="(max-width:700px)" srcSet={p?.photos?.[0]?photo(p.photos[0],true):'/mla-640.webp'}/><img className="leader" alt={v(0)||org} src={p?.photos?.[0]?photo(p.photos[0]):'/mla-963.webp'} srcSet={p?.photos?.[0]?undefined:'/mla-480.webp 480w, /mla-963.webp 963w'} sizes="(max-width:700px) 92vw, 48vw" width="963" height="1280" fetchPriority="high" decoding="async"/></picture>
  <div className="wrap"><div className="intro">
 
@@ -54,6 +57,7 @@ export default function Portal({page,kn:initial,data,local}:{page:number,ta:bool
  </div></div></div>
  <PageSections {...{data,kn,page,local}}/></>:<div className="wrap inner"><small>{org}</small><h1>{n[page]}</h1>
  <PageSections {...{data,kn,page,local}}/></div>}</main>
- <footer inert={menu}><div className="wrap"><a className="brand" href={route(0)}>{logo}{org}</a><p>{v(13)} {v(14)} {v(15)} {v(16)}</p><div className="flex flex-wrap gap-5 my-7">{[0,1,2,3,4,5,13,6,7,8,14,9,10,11].map(nav)}<a href={route(12)}>{signed?t("Admin Dashboard","ಆಡಳಿತ ಫಲಕ"):n[12]}</a></div><button onClick={()=>{document.documentElement.style.fontSize=large?'100%':'120%';L(!large)}}>A+</button><hr/><p className="mt-5">© {new Date().getFullYear()} {org} · Designed and Developed by SEEABLE Hub</p></div></footer></>
+ <footer inert={menu}><div className="wrap"><a className="brand" href={route(0)}>{logo}{org}</a>
+ <p>{v(13)} {v(14)&&<a href={'tel:'+v(14)}>{v(14)}</a>} {v(15)&&<a href={'mailto:'+v(15)}>{v(15)}</a>} {v(16)} {v(17)&&<a href={v(17)}>{t('Social media','ಸಾಮಾಜಿಕ ಜಾಲತಾಣ')} ↗</a>}</p><div className="flex flex-wrap gap-5 my-7">{[0,1,2,3,4,5,12,6,7,8,13,9,10,11].map(nav)}</div><button onClick={()=>{document.documentElement.style.fontSize=large?'100%':'120%';L(!large)}}>A+</button><hr/><p className="mt-5">© {new Date().getFullYear()} {org} · Designed and Developed by SEEABLE Hub</p></div></footer></>
 }
 

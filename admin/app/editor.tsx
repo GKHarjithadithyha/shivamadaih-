@@ -30,13 +30,13 @@ export function Editor({d,tab,record,finish,cancel,story}:{d:any,tab:string,reco
  W(true);M('')
  try{
  const result=await api(tab,{...r,...extra},file)
- finish(result.warning||'Saved')
+ await finish(result.warning||'Saved')
  }catch(e){M(String(e).includes('409')?'This record has changed. Reopen it to avoid overwriting newer work.':'Save failed. Check fields, media approvals and permissions, then retry. Your changes are still here.')}finally{W(false)}
  }
  const watch=(lang:string)=>{P(lang);V([...new Set([...seen,lang])])}
  const actions=<div className="toolbar savebar">
  {complete?<><button className="btn" onClick={()=>save({section:'works',published:true})}>Publish to Completed Works</button><button className="btn outlineBtn" onClick={()=>save({section:'works',published:false})}>Save completed draft</button><button onClick={()=>{C(false);R(record)}}>Cancel completion</button></>:<>
- {post||book?<><button className="btn outlineBtn" onClick={()=>save({published:false})}>{record.published?'Unpublish':'Save draft'}</button>
+ {post||book||tab==='settings'?<><button className="btn outlineBtn" onClick={()=>save({published:false})}>{record.published?'Unpublish':'Save draft'}</button>
  {tab!=='story'&&(!r.story||access.admin)&&<button className="btn" disabled={r.story&&seen.length<2} onClick={()=>save({published:true,reviewed:seen.length===2})}>{record.published?'Update publication':'Publish'}</button>}
  {post&&r.id&&r.section==='upcoming'&&access.admin&&<button className="btn" onClick={()=>{C(true);window.scrollTo(0,0)}}>Mark as Completed</button>}
  {post&&r.id&&<button className="error" onClick={()=>{if(confirm('Permanently delete this post? Its photos and any private complaint remain intact.'))save({delete:true})}}>Delete post</button>}</>:<button className="btn" onClick={()=>save()}>Save</button>}
@@ -67,8 +67,7 @@ export function Editor({d,tab,record,finish,cancel,story}:{d:any,tab:string,reco
  {r.status==='Resolved'&&upload('Permitted photo for verified resident only','image/jpeg,image/png,image/webp')}
  {['Resolved','Closed'].includes(record.status)&&<button className="link" onClick={()=>story({caseId:record.id,section:'works',tags:['Resolutions'],photos:[],title:'',titleKn:'',description:'',descriptionKn:'',story:true})}>Create Public Story</button>}</>}
  {tab==='departments'&&<>{field('Department','name')}{field('Issue','category','select',issues)}{field('Coverage areas','coverage')}{field('Private staff contact','contact')}</>}
- {tab==='staff'&&<>{r.id?<strong>{r.id}</strong>:field('Office email for invitation','email','email')}{field('Permissions','role','select',['admin','editor','officer','editor+officer'])}{r.id&&<button onClick={()=>{if(confirm('Revoke staff access?'))save({revoke:true})}}>Revoke access</button>}</>}
- {book&&<>{media}{field('English summary','summary','area')}{field('ಕನ್ನಡ ಸಾರಾಂಶ','summaryKn','area')}{upload('Approved Kannada PDF · maximum 4 MB','application/pdf')}{r.document&&check('remove','Remove current edition on save')}</>}
+ {book&&<>{media}{field('English summary','summary','area')}{field('ಕನ್ನಡ ಸಾರಾಂಶ','summaryKn','area')}{upload('Approved Kannada PDF · maximum 4 MB','application/pdf')}{r.document&&check('remove','Remove current edition on save')}<details><summary>Preview book summaries</summary><div className="dual"><Rich text={r.summary}/><div lang="kn"><Rich text={r.summaryKn}/></div></div></details></>}
  {tab==='settings'&&<>{picker('logo','Approved logo for header and footer')}{picker('son','Approved son portrait')}</>}
  <p role="status" className="error">{busy?'Saving…':msg}</p>{actions}
  </fieldset>

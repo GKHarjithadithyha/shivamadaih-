@@ -1,11 +1,9 @@
 'use client'
 import {useEffect,useRef,useState} from 'react'
-import {Pause,Play} from 'lucide-react'
 
-export default function HeroVideo({kn}:{kn:boolean}){
+export default function HeroVideo(){
  const video=useRef<HTMLVideoElement>(null)
  const [enabled,setEnabled]=useState(false)
- const [failed,setFailed]=useState(false)
  useEffect(()=>{
    const motion=matchMedia('(prefers-reduced-motion: reduce)')
    const sync=()=>setEnabled(!motion.matches&&!(navigator as Navigator & {connection?:{saveData?:boolean}}).connection?.saveData)
@@ -28,9 +26,5 @@ export default function HeroVideo({kn}:{kn:boolean}){
    document.addEventListener('visibilitychange',update)
    return ()=>{current=false;observer.disconnect();document.removeEventListener('visibilitychange',update)}
  },[enabled])
- const label=enabled?(kn?'ಹಿನ್ನೆಲೆ ವೀಡಿಯೊ ವಿರಾಮಗೊಳಿಸಿ':'Pause background video'):(kn?'ಹಿನ್ನೆಲೆ ವೀಡಿಯೊ ಪ್ಲೇ ಮಾಡಿ':'Play background video')
- return <>
- <video className="flagsFilm" ref={video} muted playsInline loop preload="none" poster="/flags.webp" aria-hidden="true" onError={()=>setFailed(true)}/>
- {!failed&&<button type="button" className="filmToggle" aria-label={label} title={label} onClick={()=>setEnabled(!enabled)}>{enabled?<Pause size={18}/>:<Play size={18}/>}</button>}
- </>
+ return <video className="flagsFilm" ref={video} muted playsInline loop preload="none" poster="/flags.webp" aria-hidden="true"/>
 }

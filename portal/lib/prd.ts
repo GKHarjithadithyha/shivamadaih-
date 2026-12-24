@@ -7,7 +7,4 @@ export const stages=['Received','Under Review','Forwarded','Acknowledged','Offic
 export const stagesKn=['ಸ್ವೀಕರಿಸಲಾಗಿದೆ','ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ','ರವಾನಿಸಲಾಗಿದೆ','ಸ್ವೀಕೃತಿ ದೃಢಪಟ್ಟಿದೆ','ಅಧಿಕಾರಿ ನಿಯೋಜನೆ','ಕ್ರಮ ಪ್ರಗತಿಯಲ್ಲಿದೆ','ಪರಿಹರಿಸಲಾಗಿದೆ','ಮುಕ್ತಾಯ','ಮರು ತೆರೆಯಲಾಗಿದೆ']
 export const tags=[...issues,'Functions','Inaugurations','Cultural events','Ceremonies','Site visits','Public discussions','Meetings with officials','Resident interactions','Resolutions']
 export const tagsKn=[...issuesKn,'ಕಾರ್ಯಕ್ರಮಗಳು','ಉದ್ಘಾಟನೆಗಳು','ಸಾಂಸ್ಕೃತಿಕ ಕಾರ್ಯಕ್ರಮಗಳು','ಸಮಾರಂಭಗಳು','ಸ್ಥಳ ಭೇಟಿ','ಸಾರ್ವಜನಿಕ ಚರ್ಚೆಗಳು','ಅಧಿಕಾರಿಗಳ ಸಭೆ','ಜನ ಸಂಪರ್ಕ','ಪರಿಹಾರಗಳು']
-export const roles=['admin','editor','officer','editor+officer']
-export function rights(role:string){return {admin:role==='admin',edit:['admin','editor','editor+officer'].includes(role),cases:['admin','staff','officer','editor+officer'].includes(role)}}
-export const caseAccess=(auth:{role:string,user:string},ticket:any)=>!!ticket&&(auth.role==='admin'||(rights(auth.role).cases&&ticket.assigned===auth.user))
 export const translated=(en:string[],kn:string[],s:string,k:boolean)=>k?kn[en.indexOf(s)]||s:s

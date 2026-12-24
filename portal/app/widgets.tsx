@@ -1,6 +1,6 @@
 'use client'
 import {useState,useEffect,useRef} from 'react'
-import {ArrowRight,ChevronLeft,ChevronRight,X,ZoomIn,Images} from 'lucide-react'
+import {MapPin,ArrowRight,ChevronLeft,ChevronRight,X,ZoomIn,Images} from 'lucide-react'
 import {categories,phases,topics,statuses,media,Row} from '../lib/shared'
 export const photo=(id:string,small=false)=>'/api/media?id='+id+(small?'&small=1':'')
 export async function api(action:string,body:any={},file?:File){
@@ -47,9 +47,76 @@ function Thumbnail({id,alt,cover=false}:{id:string,alt:string,cover?:boolean}){
  },[])
  return <img ref={img} className={cover?'cover':'thumb'} decoding="async" loading="lazy" alt={alt} src={ready?photo(id,true):undefined}/>
 }
-export function Gallery({rows,inline=false,ta,kn=false,kind='albums',fixed=''}:{rows:Row[],inline?:boolean,ta:boolean,kn?:boolean,kind?:string,fixed?:string}){
+function PhotoStrip({children,duplicate,kn,open}:{duplicate:React.ReactNode,children:React.ReactNode,kn:boolean,open:boolean}){
+ const track=useRef<HTMLDivElement>(null)
+ const hold=useRef(0)
+ const [reduced,reduce]=useState(true)
+ useEffect(()=>{
+   const motion=matchMedia('(prefers-reduced-motion: reduce)')
+   const sync=()=>reduce(motion.matches)
+   sync()
+   motion.addEventListener('change',sync)
+   return ()=>motion.removeEventListener('change',sync)
+ },[])
+ function move(direction:number){
+   const el=track.current
+   if(!el||el.children.length<2)return
+   hold.current=performance.now()+1300
+   const width=el.children[1].getBoundingClientRect().left-el.children[0].getBoundingClientRect().left
+   const end=el.scrollWidth-el.clientWidth
+   if(!reduced){
+     const cycle=width*el.children.length/2
+     if(direction<0&&el.scrollLeft<width)el.scrollLeft+=cycle
+     if(direction>0&&el.scrollLeft+width>end)el.scrollLeft-=cycle
+   }
+   const left=direction>0&&el.scrollLeft>=end-2?0:direction<0&&el.scrollLeft<=2?end:el.scrollLeft+direction*width
+   el.scrollTo({left,behavior:reduced?'instant':'smooth'})
+ }
+ useEffect(()=>{
+   if(open||reduced)return
+   const el=track.current!
+   let frame=0,last=0,x=el.scrollLeft,cycle=0
+   function measure(){
+     const first=el.children[0],copy=el.children[el.children.length/2]
+     if(copy)cycle=copy.getBoundingClientRect().left-first.getBoundingClientRect().left
+   }
+   const size=new ResizeObserver(measure)
+   size.observe(el)
+   const hover=matchMedia('(hover: hover)')
+   function tick(now:number){
+     frame=requestAnimationFrame(tick)
+     const dt=Math.min(now-last,50)
+     last=now
+     if(!cycle||document.hidden||now<hold.current||el.matches(':active, :has(:focus-visible)')||(hover.matches&&el.matches(':hover'))){
+       x=el.scrollLeft
+       return
+     }
+     if(Math.abs(el.scrollLeft-x)>1)x=el.scrollLeft
+     x=(x+dt*0.034)%cycle
+     el.scrollLeft=x
+   }
+   const observer=new IntersectionObserver(([entry])=>{
+     cancelAnimationFrame(frame)
+     if(entry.isIntersecting){last=performance.now();frame=requestAnimationFrame(tick)}
+   })
+   observer.observe(el)
+   return ()=>{observer.disconnect();size.disconnect();cancelAnimationFrame(frame)}
+ },[open,reduced])
+ return <>
+ <div className="photoControls">
+ <button aria-label={kn?'ಹಿಂದಿನ ಚಿತ್ರ':'Previous photo'} onClick={()=>move(-1)}><ChevronLeft size={18}/></button>
+ <button aria-label={kn?'ಮುಂದಿನ ಚಿತ್ರ':'Next photo'} onClick={()=>move(1)}><ChevronRight size={18}/></button>
+ </div>
+ <div ref={track} className="work-grid photoStrip" onTouchStart={()=>hold.current=Infinity}
+ onTouchEnd={()=>hold.current=performance.now()+1600} onTouchCancel={()=>hold.current=performance.now()+1600}
+ onWheel={()=>hold.current=performance.now()+1200}>
+ {children}{!reduced&&duplicate}
+ </div>
+ </>
+}
+export function Gallery({rows,inline=false,slide=false,ta,kn=false,kind='albums',fixed=''}:{rows:Row[],inline?:boolean,slide?:boolean,ta:boolean,kn?:boolean,kind?:string,fixed?:string}){
  const t=(a:string,b:string)=>ta?b:a
- const [cat,C]=useState(fixed),[limit,L]=useState(12),[item,I]=useState<Row>(),[idx,N]=useState(-1),[zoom,Z]=useState(false)
+ const [cat,C]=useState(fixed),[limit,L]=useState(12),[selection,I]=useState<Row>(),[idx,N]=useState(-1),[zoom,Z]=useState(false)
  const [filters,F]=useState<Record<string,string>>({}),[q,Q]=useState(''),[reverse,R]=useState(false)
  const dialog=useRef<HTMLDialogElement>(null),touch=useRef<{x:number,y:number}|null>(null)
  const album=kind==='albums',news=kind==='news'
@@ -57,12 +124,20 @@ export function Gallery({rows,inline=false,ta,kn=false,kind='albums',fixed=''}:{
  const cats=album?categories.slice(0,3):news?media:Array.from(new Set(rows.map(r=>r.category)))
  const name=(s:string)=>ta?([...categories,...phases,...media].includes(s)?[(kn?'ಅಭಿವೃದ್ಧಿ ಕಾರ್ಯಗಳು':'வளர்ச்சிப் பணிகள்'),(kn?'ಉದ್ಘಾಟನೆ':'திறப்பு விழா'),(kn?'ಜನಸಭೆ':'மக்கள் சந்திப்பு'),(kn?'ಪರಿಶೀಲನೆ':'சரிபார்ப்பு'),(kn?'ಪ್ರಸ್ತಾವಿತ':'முன்மொழிவு'),(kn?'ಅನುಮೋದಿತ':'ஒப்புதல்'),(kn?'ಪ್ರಗತಿಯಲ್ಲಿದೆ':'நடைபெறுகிறது'),(kn?'ಪೂರ್ಣಗೊಂಡಿದೆ':'நிறைவு'),(kn?'ಪತ್ರಿಕೆ':'நாளிதழ்'),(kn?'ಪತ್ರಿಕಾ ಪ್ರಕಟಣೆ':'செய்திக் குறிப்பு'),(kn?'ಪ್ರಕಟಣೆ':'அறிவிப்பு'),(kn?'ಸಂದರ್ಶನ':'நேர்காணல்'),(kn?'ವೀಡಿಯೊ':'காணொளி'),(kn?'ಸಾಮಾಜಿಕ ಜಾಲತಾಣ':'சமூக ஊடகம்')][[...categories,...phases,...media].indexOf(s)]:s):s
  const year=(r:Row)=>[r.start,r.date].filter(Boolean).map(v=>v.slice(0,4))
+ const item=rows.find(r=>r.id===selection?.id)
  const list=rows.filter(r=>(!cat||r.category===cat)&&Object.entries(filters).every(([k,v])=>!v||(k==='year'?year(r).includes(v):r[k]===v))&&[r.title,r.titleTa,r.titleKn,r.locationKn,r.descriptionKn,r.location,r.locationTa,r.description,r.descriptionTa,r.category].join(' ').toLowerCase().includes(q.toLowerCase())).sort((a,b)=>(reverse?1:-1)*String(a.date||a.start||'').localeCompare(b.date||b.start||''))
+ function caption(row:Row,id:string){
+   const place=row.places?.[id]
+   return place?<span className="photoPlace"><MapPin size={15}/>{val(place,'location')}</span>:null
+ }
+ function thumbnails(copy=false){
+   return list[0].photos.map((id:string,i:number)=><button key={id} aria-hidden={copy||undefined} tabIndex={copy?-1:0} onClick={()=>{I(list[0]);N(i);Z(false)}}><Thumbnail id={id} alt={name(list[0].category)+' '+(i+1)}/>{caption(list[0],id)}</button>)
+ }
  function step(n:number){if(item){N((idx+n+item.photos.length)%item.photos.length);Z(false)}}
  useEffect(()=>{if(item){dialog.current?.showModal();dialog.current?.querySelector<HTMLButtonElement>('[data-close]')?.focus()}},[item,idx])
  return <>
  {inline&&list.length?<><div className="flex items-center gap-3 mb-4 text-sm">{list[0].draft&&<span className="rounded-full bg-orange-100 px-3 py-1">{kn?'ಸ್ಥಳೀಯ ಪೂರ್ವವೀಕ್ಷಣೆ':ta?'உள்ளூர் முன்னோட்டம்':'Local preview'}</span>}{list[0].photos.length} {kn?'ಚಿತ್ರಗಳು':ta?'படங்கள்':'photos'}</div>
- <div className="work-grid">{list[0].photos.map((id:string,i:number)=><button key={id} onClick={()=>{I(list[0]);N(i);Z(false)}}><Thumbnail id={id} alt={name(list[0].category)+' '+(i+1)}/></button>)}</div></>:<>
+ {slide?<PhotoStrip duplicate={thumbnails(true)} kn={kn} open={!!item}>{thumbnails()}</PhotoStrip>:<div className="work-grid">{thumbnails()}</div>}</>:<>
  {!fixed&&<div className={album?"albumFilters":"flex gap-3 flex-wrap mb-7"}>
  {album?['',...cats].map((s,i)=><button key={s} aria-pressed={cat===s} className={cat===s?'btn':'btn outlineBtn'} onClick={()=>{C(s);L(12)}}>{i===0?t('All Activities',(kn?'ಎಲ್ಲವೂ':'அனைத்தும்')):t(['','Development Works','Inaugurations','Public Meetings'][i],name(s))}</button>):<>
  <input className="grow" aria-label="Search" placeholder={t('Search…',(kn?'ಹುಡುಕಿ…':'தேடல்…'))} value={q} onChange={e=>Q(e.target.value)}/>
@@ -80,9 +155,9 @@ export function Gallery({rows,inline=false,ta,kn=false,kind='albums',fixed=''}:{
  {list.length>limit&&<button className="btn mt-6" onClick={()=>L(limit+12)}>{t('Load more',(kn?'ಇನ್ನಷ್ಟು':'மேலும்'))}</button>}
  </>}
  <dialog aria-label={kn?'ಚಿತ್ರಸಂಪುಟ':'Gallery'} ref={dialog} onClose={()=>I(undefined)} onKeyDown={e=>{if(idx>=0&&e.key==='ArrowRight')step(1);if(idx>=0&&e.key==='ArrowLeft')step(-1)}}>
- {item&&<><div className="viewerTools flex items-center justify-between p-4"><strong aria-live="polite">{val(item,'title')||name(item.category)} {idx>=0&&(idx+1)+' / '+item.photos.length}</strong>
+ {item&&<><div className="viewerTools flex items-center justify-between p-4"><strong aria-live="polite">{val(item,'title')||name(item.category)} {idx>=0&&(idx+1)+' / '+item.photos.length}{idx>=0&&caption(item,item.photos[idx])}</strong>
  {idx>=0&&<button aria-label={kn?"ಹಿಗ್ಗಿಸಿ":"Zoom"} onClick={()=>Z(!zoom)}><ZoomIn/></button>}<button data-close aria-label={kn?"ಮುಚ್ಚಿ":"Close"} onClick={()=>idx>=0&&!inline?N(-1):dialog.current?.close()}><X/></button></div>
- {idx<0?<div className="cards">{item.photos.map((p:string,i:number)=><button key={p} onClick={()=>{N(i);Z(false)}}><img src={photo(p,true)} loading="lazy" alt={name(item.category)+' '+(i+1)}/></button>)}</div>:<div className={item.photos.length===1?"viewer single":"viewer"}>
+ {idx<0?<div className="cards">{item.photos.map((p:string,i:number)=><button className="placeTile" key={p} onClick={()=>{N(i);Z(false)}}><img src={photo(p,true)} loading="lazy" alt={name(item.category)+' '+(i+1)}/>{caption(item,p)}</button>)}</div>:<div className={item.photos.length===1?"viewer single":"viewer"}>
  <button hidden={item.photos.length===1} aria-label={kn?"ಹಿಂದಿನ":"Previous"} onClick={()=>step(-1)}><ChevronLeft/></button><div className="overflow-auto" onTouchStart={e=>{touch.current=e.touches.length===1?{x:e.touches[0].clientX,y:e.touches[0].clientY}:null}} onTouchCancel={()=>touch.current=null} onTouchEnd={e=>{
  const start=touch.current;touch.current=null
  if(!start||zoom||item.photos.length<2)return

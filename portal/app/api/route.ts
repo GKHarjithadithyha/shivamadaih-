@@ -1,6 +1,5 @@
-import {manage,residentAction} from '../../lib/workflow'
-import {rights} from '../../lib/prd'
-import {asset,db,key,load,local,put,root,session,sign} from '../../lib/db'
+import {residentAction} from '../../lib/workflow'
+import {asset,db,key,load,local,put,root,sign} from '../../lib/db'
 import {categories,fields,topics,media,statuses,phases,Row} from '../../lib/shared'
 import {cookies} from 'next/headers'
 import {z} from 'zod'
@@ -31,83 +30,17 @@ export async function POST(req:Request){
  try{
  const origin=req.headers.get('origin')
  if(!origin||origin!==process.env.SITE_URL||!process.env.SESSION_SECRET||+(req.headers.get('content-length')||0)>4400000)return json({},403)
- const auth=await session()
- const bucket=sign(auth?.user|| (process.env.VERCEL?req.headers.get('x-vercel-forwarded-for')||'anon':'local'))
+ const bucket=sign(process.env.VERCEL?req.headers.get('x-vercel-forwarded-for')||'anon':'local')
  if(local){
  const recent=(limits.get(bucket)||[]).filter(n=>n>Date.now()-60000)
- if(recent.length>=(auth?150:15))return json({},429)
+ if(recent.length>=(15))return json({},429)
  limits.set(bucket,[...recent,Date.now()])
  }else{
- const {data,error}=await db().rpc('permit_request',{bucket,cap:auth?150:15})
+ const {data,error}=await db().rpc('permit_request',{bucket,cap:15})
  if(error||!data)return json({},429)
  }
  const form=await req.formData(),action=form.get('action'),b=JSON.parse(String(form.get('body'))),file=form.get('file')
- const updated=new Date().toISOString()
- if(action==='recover'){
- if(!local)await db().auth.resetPasswordForEmail(z.email().parse(b.email),{redirectTo:process.env.SITE_URL+'/admin'})
- return json({ok:true})
- }
- if(action==='password'){
- if(local)return json({},403)
- const client=db()
- const {data,error}=await client.auth.setSession({access_token:b.access,refresh_token:b.refresh})
- if(error||!data.user||!(await db().from('office_roles').select('id').eq('id',data.user.id).single()).data)return json({},403)
- if((await client.auth.updateUser({password:z.string().min(12).parse(b.password)})).error)throw Error()
- return json({ok:true})
- }
- if(action==='login'){
- let user=''
- if(local){if(process.env.LOCAL_PASSWORD&&b.password===process.env.LOCAL_PASSWORD)user='abc';else if(process.env.LOCAL_EDITOR_PASSWORD&&b.password===process.env.LOCAL_EDITOR_PASSWORD)user='def';else if(process.env.LOCAL_OFFICER_PASSWORD&&b.password===process.env.LOCAL_OFFICER_PASSWORD)user='ace'}
- else{
- const client=db(),{data}=await client.auth.signInWithPassword({email:b.email,password:b.password})
- if(data.user&&(await db().from('office_roles').select('role').eq('id',data.user.id).single()).data)user=data.user.id
- }
- if(!user)return json({},401)
- const value=user+'.'+(Date.now()+3600000)
- ;(await cookies()).set('office',value+'.'+sign(value),{httpOnly:true,secure:!local,sameSite:'strict',path:'/',maxAge:3600})
- return json({ok:true})
- }
- if(action==='logout'){(await cookies()).delete('office');return json({ok:true})}
  if(['submit','contact','challenge','verify','track','respond'].includes(String(action)))return await residentAction(String(action),b,file,saveImage)
- if(!auth)return json({},401)
- const d=await load(true)
- d.images=d.images.filter(i=>!i.deleted)
- d.posts=d.posts.filter(i=>!i.deleted)
- const result=await manage(String(action),b,file,auth,d,saveImage)
- if(result)return result
- let kind=String(action),r:Row
- {
- if(!rights(auth.role).admin&&!(rights(auth.role).edit&&['profile','news','upload'].includes(kind)))return json({},403)
- if(kind==='upload'&&file instanceof File){
- kind='images'
- const image=await saveImage(file)
- let guess:any={category:'Needs Review'}
- if(local){
- const result=await promisify(execFile)(path.resolve('../.venv/Scripts/python.exe'),[path.resolve('../upload_clip.py'),path.join(root,image.id+'.webp')],{timeout:90000})
- guess=JSON.parse(result.stdout)}
- const exact=d.images.find(i=>i.sha===image.sha)?.id
- const near=guess.hash&&d.images.find(i=>i.hash&&(BigInt(i.hash)^BigInt(guess.hash)).toString(2).replaceAll('0','').length<=24)?.id
- r={...image,...guess,exact,near,name:file.name.slice(0,160),approved:false}
- }else if(kind==='images'){
- const old=d.images.find(i=>i.id===b.id)
- if(!old||!categories.includes(b.category))throw Error()
- r={...old,category:b.category,approved:b.approved===true&&b.category!==categories[3]}
- }else if(kind==='profile'){
- const values=z.record(z.string(),z.string().max(6000)).parse(b.values)
- for(const field of ['Social link','Social linkTa','Social linkKn'])url.parse(values[field])
- const photos=z.array(id).max(1).parse(b.photos);if(photos.some(p=>!d.images.find(i=>i.id===p&&i.approved)))throw Error()
- r={id:'profile',values:Object.fromEntries(Object.entries(values).filter(([k])=>fields.includes(k.replace(/(Ta|Kn)$/,'')))),photos}
- }else if(['projects','news','albums'].includes(kind)){
- const info=record.parse(b)
- if(kind==='projects'&&(!info.title||!info.status||(info.start&&info.date&&info.start>info.date)))throw Error()
- if(kind==='news'&&(!info.title||!media.includes(info.category)))throw Error()
- if(kind==='albums'&&(!categories.slice(0,3).includes(info.category)||!info.photos.length))throw Error()
- if(info.published&&info.photos.some(p=>!d.images.some(i=>i.id===p&&i.approved&&i.category!==categories[3]&&(kind!=='albums'||i.category===info.category))))throw Error()
- r={id:d[kind].find(i=>i.id===b.id)?.id||key(),...info}
- }else throw Error()
- }
- await put('audit',{id:key(),user:auth.user,action:kind,target:r.id,updated})
- await put(kind,{...r,updated})
- return json({ok:true,id:r.id})
+ return json({},404)
  }catch(e){return json({error:'Check fields, permissions and storage configuration.'},400)}
 }

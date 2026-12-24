@@ -191,16 +191,12 @@ html:has(dialog[open]){overflow:hidden}
 header nav>a.officeEntry:last-child{display:flex;align-items:center;gap:7px;border:1px solid #c6d8ca;background:#f1f8ee;color:#105b1a;padding:10px 14px;white-space:nowrap;border-radius:24px}
 @media(min-width:1271px) and (max-width:1410px){header nav{gap:14px;font-size:.87rem}}
 @media(max-width:1270px){header nav.open>a.officeEntry:last-child{margin-top:10px;border-radius:9px}}
-.filmToggle{position:absolute;bottom:18px;left:5%;z-index:1;display:grid;place-items:center;min-height:44px;width:44px;border-radius:50%;color:var(--navy);background:#ffffffed;border:1px solid #17255440;box-shadow:0 2px 10px #17255415}
-.filmToggle:hover{color:#096c08;background:white}
 @media(min-width:701px) and (max-width:1050px), (min-width:701px) and (max-height:520px){
  .intro{padding-bottom:68px}
- .filmToggle{bottom:12px}
 }
 @media(max-width:700px){
  .flagsFilm{object-position:38% center}
  .mast::before{background:rgba(9,18,35,.47)}
- .filmToggle{bottom:14px;left:14px}
 }
 .adminShell{background:#f5f7f6;min-height:100dvh;color:#192e42}
 .access{display:grid;place-items:center;min-height:calc(100dvh - 10px);padding:32px 16px;background:linear-gradient(140deg,#fff3de,#fbfbf8 48%,#e4f1e7)}
@@ -255,4 +251,68 @@ header nav>a.officeEntry:last-child{display:flex;align-items:center;gap:7px;bord
  .office .toolbar .btn{font-size:.9rem}
  .access{align-content:start;padding-top:9vh}
  .loginPanel{gap:22px}
+}
+
+.work-grid.photoStrip{display:flex;overflow-x:auto;scrollbar-width:none;gap:16px}
+.photoStrip button{flex:0 0 calc((100% - 48px)/4);scroll-snap-align:start;aspect-ratio:4/3;min-width:0}
+.photoStrip button:focus-visible{outline-offset:-4px}
+.photoControls{display:flex;justify-content:flex-end;gap:6px;margin:-46px 0 10px}
+.photoControls button{display:grid;place-items:center;min-width:36px;height:36px;padding:0 9px;border-radius:20px;border:1px solid #13880844;color:#096c08;font-size:14px}
+.photoControls button:hover{background:#eef8ee}
+@media(max-width:950px){.photoStrip button{flex-basis:40%}}
+@media(max-width:600px){.photoStrip button{flex-basis:82%}}
+.work-grid button,.placeTile{position:relative}
+.photoPlace{display:flex;align-items:center;gap:5px;font-size:14px;line-height:1.4;font-weight:500;color:white;text-align:left}
+.photoPlace svg{flex-shrink:0}
+.work-grid .photoPlace,.placeTile .photoPlace{position:absolute;inset:auto 0 0;padding:32px 12px 12px;background:linear-gradient(transparent,rgba(4,15,34,.9));pointer-events:none}
+
+.photoControls button,.viewerTools button,.filters button{min-width:44px;min-height:44px}
+.photoControls{margin-top:-51px}
+.case input,.case textarea,.case select{font-size:max(16px,1rem);scroll-margin-block:120px}
+.case .timeline li:first-child{border-inline-start:3px solid #138808;padding-inline-start:12px}
+
+/* Public UI review — keep the existing section layout and theme. */
+header .brand,footer .brand,footer .wrap .flex a,nav a,.contactBlock a{
+  min-height:44px;
+  display:inline-flex;
+  align-items:center;
+}
+footer .wrap .flex a{padding-block:8px}
+footer .wrap .flex{row-gap:6px}
+:where(header,main,footer) :is(button,a,summary,input,select,textarea):focus-visible{
+  outline:3px solid #172554;
+  outline-offset:3px;
+  box-shadow:0 0 0 3px white;
+}
+:is(.photoStrip,.work-grid) button:focus-visible{
+  outline:3px solid white;
+  outline-offset:-6px;
+  box-shadow:0 0 0 3px #172554;
+}
+:is(.mast,footer,dialog) :is(a,button):focus-visible{
+  outline-color:#ff9933;
+  box-shadow:0 0 0 3px #172554;
+}
+.work-grid button,.cards button:has(img.thumb){background-color:#eef1eb}
+img:is(.thumb,.cover):not([src]){visibility:hidden}
+.work-grid .photoPlace,.placeTile .photoPlace{
+  background:linear-gradient(transparent,rgba(9,22,45,.8) 60%,rgba(9,22,45,.94));
+  font-weight:600;
+  padding:42px 14px 13px;
+}
+.photoControls button{border-radius:50%;background:white;border-color:#bad3bb}
+.sectionHead .link{white-space:nowrap}
+:lang(kn) :is(.sectionHead h2,.case h2,.inner h1,.post strong,.btn){
+  line-height:1.48;
+  letter-spacing:normal;
+}
+main :is(input:not([type=checkbox],[type=radio]),select,textarea){font-size:max(16px,1rem)}
+main :is(.rich,.empty,.timeline){font-size:1rem;line-height:1.7}
+@media(max-width:700px){
+  .sectionHead{align-items:baseline;column-gap:12px}
+  .sectionHead h2{line-height:1.35}
+  .sectionHead .link{margin-left:auto}
+  .photoControls{gap:10px;margin-bottom:14px}
+  .case .box{padding-bottom:max(20px,env(safe-area-inset-bottom))}
+  .case .toolbar .btn{white-space:normal;line-height:1.5}
 }
