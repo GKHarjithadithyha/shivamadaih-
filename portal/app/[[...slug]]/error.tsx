@@ -1,13 +1,18 @@
 "use client";
 
+import { usePathname } from "next/navigation";
+
 export default function SiteError({ reset }: { reset: () => void }) {
+  const kn = usePathname().split("/")[1] === "kn";
   return (
     <main className="wrap inner">
-      <h1>ತಾತ್ಕಾಲಿಕ ಸಮಸ್ಯೆ · Temporarily unavailable</h1>
-      <p>ದಯವಿಟ್ಟು ಸ್ವಲ್ಪ ಸಮಯದ ನಂತರ ಪ್ರಯತ್ನಿಸಿ. Please try again in a moment.</p>
+      <h1 role="alert">{kn ? "ಮಾಹಿತಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ." : "This page couldn’t load."}</h1>
       <button className="btn" onClick={reset}>
-        ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ · Try again
+        {kn ? "ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ" : "Try again"}
       </button>
+      <a className="link" href={kn ? "/kn" : "/"}>
+        {kn ? "ಮುಖಪುಟ" : "Home"}
+      </a>
     </main>
   );
 }

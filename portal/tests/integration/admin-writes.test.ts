@@ -105,7 +105,10 @@ it("refuses a photo used by a live album after one retry", async () => {
   query.not.mockResolvedValueOnce({ data: [] });
   query.single.mockResolvedValueOnce({ error: { code: "23503" } });
   query.single.mockResolvedValueOnce({ error: { code: "23503" } });
-  expect(await deleteMedia(form)).toMatchObject({ ok: false, error: expect.stringContaining("still used") });
+  expect(await deleteMedia(form)).toMatchObject({
+    ok: false,
+    error: expect.stringContaining("still used"),
+  });
   expect(query.single).toHaveBeenCalledTimes(2);
   expect(query.in).not.toHaveBeenCalled();
   expect(storage.remove).not.toHaveBeenCalled();
@@ -185,4 +188,14 @@ it("sends both public remarks to the status RPC", async () => {
     p_public_remarks: "Done",
     p_public_remarks_kn: "ಮುಗಿದಿದೆ",
   });
+});
+
+it("returns the concurrent winner after retrying transient cleanup", async () => {
+  query.limit.mockResolvedValueOnce({ data: [] }).mockResolvedValueOnce({ data: [row] });
+  query.single.mockResolvedValueOnce({ error: { code: "23505", message: "duplicate" } });
+  storage.remove.mockRejectedValueOnce(new Error("offline"));
+  const response = await POST(await photo(), {});
+  expect(await response.json()).toMatchObject({ data: { duplicate: { id } } });
+  expect(storage.remove).toHaveBeenCalledTimes(2);
+  expect(storage.remove).toHaveBeenLastCalledWith([storage.upload.mock.calls[0]![0]]);
 });

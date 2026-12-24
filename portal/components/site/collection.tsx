@@ -44,7 +44,8 @@ export function Collection({
 }) {
   const [tag, setTag] = useState("");
   const [max, setMax] = useState(12);
-  const [open, setOpen] = useState<SitePost>();
+  const [openId, setOpenId] = useState<string>();
+  const open = posts.find((post) => post.id === openId);
   const trigger = useRef<HTMLButtonElement>(null);
   const back = useRef<HTMLButtonElement>(null);
   const scrollY = useRef(0);
@@ -61,7 +62,7 @@ export function Collection({
   }, [open]);
 
   function close() {
-    setOpen(undefined);
+    setOpenId(undefined);
     requestAnimationFrame(() => {
       trigger.current?.focus({ preventScroll: true });
       window.scrollTo({ top: scrollY.current, behavior: "instant" });
@@ -106,7 +107,7 @@ export function Collection({
               onClick={(event) => {
                 trigger.current = event.currentTarget;
                 scrollY.current = window.scrollY;
-                setOpen(post);
+                setOpenId(post.id);
               }}
             >
               {post.photos[0] && (

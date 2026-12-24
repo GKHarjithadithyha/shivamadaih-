@@ -5,10 +5,8 @@ import { ZodError } from "zod";
 import { ConfigurationError, zodErrorToDetails } from "@/lib/utils/errors";
 import {
   extractSupabaseProjectRefFromUrl,
-  parseServerEnv,
   parseSupabaseAdminEnv,
   rawServerEnvSchema,
-  type ServerEnv,
   type SupabaseAdminEnv,
 } from "@/lib/validation/env";
 
@@ -19,11 +17,12 @@ function wrapConfigError(message: string, error: unknown): never {
   throw error;
 }
 
-export function getServerEnv(): ServerEnv {
+/** Reads APP_URL alone, so the hosting platform never needs DATABASE_URL. */
+export function getAppUrl(): string {
   try {
-    return parseServerEnv(process.env);
+    return rawServerEnvSchema.shape.APP_URL.parse(process.env.APP_URL);
   } catch (error) {
-    wrapConfigError("Server environment variables are missing or invalid", error);
+    wrapConfigError("APP_URL is missing or invalid", error);
   }
 }
 

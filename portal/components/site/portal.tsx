@@ -6,12 +6,12 @@ import {
   Construction,
   FilePenLine,
   Landmark,
-  LockKeyhole,
   Menu,
   SearchCheck,
   X,
 } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { COLLECTION_PAGES, PAGE, pageHref, pageName } from "@/modules/site/pages";
@@ -32,7 +32,6 @@ const FOOTER = [
   PAGE.contact,
   PAGE.privacy,
   PAGE.accessibility,
-  PAGE.admin,
 ];
 
 function Logo({ photo }: { photo: SitePhoto | null }) {
@@ -54,6 +53,7 @@ export function Portal({
   initialKn: boolean;
   data: SiteData;
 }) {
+  const router = useRouter();
   const [kn, setKn] = useState(initialKn);
   const [menu, setMenu] = useState(false);
   const [more, setMore] = useState(false);
@@ -93,6 +93,19 @@ export function Portal({
       document.removeEventListener("keydown", keyboard);
     };
   }, [menu, more]);
+
+  // Picks up newly published content without a reload; React keeps what the visitor typed.
+  useEffect(() => {
+    const refresh = () => {
+      if (!document.hidden) router.refresh();
+    };
+    const timer = setInterval(refresh, 60_000);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [router]);
 
   useEffect(() => {
     document.documentElement.lang = kn ? "kn" : "en";
@@ -144,10 +157,6 @@ export function Portal({
             {nav(PAGE.complaints)}
             {nav(PAGE.publication)}
             {nav(PAGE.contact)}
-            <a className="officeEntry" href={pageHref(PAGE.admin, kn)}>
-              <LockKeyhole size={16} aria-hidden />
-              {t("Admin Portal", "ಆಡಳಿತ ಪ್ರವೇಶ")}
-            </a>
           </nav>
           <div className="switch">
             <button
@@ -185,7 +194,7 @@ export function Portal({
         {page === PAGE.home ? (
           <>
             <div className="mast">
-              <HeroVideo kn={kn} />
+              <HeroVideo />
               <Image
                 className="leader"
                 src={hero?.photo?.url ?? "/mla-963.webp"}
@@ -243,9 +252,22 @@ export function Portal({
             {org}
           </a>
           <p>
-            {[pick(data.address, kn), data.phone, data.email, pick(data.timings, kn)]
+            {[
+              pick(data.address, kn),
+              data.phone && (
+                <a key="phone" href={`tel:${data.phone.replaceAll(/[^\d+]/g, "")}`}>
+                  {data.phone}
+                </a>
+              ),
+              data.email && (
+                <a key="email" href={`mailto:${data.email}`}>
+                  {data.email}
+                </a>
+              ),
+              pick(data.timings, kn),
+            ]
               .filter(Boolean)
-              .join(" · ")}
+              .flatMap((part, i) => (i ? [" · ", part] : [part]))}
           </p>
           <div className="my-7 flex flex-wrap gap-5">{FOOTER.map(nav)}</div>
           {data.social.length > 0 && (

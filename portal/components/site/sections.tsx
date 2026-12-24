@@ -9,7 +9,7 @@ import { pick, type SiteData, type SitePost, type SitePublication } from "@/modu
 import { Collection, Rich } from "./collection";
 import { Complaints } from "./complaints";
 import { ContactForm } from "./contact-form";
-import { Gallery } from "./gallery";
+import { Gallery, PhotoStrip } from "./gallery";
 import { NewsList } from "./news";
 import { SocialLinks } from "./social-links";
 
@@ -22,22 +22,30 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
   const { about, publication, constituency } = data;
   const albums: SitePost[] = data.albums.map((album) => ({
     id: album.id,
-    page: PAGE.gallery,
+    page: album.page ?? PAGE.gallery,
     title: album.title,
     description: album.description,
     tags: [],
     photos: album.photos,
     isStory: false,
   }));
+  // Albums the office filed under a section show there as photo strips.
+  const strips = (target: number) =>
+    albums
+      .filter((album) => album.page === target && album.photos.length > 0)
+      .map((album) => <PhotoStrip key={album.id} album={album} kn={kn} />);
   const both = (en: string | null, knText: string | null) => ({ en: en ?? "", kn: knText ?? "" });
 
-  const aboutTexts = about
-    ? [
-        [t("Biography", "ಜೀವನ ಪರಿಚಯ"), pick(about.biography, kn)] as const,
-        [t("Public service", "ಸಾರ್ವಜನಿಕ ಸೇವೆ"), pick(about.journey, kn)] as const,
-        [t("Vision", "ದೂರದೃಷ್ಟಿ"), pick(about.vision, kn)] as const,
-      ].filter(([, text]) => text)
-    : [];
+  // Shown until the office writes its own biography in the admin panel.
+  const biography = t(
+    "Shri R. Shivamadaiah is a former Zilla Panchayat Member of Bengaluru Urban district and a political figure associated with the Yeshwanthpur Assembly constituency in Karnataka.",
+    "ಶ್ರೀ ಆರ್. ಶಿವಮಾದಯ್ಯ ಅವರು ಬೆಂಗಳೂರು ನಗರ ಜಿಲ್ಲಾ ಪಂಚಾಯಿತಿಯ ಮಾಜಿ ಸದಸ್ಯರು ಹಾಗೂ ಕರ್ನಾಟಕದ ಯಶವಂತಪುರ ವಿಧಾನಸಭಾ ಕ್ಷೇತ್ರದೊಂದಿಗೆ ನಂಟು ಹೊಂದಿರುವ ರಾಜಕಾರಣಿ.",
+  );
+  const aboutTexts = [
+    [t("Biography", "ಜೀವನ ಪರಿಚಯ"), (about && pick(about.biography, kn)) || biography] as const,
+    [t("Public service", "ಸಾರ್ವಜನಿಕ ಸೇವೆ"), about ? pick(about.journey, kn) : ""] as const,
+    [t("Vision", "ದೂರದೃಷ್ಟಿ"), about ? pick(about.vision, kn) : ""] as const,
+  ].filter(([, text]) => text);
 
   const aboutBlock = (
     <div className="aboutRow">
@@ -71,11 +79,6 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
             <Rich text={text} />
           </div>
         ))}
-        {aboutTexts.length === 0 && (
-          <a className="link" href={href(PAGE.works)}>
-            {t("Explore Our Work", "ನಮ್ಮ ಕಾರ್ಯಗಳು")} <ArrowRight />
-          </a>
-        )}
       </div>
     </div>
   );
@@ -210,7 +213,6 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
     case PAGE.home:
       return (
         <div className="wrap">
-          <section id="about">{aboutBlock}</section>
           {COLLECTION_PAGES.map((target) => (
             <section key={target} id={pageHref(target, false).slice(1)}>
               <div className="sectionHead">
@@ -219,7 +221,10 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                   {t("View all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ")} <ArrowRight />
                 </a>
               </div>
-              <Collection posts={inCollection(target)} kn={kn} home />
+              {strips(target)}
+              {(strips(target).length === 0 || inCollection(target).length > 0) && (
+                <Collection posts={inCollection(target)} kn={kn} home />
+              )}
             </section>
           ))}
           {data.news.length > 0 && (
@@ -270,6 +275,7 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
             office={org}
             categories={data.categories}
             departments={data.departments}
+            guest={data.guestComplaints}
           />
           {stories.length > 0 && <Collection posts={stories} kn={kn} />}
           <a href="https://www.myscheme.gov.in/" className="link">
@@ -312,6 +318,13 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
     case PAGE.news:
       return <NewsList items={data.news} kn={kn} />;
     default:
-      return <Collection posts={data.posts} kn={kn} />;
+      return (
+        <>
+          {strips(page)}
+          {(strips(page).length === 0 || data.posts.length > 0) && (
+            <Collection posts={data.posts} kn={kn} />
+          )}
+        </>
+      );
   }
 }

@@ -68,7 +68,9 @@
 
     "migrations": {
       // If disabled, migrations will be skipped during a db push or reset.
-      "enabled": true,
+      // Off on purpose: the hosted database was updated by hand, so its migration history may not
+      // match these files. Read docs/handover/05-DATABASE-AND-SUPABASE.md before you switch it on.
+      "enabled": false,
       // Specifies an ordered list of schema files, directories, or glob patterns that describe your database.
       // Supports paths relative to supabase directory: "./schemas/*.sql", "./database".
       "schema_paths": []

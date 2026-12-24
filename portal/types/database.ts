@@ -123,6 +123,8 @@ export interface Database {
           updated_by: string | null;
           created_at: string;
           updated_at: string;
+          /** Public section that shows the album as a photo strip. */
+          category: "development_work" | "function_inauguration" | "public_meeting" | null;
         };
         Insert: {
           id?: string;
@@ -140,6 +142,7 @@ export interface Database {
           updated_by?: string | null;
           created_at?: string;
           updated_at?: string;
+          category?: "development_work" | "function_inauguration" | "public_meeting" | null;
         };
         Update: {
           id?: string;
@@ -157,6 +160,7 @@ export interface Database {
           updated_by?: string | null;
           created_at?: string;
           updated_at?: string;
+          category?: "development_work" | "function_inauguration" | "public_meeting" | null;
         };
         Relationships: [
           {
@@ -535,6 +539,7 @@ export interface Database {
       complaints: {
         Row: {
           id: string;
+          /** RSM-YYYY followed by a dash and at least six digits. */
           complaint_number: string;
           citizen_name: string;
           phone: string;
@@ -862,10 +867,13 @@ export interface Database {
           deleted_at: string | null;
           category: string | null;
           approval_status: string;
+          /** Unique per active public image bucket when present. */
           sha256: string | null;
           perceptual_hash: string | null;
           reviewed_by: string | null;
           reviewed_at: string | null;
+          location_en: string | null;
+          location_kn: string | null;
         };
         Insert: {
           id?: string;
@@ -887,6 +895,8 @@ export interface Database {
           perceptual_hash?: string | null;
           reviewed_by?: string | null;
           reviewed_at?: string | null;
+          location_en?: string | null;
+          location_kn?: string | null;
         };
         Update: {
           id?: string;
@@ -908,6 +918,8 @@ export interface Database {
           perceptual_hash?: string | null;
           reviewed_by?: string | null;
           reviewed_at?: string | null;
+          location_en?: string | null;
+          location_kn?: string | null;
         };
         Relationships: [
           {
@@ -1648,6 +1660,7 @@ export interface Database {
           p_cover_id: string | null;
           p_expected_updated_at?: string | null;
           p_display_order?: number | null;
+          p_category?: string | null;
         };
         Returns: string;
       };

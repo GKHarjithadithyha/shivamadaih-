@@ -18,3 +18,10 @@ export interface TrackedComplaint {
   feedback: { rating: number; feedback: string | null }[];
   canReopen: boolean;
 }
+
+export interface CitizenComplaint {
+  reference: string;
+  status: ComplaintStatus;
+  at: string;
+  category: { en: string; kn: string };
+}

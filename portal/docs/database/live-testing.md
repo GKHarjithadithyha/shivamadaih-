@@ -4,6 +4,8 @@ Project `tohzrgilkuztwgdrplvk`. This page is for a person with access to the Sup
 
 Do not run `schema.sql` or `complete_schema.sql` on this project: it already has tables, and both files would fail or duplicate objects.
 
+This page was written before the guest release. In that release `CITIZEN_OTP_REQUIRED=false`, so skip section 2 and the SMS steps in section 7. A test complaint is permanent: submit one on this project only after the project owner has approved it. The current state is in `../handover/05-DATABASE-AND-SUPABASE.md`.
+
 ## 1. Environment file
 
 1. Copy `.env.example` to `portal/.env.local` and fill it in yourself. Do not paste secrets into chat, tickets or commits.

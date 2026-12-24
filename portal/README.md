@@ -2,6 +2,8 @@
 
 ## Integrated application (read this first)
 
+The developer handover starts at [HANDOVER.md](HANDOVER.md). The complete guides are in [docs/handover](docs/handover/01-START-HERE.md). Where this file and the handover guides differ, follow the handover guides.
+
 This app now uses Supabase Auth, the migrations in `supabase/migrations/` and Row Level Security. The staff panel is at `/admin` (sign in at `/admin/login`). The public site reads its content from Supabase.
 
 These parts of the sections below are superseded. Do not follow them:
@@ -22,6 +24,8 @@ The public site does not read these files directly. Supabase stays the only cont
 Files in `public/` can be downloaded by anyone. Never copy private records, raw originals or GPS metadata into this folder. Removing a file later does not remove it from Git history.
 
 `test-gallery.cjs` targets the earlier interface, like `test-design.cjs` and `test.cjs`. Do not run it against this version.
+
+> **Everything below describes the earlier version of the portal and its private photo tools.** It is kept for reference only. Do not follow its setup, database or hosting steps, and do not run `schema.sql`.
 
 ## PRD implementation
 

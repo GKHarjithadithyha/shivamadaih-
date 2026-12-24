@@ -71,6 +71,13 @@ export async function getComplaint(id: string) {
   if (error) throw toAppError(error);
   if (!data) return null;
 
+  // Recorded when a complaint arrived without mobile verification.
+  const { count: unverified } = await supabase
+    .from("audit_logs")
+    .select("id", { count: "exact", head: true })
+    .eq("entity_id", id)
+    .eq("action", "complaint.mobile_unverified");
+
   const { complaint_media, ...complaint } = data;
   const files = await Promise.all(
     complaint_media.map(async (file) => {
@@ -94,7 +101,7 @@ export async function getComplaint(id: string) {
       .maybeSingle();
     duplicateNumber = original.data?.complaint_number ?? null;
   }
-  return { ...complaint, files, duplicateNumber };
+  return { ...complaint, mobileUnverified: !!unverified, files, duplicateNumber };
 }
 
 /** Unassigned cases without any citizen details, for officers. */

@@ -58,23 +58,23 @@ export default async function StaffPage({ searchParams }: PageProps<"/admin/staf
                     </span>
                   )}
                 </p>
-                <details>
-                  <summary>Roles and access</summary>
-                  <ActionForm action={setStaffRoles} secondary submitLabel="Save roles">
-                    <input type="hidden" name="id" value={member.id} />
-                    {ROLE_OPTIONS.map((role) => (
-                      <label key={role.value} className="check">
-                        <input
-                          type="checkbox"
-                          name="role"
-                          value={role.value}
-                          defaultChecked={member.roles.includes(role.value)}
-                        />
-                        {role.label}
-                      </label>
-                    ))}
-                  </ActionForm>
-                  {member.id !== staff.id && (
+                {member.id !== staff.id && (
+                  <details>
+                    <summary>Roles and access</summary>
+                    <ActionForm action={setStaffRoles} secondary submitLabel="Save roles">
+                      <input type="hidden" name="id" value={member.id} />
+                      {ROLE_OPTIONS.map((role) => (
+                        <label key={role.value} className="check">
+                          <input
+                            type="checkbox"
+                            name="role"
+                            value={role.value}
+                            defaultChecked={member.roles.includes(role.value)}
+                          />
+                          {role.label}
+                        </label>
+                      ))}
+                    </ActionForm>
                     <ActionForm
                       action={setStaffActive}
                       danger={member.is_active}
@@ -96,8 +96,8 @@ export default async function StaffPage({ searchParams }: PageProps<"/admin/staf
                         value={member.is_active ? "false" : "true"}
                       />
                     </ActionForm>
-                  )}
-                </details>
+                  </details>
+                )}
               </div>
             </li>
           ))}

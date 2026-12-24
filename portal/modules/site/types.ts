@@ -6,6 +6,8 @@ export interface SitePhoto {
   width: number;
   height: number;
   alt: BilingualText;
+  /** Where the photograph was taken, when the office recorded it. */
+  location: BilingualText;
 }
 
 export interface SitePost {
@@ -37,6 +39,8 @@ export interface SitePublication {
   downloadUrl: string | null;
 }
 export interface SiteData {
+  /** Complaints are accepted without mobile verification. */
+  guestComplaints: boolean;
   news: {
     id: string;
     title: BilingualText;
@@ -53,6 +57,8 @@ export interface SiteData {
     title: BilingualText;
     description: BilingualText;
     eventDate: string | null;
+    /** Section page that shows this album as a photo strip, or null for the gallery only. */
+    page: number | null;
     photos: SitePhoto[];
     coverUrl: string | null;
   }[];

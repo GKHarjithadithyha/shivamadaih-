@@ -141,6 +141,7 @@ export default async function ComplaintPage({ params }: PageProps<"/admin/compla
               <dt>Mobile</dt>
               <dd>
                 <a href={`tel:${complaint.phone}`}>{complaint.phone}</a>
+                {complaint.mobileUnverified && <span className="muted"> (not verified)</span>}
               </dd>
             </dl>
             {evidence.length > 0 && (

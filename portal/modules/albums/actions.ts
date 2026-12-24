@@ -22,6 +22,7 @@ export async function saveAlbum(input: AlbumInput) {
         p_event_date: a.eventDate,
         p_publication_status: a.publicationStatus,
         p_expected_updated_at: a.expectedUpdatedAt,
+        p_category: a.category,
       }),
     );
     return saved("albums", "/admin/albums/" + id);

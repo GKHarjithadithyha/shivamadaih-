@@ -444,7 +444,7 @@ export function PostEditor({
             type="button"
             className="button"
             disabled={pending}
-            onClick={() => save(status, true)}
+            onClick={() => save("published", true)}
           >
             {pending ? "Please wait…" : "Complete and publish"}
           </button>
@@ -452,7 +452,7 @@ export function PostEditor({
             type="button"
             className="button button-secondary"
             disabled={pending}
-            onClick={() => save(status, false)}
+            onClick={() => save("draft", false)}
           >
             Complete as draft
           </button>

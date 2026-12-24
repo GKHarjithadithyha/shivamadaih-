@@ -6,7 +6,7 @@
 
 ## Deploy to Supabase
 
-Follow `deployment-checklist.md`.
+For a new, empty project follow `deployment-checklist.md`. The existing project already has its schema: read `../handover/05-DATABASE-AND-SUPABASE.md` before any database change.
 
 ### If the database was deployed before Phase 03
 
@@ -16,6 +16,8 @@ Run these two files in the SQL Editor, in this order. They add functions and two
 2. `supabase/migrations/20261224000100_public_complaints.sql`: the public complaint form and tracking answer "503" without it.
 
 ## Citizen tracking by SMS
+
+This part is switched off in the current release (`CITIZEN_OTP_REQUIRED=false`). See `../handover/16-OTP-FUTURE-INTEGRATION.md`.
 
 Citizens confirm their mobile number with a code before they see a complaint. Two providers are supported. Set the values in `.env.local` and on the hosting platform.
 

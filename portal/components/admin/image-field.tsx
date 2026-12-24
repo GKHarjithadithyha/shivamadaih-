@@ -60,7 +60,12 @@ export function ImageField({
           }}
         />
         {image && (
-          <button type="button" className="button button-secondary" onClick={() => setImage(null)}>
+          <button
+            type="button"
+            className="button button-secondary"
+            disabled={progress !== null}
+            onClick={() => setImage(null)}
+          >
             Remove<span className="visually-hidden"> {label}</span>
           </button>
         )}

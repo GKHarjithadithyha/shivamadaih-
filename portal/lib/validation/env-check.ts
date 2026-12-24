@@ -74,17 +74,19 @@ const RULES: Record<string, (value: string) => string | undefined> = {
     if (u.protocol === "https:" || LOCAL_HOST.test(u.hostname)) return undefined;
     return "must be https outside this computer";
   },
-  NODE_ENV: (v) =>
-    ["development", "test", "production"].includes(v)
-      ? undefined
-      : "development, test or production",
+  // next dev and next build set NODE_ENV themselves; a value from the env file makes next build refuse to run.
+  NODE_ENV: () => "remove it: next dev and next build set NODE_ENV themselves",
   TWILIO_ACCOUNT_SID: (v) => (/^AC[0-9a-f]{32}$/.test(v) ? undefined : "expected AC + 32 hex"),
   TWILIO_AUTH_TOKEN: (v) => (/^[0-9a-f]{32}$/.test(v) ? undefined : "expected 32 hex characters"),
   TWILIO_VERIFY_SERVICE_SID: (v) =>
     /^VA[0-9a-f]{32}$/.test(v) ? undefined : "expected VA + 32 hex",
+  TWILIO_MESSAGING_SERVICE_SID: (v) =>
+    /^MG[0-9a-f]{32}$/i.test(v) ? undefined : "expected MG + 32 hex",
   SMS_WEBHOOK_URL: (v) =>
     v.startsWith("https://") || v.startsWith("http://127.0.0.1:") ? undefined : "must be https",
   SMS_WEBHOOK_TOKEN: () => undefined,
+  CITIZEN_OTP_REQUIRED: (v) =>
+    v === "true" || v === "false" ? undefined : "expected true or false",
   DATABASE_URL: (v) => {
     const u = url(v);
     if (!u || !/^postgres(ql)?:$/.test(u.protocol)) return "expected postgresql://";
@@ -153,13 +155,19 @@ export function checkEnvironment(values: Values): EnvReport {
     (n) => n === "APP_URL" || (n === "SUPABASE_SECRET_KEY" && !legacySecret),
   );
 
+  // Same test as modules/complaints/guest-mode.ts: only the exact word "false" turns codes off.
+  const guestMode = values.CITIZEN_OTP_REQUIRED?.trim() === "false";
+  add("Complaints", ["CITIZEN_OTP_REQUIRED"], () => false);
+
   const twilioNames = ["TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_VERIFY_SERVICE_SID"];
   const webhookNames = ["SMS_WEBHOOK_URL", "SMS_WEBHOOK_TOKEN"];
   const twilioStarted = twilioNames.some((n) => set(values, n));
   const webhookStarted = webhookNames.some((n) => set(values, n));
-  // One provider is needed. A half-filled one is an error even when the other one works.
-  add("SMS", twilioNames, () => twilioStarted || !webhookStarted);
+  // One provider is needed unless guest mode is on. A half-filled one is always an error.
+  add("SMS", twilioNames, () => twilioStarted || (!webhookStarted && !guestMode));
   add("SMS", webhookNames, () => webhookStarted);
+  // Status messages only; without it they go to the webhook, or are not sent.
+  add("SMS", ["TWILIO_MESSAGING_SERVICE_SID"], () => false);
   const complete = (names: string[]) =>
     names.every((n) => rows.find((r) => r.name === n)?.status === "ok");
   const smsProvider = complete(twilioNames)
@@ -214,8 +222,10 @@ export function checkEnvironment(values: Values): EnvReport {
       : { ok: true, note: "no secret key in a NEXT_PUBLIC_ variable" },
   );
   crossChecks.push({
-    ok: smsProvider !== "none",
-    note: `SMS provider for tracking codes: ${smsProvider}`,
+    ok: guestMode || smsProvider !== "none",
+    note: guestMode
+      ? "guest complaints are on: no SMS codes are sent"
+      : `SMS provider for tracking codes: ${smsProvider}`,
   });
 
   const failing = (r: CheckRow) =>

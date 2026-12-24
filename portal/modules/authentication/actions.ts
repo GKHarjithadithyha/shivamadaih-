@@ -3,7 +3,7 @@
 import { redirect } from "next/navigation";
 import { z } from "zod";
 
-import { getServerEnv } from "@/config/env";
+import { getAppUrl } from "@/config/env";
 import { safeAdminPath } from "@/lib/auth/redirect";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { runAction } from "@/lib/utils/action";
@@ -45,7 +45,7 @@ export async function requestPasswordReset(form: FormData): Promise<ActionResult
     const email = emailSchema.parse(form.get("email"));
     const supabase = await createSupabaseServerClient();
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: new URL("/admin/auth/callback", getServerEnv().appUrl).toString(),
+      redirectTo: new URL("/admin/auth/callback", getAppUrl()).toString(),
     });
     if (error?.status === 429) {
       return { ok: false, error: "Too many requests. Wait a few minutes and try again." };

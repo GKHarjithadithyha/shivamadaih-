@@ -39,6 +39,10 @@ export function ActionForm({
   const [asking, setAsking] = useState(false);
 
   function run() {
+    if (formRef.current?.querySelector(".image-field progress")) {
+      setAsking(false);
+      return setError("Wait until the image has finished uploading.");
+    }
     const data = new FormData(formRef.current!);
     setError("");
     startTransition(async () => {

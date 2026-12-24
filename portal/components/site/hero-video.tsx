@@ -1,13 +1,11 @@
 "use client";
 
-import { Pause, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
 /** Background flag film. Off with reduced motion or Save-Data; paused when hidden. */
-export function HeroVideo({ kn }: { kn: boolean }) {
+export function HeroVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const [enabled, setEnabled] = useState(false);
-  const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -53,38 +51,16 @@ export function HeroVideo({ kn }: { kn: boolean }) {
     };
   }, [enabled]);
 
-  const label = enabled
-    ? kn
-      ? "ಹಿನ್ನೆಲೆ ವೀಡಿಯೊ ವಿರಾಮಗೊಳಿಸಿ"
-      : "Pause background video"
-    : kn
-      ? "ಹಿನ್ನೆಲೆ ವೀಡಿಯೊ ಪ್ಲೇ ಮಾಡಿ"
-      : "Play background video";
-
   return (
-    <>
-      <video
-        className="flagsFilm"
-        ref={video}
-        muted
-        playsInline
-        loop
-        preload="none"
-        poster="/flags.webp"
-        aria-hidden="true"
-        onError={() => setFailed(true)}
-      />
-      {!failed && (
-        <button
-          type="button"
-          className="filmToggle"
-          aria-label={label}
-          title={label}
-          onClick={() => setEnabled(!enabled)}
-        >
-          {enabled ? <Pause size={18} /> : <Play size={18} />}
-        </button>
-      )}
-    </>
+    <video
+      className="flagsFilm"
+      ref={video}
+      muted
+      playsInline
+      loop
+      preload="none"
+      poster="/flags.webp"
+      aria-hidden="true"
+    />
   );
 }

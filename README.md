@@ -2,7 +2,11 @@
 
 Kannada and English public service portal for R. Shivamadaiah. The Next.js app lives in [portal](portal). Set the hosting project's root directory to `portal`.
 
-## Local setup
+**Taking over this project? Start with [portal/HANDOVER.md](portal/HANDOVER.md).** For local setup follow [the current setup guide](portal/docs/handover/03-LOCAL-SETUP.md). The steps below belong to the earlier prototype and are kept for reference only: the app no longer reads `LOCAL_ONLY`, `SITE_URL`, `SESSION_SECRET` or `LOCAL_PASSWORD`.
+
+The root folders `admin/` and `backend/` also belong to the earlier prototype. Never run `backend/schema.sql` or `backend/admin.sql` on the Supabase project.
+
+## Local setup (earlier prototype)
 
 1. Open `portal` and run `npm ci`.
 2. Copy `.env.example` to `.env.local`. Set `LOCAL_ONLY=1`, `SITE_URL=http://127.0.0.1:3000`, and separate random values for `SESSION_SECRET` and `LOCAL_PASSWORD`. For role tests also set `LOCAL_EDITOR_PASSWORD` and `LOCAL_OFFICER_PASSWORD`.

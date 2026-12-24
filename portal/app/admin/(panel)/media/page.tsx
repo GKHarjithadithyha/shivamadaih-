@@ -141,7 +141,7 @@ export default async function MediaPage({ searchParams }: PageProps<"/admin/medi
                   />
                   <p className="hint">Only approved photographs appear on the public website.</p>
                 </ActionForm>
-                <ActionForm action={updateAltText} submitLabel="Save description" secondary>
+                <ActionForm action={updateAltText} submitLabel="Save details" secondary>
                   <input type="hidden" name="id" value={item.id} />
                   <BilingualField
                     label="Description"
@@ -149,6 +149,8 @@ export default async function MediaPage({ searchParams }: PageProps<"/admin/medi
                     values={item}
                     maxLength={300}
                   />
+                  <BilingualField label="Place" name="location" values={item} maxLength={300} />
+                  <p className="hint">The place shows on the photograph on the public website.</p>
                 </ActionForm>
                 <ActionForm
                   action={deleteMedia}

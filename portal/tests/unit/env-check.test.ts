@@ -84,6 +84,45 @@ describe("environment check", () => {
     expect(webhook.problems).toBe(0);
   });
 
+  it("needs no SMS provider only when CITIZEN_OTP_REQUIRED is exactly false", () => {
+    const {
+      TWILIO_ACCOUNT_SID: _a,
+      TWILIO_AUTH_TOKEN: _b,
+      TWILIO_VERIFY_SERVICE_SID: _c,
+      ...noSms
+    } = good;
+    expect(checkEnvironment({ ...noSms, CITIZEN_OTP_REQUIRED: "false" }).problems).toBe(0);
+    for (const value of ["true", "", "0", "no"])
+      expect(checkEnvironment({ ...noSms, CITIZEN_OTP_REQUIRED: value }).problems).toBeGreaterThan(
+        0,
+      );
+    const halfFilled = {
+      ...noSms,
+      CITIZEN_OTP_REQUIRED: "false",
+      TWILIO_ACCOUNT_SID: good.TWILIO_ACCOUNT_SID,
+    };
+    expect(checkEnvironment(halfFilled).problems).toBeGreaterThan(0);
+  });
+
+  it("rejects NODE_ENV in the env file and checks the messaging service format", () => {
+    expect(status({ ...good, NODE_ENV: "development" }, "NODE_ENV")).toBe("invalid format");
+    expect(status({ ...good, NODE_ENV: "production" }, "NODE_ENV")).toBe("invalid format");
+    expect(status(good, "NODE_ENV")).toBe("not set");
+    expect(status(good, "TWILIO_MESSAGING_SERVICE_SID")).toBe("not set");
+    expect(
+      status(
+        { ...good, TWILIO_MESSAGING_SERVICE_SID: `MG${"d".repeat(32)}` },
+        "TWILIO_MESSAGING_SERVICE_SID",
+      ),
+    ).toBe("ok");
+    expect(
+      status(
+        { ...good, TWILIO_MESSAGING_SERVICE_SID: `VA${"d".repeat(32)}` },
+        "TWILIO_MESSAGING_SERVICE_SID",
+      ),
+    ).toBe("invalid format");
+  });
+
   it("reports a project ref that differs between variables", () => {
     const report = checkEnvironment({ ...good, SUPABASE_PROJECT_REF: "zyxwvutsrqponmlkjihg" });
     expect(report.crossChecks[0]?.ok).toBe(false);

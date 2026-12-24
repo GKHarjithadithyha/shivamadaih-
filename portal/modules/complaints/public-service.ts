@@ -1,6 +1,6 @@
 import "server-only";
 
-import { createHmac, randomBytes, randomInt, randomUUID } from "node:crypto";
+import { createHmac, randomBytes, randomInt, randomUUID, timingSafeEqual } from "node:crypto";
 
 import { after } from "next/server";
 
@@ -24,8 +24,9 @@ import {
 } from "@/lib/utils/errors";
 import { storeFile } from "@/modules/media/upload";
 import type { ComplaintStatus } from "@/types/domain";
-import type { TrackedComplaint } from "@/types/tracking";
+import type { CitizenComplaint, TrackedComplaint } from "@/types/tracking";
 
+import { guestComplaints } from "./guest-mode";
 import type { CitizenResponse, ComplaintSubmission } from "./public-schema";
 
 const HOUR = 3600;
@@ -69,7 +70,7 @@ export async function limitSubmissions(address: string): Promise<void> {
 export async function submitComplaint(
   input: ComplaintSubmission,
   photo: { buffer: Buffer; mimeType: string } | null,
-): Promise<{ reference: string; photoSaved: boolean }> {
+): Promise<{ id: string; reference: string; photoSaved: boolean }> {
   const supabase = createSupabaseAdminClient();
   const [category, department] = await Promise.all([
     supabase
@@ -141,7 +142,21 @@ export async function submitComplaint(
       console.error("[Complaint] photograph not stored", error);
     }
   }
-  return { reference: complaint.complaint_number, photoSaved };
+  return { id: complaint.id, reference: complaint.complaint_number, photoSaved };
+}
+
+function requireProvider() {
+  // Guest mode sends no SMS at all.
+  const provider = guestComplaints() ? null : smsProvider();
+  if (!provider) {
+    throw new AppError({
+      code: "SMS_NOT_CONFIGURED",
+      message: "Online tracking is not available yet. Please contact the office.",
+      statusCode: 503,
+      expose: true,
+    });
+  }
+  return provider;
 }
 
 /**
@@ -153,16 +168,9 @@ export async function startTracking(
   reference: string,
   phone: string,
 ): Promise<{ challenge: string }> {
-  const provider = smsProvider();
-  if (!provider) {
-    throw new AppError({
-      code: "SMS_NOT_CONFIGURED",
-      message: "Online tracking is not available yet. Please contact the office.",
-      statusCode: 503,
-      expose: true,
-    });
-  }
+  const provider = requireProvider();
   await limit(`track-ip:${address}`, 30, HOUR);
+  await limit(`track-phone:${phone}`, 1, 60);
   const challenge = randomUUID();
   // Twilio makes and checks its own code. Its approval is then the only way to the stored hash.
   const code = provider === "webhook" ? String(randomInt(1_000_000)).padStart(6, "0") : null;
@@ -175,11 +183,11 @@ export async function startTracking(
     }),
   );
   if (matched) {
-    after(() =>
-      (code === null ? startTwilioVerification(phone) : sendVerificationCode(phone, code)).catch(
-        (error: unknown) => console.error("[SMS] code not sent", error),
-      ),
-    );
+    after(async () => {
+      if (code === null) await startTwilioVerification(phone);
+      else
+        await sendVerificationCode(phone, code).catch(() => console.error("[SMS] code not sent"));
+    });
   }
   return { challenge };
 }
@@ -190,10 +198,11 @@ export async function verifyTracking(
   challenge: string,
   code: string,
 ): Promise<string> {
+  const provider = requireProvider();
   await limit(`verify-ip:${address}`, 60, HOUR);
   const supabase = createSupabaseAdminClient();
   let codeHash = keyedHash(`code:${challenge}:${code}`);
-  if (smsProvider() === "twilio") {
+  if (provider === "twilio") {
     // The number comes from the open challenge, never from the request.
     const phone = unwrap(await supabase.rpc("get_tracking_challenge_phone", { p_id: challenge }));
     if (!phone) throw new AuthenticationError("Invalid or expired code.");
@@ -221,7 +230,57 @@ export async function verifyTracking(
   return session;
 }
 
+// ---------- Guest tracking: a private link token. Signed, so nothing new is stored. ----------
+
+export function trackingToken(complaintId: string): string {
+  return `${complaintId}.${keyedHash(`guest:${complaintId}`)}`;
+}
+
+/** The complaint a private link belongs to, or null for anything altered. */
+async function guestComplaint(token: string) {
+  const [id = "", signature = ""] = token.split(".");
+  if (!signatureMatches(signature, `guest:${id}`)) return null;
+  const row = unwrap(
+    await createSupabaseAdminClient()
+      .from("complaints")
+      .select("id, complaint_number, phone")
+      .eq("id", id)
+      .maybeSingle(),
+  );
+  return row && { complaint_id: row.id, complaint_number: row.complaint_number, phone: row.phone };
+}
+
+/** Returns the value for the session cookie, which is the token itself. */
+export async function openTrackingLink(address: string, token: string): Promise<string> {
+  await limit(`link-ip:${address}`, 60, HOUR);
+  if (!(await guestComplaint(token))) {
+    throw new AuthenticationError("This tracking link is not valid.");
+  }
+  return token;
+}
+
+/** Refuses the same complaint sent twice in a row, for example by a double tap or a retry. */
+export async function limitRepeats(input: ComplaintSubmission): Promise<void> {
+  await limit(`repeat:${input.phone}:${input.categoryId}:${input.description}`, 1, 10 * 60);
+}
+
+/** Marks a complaint whose mobile number nobody has proved. Never fails the submission. */
+export async function recordUnverified(complaintId: string): Promise<void> {
+  const { error } = await createSupabaseAdminClient().from("audit_logs").insert({
+    action: "complaint.mobile_unverified",
+    entity_type: "complaint",
+    entity_id: complaintId,
+  });
+  if (error) console.error("[Complaint] unverified mark not stored", error.message);
+}
+
 async function requireSession(session: string | undefined) {
+  // A dot only appears in a private link token; an SMS session secret is base64url.
+  if (session?.includes(".")) {
+    const found = await guestComplaint(session);
+    if (found) return found;
+    throw new AuthenticationError("This tracking link is not valid.");
+  }
   const [row] = session
     ? unwrap(
         await createSupabaseAdminClient().rpc("get_tracking_session", {
@@ -251,7 +310,7 @@ export async function getTrackedComplaint(session: string | undefined): Promise<
       .from("complaints")
       .select(
         `closure_type, departments!complaints_department_id_fkey(name_en, name_kn),
-         complaint_media(storage_path, media_type), complaint_feedback(rating, feedback, created_at)`,
+         complaint_media(bucket_name, storage_path, media_type), complaint_feedback(rating, feedback, created_at)`,
       )
       .eq("id", complaint_id)
       .single(),
@@ -266,10 +325,17 @@ export async function getTrackedComplaint(session: string | undefined): Promise<
   if (!view) throw new InternalError("Verified complaint is missing");
   const { departments, complaint_media, complaint_feedback, closure_type } = unwrap(extra);
 
-  const finished = view.status === "resolved" || view.status === "closed";
+  const finished =
+    view.status === "resolved" || (view.status === "closed" && closure_type === null);
   const paths = finished
     ? complaint_media
-        .filter((item) => item.media_type === "resolution_evidence")
+        .filter(
+          (item) =>
+            item.media_type === "resolution_evidence" &&
+            item.bucket_name === STORAGE_BUCKETS.RESOLUTION_EVIDENCE &&
+            item.storage_path.startsWith(`${complaint_id}/`) &&
+            /^[a-zA-Z0-9_-]+\.webp$/.test(item.storage_path.slice(complaint_id.length + 1)),
+        )
         .map((item) => item.storage_path)
     : [];
   const signed = paths.length
@@ -325,4 +391,132 @@ export async function respondToComplaint(
     }),
   );
   if (!reopened) throw new ConflictError("This complaint cannot be reopened.");
+}
+
+// ---------- Citizen sign-in by mobile number. Signed values only, nothing new is stored. ----------
+
+export const CITIZEN_SECONDS = 12 * HOUR;
+const CODE_SECONDS = 5 * 60;
+const seconds = () => Math.floor(Date.now() / 1000);
+
+function signatureMatches(signature: string, value: string): boolean {
+  const expected = Buffer.from(keyedHash(value));
+  const given = Buffer.from(signature);
+  return given.length === expected.length && timingSafeEqual(given, expected);
+}
+
+const unavailable = () =>
+  new AppError({
+    code: "SMS_UNAVAILABLE",
+    message: "Verification is temporarily unavailable. Please try again.",
+    statusCode: 503,
+    expose: true,
+  });
+
+/** Sends a code to a mobile number. The limits bound what a stranger can spend on SMS. */
+export async function startCitizenCode(
+  address: string,
+  phone: string,
+): Promise<{ challenge: string }> {
+  const provider = requireProvider();
+  await limit(`citizen-ip:${address}`, 30, HOUR);
+  await limit(`citizen-phone:${phone}`, 1, 60);
+  await limit(`citizen-phone-day:${phone}`, 10, 24 * HOUR);
+  const expires = seconds() + CODE_SECONDS;
+  if (provider === "twilio") {
+    if ((await startTwilioVerification(phone)) === "unavailable") throw unavailable();
+    return { challenge: `${expires}.twilio` };
+  }
+  const code = String(randomInt(1_000_000)).padStart(6, "0");
+  await sendVerificationCode(phone, code).catch(() => {
+    throw unavailable();
+  });
+  return { challenge: `${expires}.${keyedHash(`citizen-code:${phone}:${expires}:${code}`)}` };
+}
+
+/** Returns the signed value for the citizen session cookie. */
+export async function verifyCitizenCode(
+  address: string,
+  phone: string,
+  code: string,
+  challenge: string,
+): Promise<string> {
+  const provider = requireProvider();
+  await limit(`citizen-verify-ip:${address}`, 60, HOUR);
+  await limit(`citizen-verify:${phone}`, 5, 10 * 60);
+  if (provider === "twilio") {
+    const result = await checkTwilioVerification(phone, code);
+    if (result === "unavailable") throw unavailable();
+    if (result !== "approved") throw new AuthenticationError("Invalid or expired code.");
+  } else {
+    const [expires = "", signature = ""] = challenge.split(".");
+    if (
+      !(Number(expires) > seconds()) ||
+      !signatureMatches(signature, `citizen-code:${phone}:${expires}:${code}`)
+    ) {
+      throw new AuthenticationError("Invalid or expired code.");
+    }
+  }
+  const until = seconds() + CITIZEN_SECONDS;
+  return `${phone}.${until}.${keyedHash(`citizen:${phone}:${until}`)}`;
+}
+
+/** The verified mobile number inside the cookie, or null if it is missing, altered or expired. */
+export function citizenPhone(token: string | undefined): string | null {
+  const [phone = "", expires = "", signature = ""] = token?.split(".") ?? [];
+  return Number(expires) > seconds() && signatureMatches(signature, `citizen:${phone}:${expires}`)
+    ? phone
+    : null;
+}
+
+export async function listCitizenComplaints(phone: string): Promise<CitizenComplaint[]> {
+  const rows = unwrap(
+    await createSupabaseAdminClient()
+      .from("complaints")
+      .select("complaint_number, status, created_at, complaint_categories(name_en, name_kn)")
+      .eq("phone", phone)
+      .order("created_at", { ascending: false })
+      .limit(50),
+  );
+  return rows.map(({ complaint_number, status, created_at, complaint_categories }) => ({
+    reference: complaint_number,
+    status: status as ComplaintStatus,
+    at: created_at,
+    category: {
+      en: complaint_categories?.name_en ?? "",
+      kn: complaint_categories?.name_kn ?? "",
+    },
+  }));
+}
+
+/**
+ * Opens one of the citizen's own complaints without a second SMS. The database still
+ * requires the number and the mobile to match, so another person's ID opens nothing.
+ */
+export async function openCitizenComplaint(phone: string, reference: string): Promise<string> {
+  const supabase = createSupabaseAdminClient();
+  const id = randomUUID();
+  const codeHash = keyedHash(`citizen-open:${id}`);
+  const session = randomBytes(32).toString("base64url");
+  const matched = unwrap(
+    await supabase.rpc("create_tracking_challenge", {
+      p_id: id,
+      p_complaint_number: reference,
+      p_phone: phone,
+      p_code_hash: codeHash,
+    }),
+  );
+  const opened =
+    matched &&
+    unwrap(
+      await supabase.rpc("verify_tracking_challenge", {
+        p_id: id,
+        p_code_hash: codeHash,
+        p_session_hash: keyedHash(`session:${session}`),
+      }),
+    );
+  if (!opened) {
+    throw new ConflictError("This complaint cannot be opened now. Please try again in an hour.");
+  }
+  return session;
 }

@@ -6,6 +6,7 @@ import { useId, useState, useTransition } from "react";
 import type { ActionResult } from "@/types/action";
 import type { PublicationStatus } from "@/types/domain";
 import { saveAlbum } from "@/modules/albums/actions";
+import type { AlbumInput } from "@/modules/albums/schema";
 import type { getAlbum } from "@/modules/albums/queries";
 
 import { PhotoManager, type Photo } from "./photo-manager";
@@ -27,6 +28,7 @@ export function AlbumEditor({ album }: { album: Album | null }) {
     descriptionKn: album?.description_kn ?? "",
   });
   const [eventDate, setEventDate] = useState(album?.event_date ?? "");
+  const [category, setCategory] = useState<AlbumInput["category"]>(album?.category ?? null);
   const [photos, setPhotos] = useState<Photo[]>(
     (album?.photos ?? []).map((photo) => ({ ...photo, key: photo.id, mediaId: photo.id })),
   );
@@ -49,6 +51,7 @@ export function AlbumEditor({ album }: { album: Album | null }) {
           id: album?.id ?? null,
           ...text,
           eventDate: eventDate || null,
+          category,
           publicationStatus,
           mediaIds: photos.flatMap((photo) => photo.mediaId ?? []),
           coverId,
@@ -116,6 +119,22 @@ export function AlbumEditor({ album }: { album: Album | null }) {
             value={eventDate}
             onChange={(event) => setEventDate(event.target.value)}
           />
+        </div>
+        <div className="field">
+          <label htmlFor={`${id}-category`}>Show as a photo strip in</label>
+          <select
+            id={`${id}-category`}
+            value={category ?? ""}
+            onChange={(event) =>
+              setCategory((event.target.value || null) as AlbumInput["category"])
+            }
+          >
+            <option value="">Photo albums only</option>
+            <option value="development_work">Development works</option>
+            <option value="function_inauguration">Inaugurations</option>
+            <option value="public_meeting">Public meetings</option>
+          </select>
+          <p className="hint">A published album also shows on the home page and in that section.</p>
         </div>
       </section>
       <section className="card">

@@ -1,6 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
-import { getServerEnv } from "@/config/env";
+import { getAppUrl } from "@/config/env";
 import { requireStaff } from "@/lib/auth/staff";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { createSupabaseAdminClient } from "@/lib/supabase/admin";
@@ -28,7 +28,7 @@ export async function inviteStaff(form: FormData) {
       data: { full_name },
       redirectTo: new URL(
         "/admin/auth/callback?next=/admin/reset-password",
-        getServerEnv().appUrl,
+        getAppUrl(),
       ).toString(),
     });
     if (error || !data.user)
@@ -96,7 +96,8 @@ export async function setStaffActive(form: FormData) {
         revalidatePath("/admin/staff");
         return {
           ok: false,
-          error: "Staff access disabled. Sign-in ban failed. Retry deactivation.",
+          error:
+            "Staff access disabled. Sign-in ban failed. Turn access on, then off again to retry.",
         };
       }
       return { ok: false, error: "Could not update sign-in access." };

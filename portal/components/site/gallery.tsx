@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, ChevronLeft, ChevronRight, Images, X, ZoomIn } from "lucide-react";
+import { ArrowRight, ChevronLeft, ChevronRight, Images, MapPin, X, ZoomIn } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
@@ -20,6 +20,17 @@ const categoryName = (page: number, kn: boolean) =>
 
 const photoAlt = (photo: SitePhoto, post: SitePost, index: number, kn: boolean) =>
   pick(photo.alt, kn) || `${pick(post.title, kn)} ${index + 1}`;
+
+/** Where the photograph was taken, when the office recorded it. */
+function Place({ photo, kn }: { photo: SitePhoto; kn: boolean }) {
+  const place = pick(photo.location, kn);
+  return place ? (
+    <span className="photoPlace">
+      <MapPin size={15} aria-hidden />
+      {place}
+    </span>
+  ) : null;
+}
 
 /** `index` -1 shows every photograph of the post; 0 and up shows one of them. */
 interface View {
@@ -71,6 +82,7 @@ function Viewer({
       <div className="viewerTools flex items-center justify-between p-4">
         <strong aria-live="polite">
           {pick(post.title, kn)} {photo && `${index + 1} / ${count}`}
+          {photo && <Place photo={photo} kn={kn} />}
         </strong>
         {photo && (
           <button
@@ -135,7 +147,7 @@ function Viewer({
       ) : (
         <div className="cards">
           {post.photos.map((item, i) => (
-            <button key={item.url} onClick={() => show(i)}>
+            <button key={item.url} className="placeTile" onClick={() => show(i)}>
               <Image
                 src={item.url}
                 alt={photoAlt(item, post, i, kn)}
@@ -143,6 +155,7 @@ function Viewer({
                 height={item.height}
                 sizes="(max-width:700px) 48vw, 300px"
               />
+              <Place photo={item} kn={kn} />
             </button>
           ))}
         </div>
@@ -170,12 +183,171 @@ export function PhotoGrid({ post, kn }: { post: SitePost; kn: boolean }) {
               height={photo.height}
               sizes="(max-width:600px) 48vw, (max-width:950px) 32vw, 20vw"
             />
+            <Place photo={photo} kn={kn} />
           </button>
         ))}
       </div>
       {view && (
         <Viewer
-          view={view}
+          view={{ ...view, post }}
+          kn={kn}
+          onView={setView}
+          onClose={() => setView(undefined)}
+          hasOverview={false}
+        />
+      )}
+    </>
+  );
+}
+
+/**
+ * One album as a strip that drifts sideways on its own. It pauses while the visitor hovers,
+ * touches or focuses it, and stays still for reduced motion.
+ */
+export function PhotoStrip({ album, kn }: { album: SitePost; kn: boolean }) {
+  const track = useRef<HTMLDivElement>(null);
+  const hold = useRef(0);
+  const [reduced, setReduced] = useState(true);
+  const [view, setView] = useState<View>();
+  const open = view !== undefined;
+
+  useEffect(() => {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => setReduced(motion.matches);
+    sync();
+    motion.addEventListener("change", sync);
+    return () => motion.removeEventListener("change", sync);
+  }, []);
+
+  useEffect(() => {
+    const el = track.current;
+    if (!el || open || reduced) return;
+    let frame = 0;
+    let last = 0;
+    let x = el.scrollLeft;
+    let cycle = 0;
+    // The photos are listed twice; one cycle is the distance to the first copy.
+    const measure = () => {
+      const first = el.children[0];
+      const copy = el.children[el.children.length / 2];
+      if (first && copy)
+        cycle = copy.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    };
+    const size = new ResizeObserver(measure);
+    size.observe(el);
+    const hover = matchMedia("(hover: hover)");
+    const tick = (now: number) => {
+      frame = requestAnimationFrame(tick);
+      const dt = Math.min(now - last, 50);
+      last = now;
+      const paused =
+        !cycle ||
+        document.hidden ||
+        now < hold.current ||
+        el.matches(":active, :focus-within") ||
+        (hover.matches && el.matches(":hover"));
+      if (paused) {
+        x = el.scrollLeft;
+        return;
+      }
+      if (Math.abs(el.scrollLeft - x) > 1) x = el.scrollLeft;
+      x = (x + dt * 0.034) % cycle;
+      el.scrollLeft = x;
+    };
+    const seen = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(frame);
+      if (entry?.isIntersecting) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    });
+    seen.observe(el);
+    return () => {
+      seen.disconnect();
+      size.disconnect();
+      cancelAnimationFrame(frame);
+    };
+  }, [open, reduced]);
+
+  function move(direction: number) {
+    const el = track.current;
+    const [first, second] = [el?.children[0], el?.children[1]];
+    if (!el || !first || !second) return;
+    hold.current = performance.now() + 1300;
+    const width = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    const end = el.scrollWidth - el.clientWidth;
+    if (!reduced) {
+      const cycle = (width * el.children.length) / 2;
+      if (direction < 0 && el.scrollLeft < width) el.scrollLeft += cycle;
+      if (direction > 0 && el.scrollLeft + width > end) el.scrollLeft -= cycle;
+    }
+    const left =
+      direction > 0 && el.scrollLeft >= end - 2
+        ? 0
+        : direction < 0 && el.scrollLeft <= 2
+          ? end
+          : el.scrollLeft + direction * width;
+    el.scrollTo({ left, behavior: reduced ? "instant" : "smooth" });
+  }
+
+  const thumbnails = (copy: boolean) =>
+    album.photos.map((photo, index) => (
+      <button
+        key={(copy ? "copy:" : "") + photo.url}
+        aria-hidden={copy || undefined}
+        tabIndex={copy ? -1 : 0}
+        onClick={() => setView({ post: album, index })}
+      >
+        <Image
+          className="thumb"
+          src={photo.url}
+          alt={photoAlt(photo, album, index, kn)}
+          width={photo.width}
+          height={photo.height}
+          sizes="(max-width:600px) 82vw, (max-width:950px) 40vw, 25vw"
+        />
+        <Place photo={photo} kn={kn} />
+      </button>
+    ));
+
+  return (
+    <>
+      <div className="mb-4 flex items-center gap-3 text-sm">
+        <strong>{pick(album.title, kn)}</strong>
+        <span>
+          {album.photos.length} {kn ? "ಚಿತ್ರಗಳು" : album.photos.length === 1 ? "photo" : "photos"}
+        </span>
+      </div>
+      <div className="photoControls">
+        <button aria-label={kn ? "ಹಿಂದಿನ ಚಿತ್ರ" : "Previous photo"} onClick={() => move(-1)}>
+          <ChevronLeft size={18} />
+        </button>
+        <button aria-label={kn ? "ಮುಂದಿನ ಚಿತ್ರ" : "Next photo"} onClick={() => move(1)}>
+          <ChevronRight size={18} />
+        </button>
+      </div>
+      <div
+        ref={track}
+        className="work-grid photoStrip"
+        onTouchStart={() => {
+          hold.current = Infinity;
+        }}
+        onTouchEnd={() => {
+          hold.current = performance.now() + 1600;
+        }}
+        onTouchCancel={() => {
+          hold.current = performance.now() + 1600;
+        }}
+        onWheel={() => {
+          hold.current = performance.now() + 1200;
+        }}
+      >
+        {thumbnails(false)}
+        {!reduced && thumbnails(true)}
+      </div>
+      {view && (
+        <Viewer
+          view={{ ...view, post: album }}
           kn={kn}
           onView={setView}
           onClose={() => setView(undefined)}
@@ -250,7 +422,7 @@ export function Gallery({ posts, kn }: { posts: SitePost[]; kn: boolean }) {
       )}
       {view && (
         <Viewer
-          view={view}
+          view={{ ...view, post: posts.find((post) => post.id === view.post.id) ?? view.post }}
           kn={kn}
           onView={setView}
           onClose={() => setView(undefined)}

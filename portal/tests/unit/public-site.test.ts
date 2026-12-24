@@ -67,6 +67,8 @@ describe("complaint form input", () => {
       { description: "abc" },
       { address: " " },
       { consent: "false" },
+      { consent: undefined },
+      { latitude: " ", longitude: " " },
       { website: "https://spam.example" },
       { latitude: "91", longitude: "0" },
       { latitude: "12.97" },

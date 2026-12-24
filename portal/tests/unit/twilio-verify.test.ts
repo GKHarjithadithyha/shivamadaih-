@@ -2,8 +2,19 @@ import { createHmac } from "node:crypto";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { checkTwilioVerification, smsProvider, startTwilioVerification } from "@/lib/sms";
-import { startTracking, verifyTracking } from "@/modules/complaints/public-service";
+import {
+  checkTwilioVerification,
+  sendVerificationCode,
+  smsProvider,
+  startTwilioVerification,
+} from "@/lib/sms";
+import {
+  citizenPhone,
+  startCitizenCode,
+  startTracking,
+  verifyCitizenCode,
+  verifyTracking,
+} from "@/modules/complaints/public-service";
 
 // Synthetic credentials in the right shape. They reach no real service: fetch is mocked.
 const ACCOUNT = `AC${"0".repeat(32)}`;
@@ -27,6 +38,7 @@ vi.mock("next/server", async (importOriginal) => ({
 
 const db = vi.hoisted(() => ({
   calls: [] as { name: string; args: Record<string, unknown> }[],
+  limited: false,
   matched: true,
   phone: "9876500000" as string | null,
   verified: true,
@@ -36,7 +48,7 @@ vi.mock("@/lib/supabase/admin", () => ({
     rpc(name: string, args: Record<string, unknown>) {
       db.calls.push({ name, args });
       const data = {
-        consume_rate_limit: true,
+        consume_rate_limit: !db.limited,
         create_tracking_challenge: db.matched,
         get_tracking_challenge_phone: db.phone,
         verify_tracking_challenge: db.verified,
@@ -62,7 +74,7 @@ beforeEach(() => {
   vi.stubEnv("TWILIO_VERIFY_SERVICE_SID", SERVICE);
   vi.stubEnv("SMS_WEBHOOK_URL", "https://sms.example/send");
   vi.stubEnv("SMS_WEBHOOK_TOKEN", "synthetic");
-  Object.assign(db, { calls: [], matched: true, phone: PHONE, verified: true });
+  Object.assign(db, { calls: [], limited: false, matched: true, phone: PHONE, verified: true });
   later.tasks = [];
 });
 afterEach(() => vi.unstubAllEnvs());
@@ -94,6 +106,13 @@ describe("Twilio Verify client", () => {
     const cases: [number, object | undefined, string][] = [
       [200, { status: "approved" }, "approved"],
       [200, { status: "pending" }, "rejected"],
+      [200, { status: "canceled" }, "rejected"],
+      [200, { status: "expired" }, "rejected"],
+      [200, { status: "max_attempts_reached" }, "rejected"],
+      [200, { status: "failed" }, "rejected"],
+      [200, { status: "deleted" }, "rejected"],
+      [200, { status: "unexpected" }, "unavailable"],
+      [200, {}, "unavailable"],
       [400, undefined, "rejected"],
       [404, undefined, "rejected"],
       [429, undefined, "rejected"],
@@ -175,5 +194,81 @@ describe("tracking with Twilio Verify", () => {
       code: "SMS_UNAVAILABLE",
     });
     expect(called("verify_tracking_challenge")).toHaveLength(0);
+  });
+});
+
+it("fails before writes when no provider is configured", async () => {
+  vi.stubEnv("TWILIO_AUTH_TOKEN", "");
+  vi.stubEnv("SMS_WEBHOOK_URL", "");
+  await expect(startTracking("ip", "RSM-2026-000001", PHONE)).rejects.toMatchObject({
+    code: "SMS_NOT_CONFIGURED",
+  });
+  await expect(verifyTracking("ip", CHALLENGE, CODE)).rejects.toMatchObject({
+    code: "SMS_NOT_CONFIGURED",
+  });
+  expect(db.calls).toHaveLength(0);
+});
+
+it("limits resends by phone and blocks throttled checks before Verify", async () => {
+  const request = answer(201);
+  await startTracking("ip", "RSM-2026-000001", PHONE);
+  expect(called("consume_rate_limit")[1]?.args).toEqual({
+    p_key_hash: hash("limit:track-phone:" + PHONE),
+    p_limit: 1,
+    p_window_seconds: 60,
+  });
+  db.limited = true;
+  await expect(verifyTracking("ip", CHALLENGE, CODE)).rejects.toMatchObject({ statusCode: 429 });
+  expect(request).not.toHaveBeenCalled();
+});
+
+it("bounds Verify start, check and OTP webhook requests and treats Verify timeouts as unavailable", async () => {
+  vi.spyOn(console, "error").mockImplementation(() => {});
+  const timeout = vi.spyOn(AbortSignal, "timeout");
+  const request = vi
+    .spyOn(globalThis, "fetch")
+    .mockRejectedValue(new DOMException("late", "TimeoutError"));
+  await expect(startTwilioVerification(PHONE)).resolves.toBe("unavailable");
+  await expect(checkTwilioVerification(PHONE, CODE)).resolves.toBe("unavailable");
+  await expect(sendVerificationCode(PHONE, CODE)).rejects.toMatchObject({ name: "TimeoutError" });
+  expect(request).toHaveBeenCalledTimes(3);
+  for (const [i, [, init]] of request.mock.calls.entries()) {
+    expect(timeout).toHaveBeenNthCalledWith(i + 1, 10000);
+    expect(init?.signal).toBe(timeout.mock.results[i]?.value);
+  }
+});
+
+describe("citizen mobile sign-in", () => {
+  const useTwilio = () => {
+    vi.stubEnv("TWILIO_ACCOUNT_SID", ACCOUNT);
+    vi.stubEnv("TWILIO_AUTH_TOKEN", TOKEN);
+    vi.stubEnv("TWILIO_VERIFY_SERVICE_SID", SERVICE);
+  };
+
+  it("signs in only after Twilio approves, and refuses an altered or foreign cookie", async () => {
+    useTwilio();
+    answer(200, { status: "approved" });
+    const token = await verifyCitizenCode("1.2.3.4", PHONE, CODE, "0.twilio");
+    expect(citizenPhone(token)).toBe(PHONE);
+    expect(citizenPhone(token.replace(PHONE, "9876500001"))).toBeNull();
+    expect(citizenPhone(`${PHONE}.9999999999.forged`)).toBeNull();
+    expect(citizenPhone(undefined)).toBeNull();
+  });
+
+  it("refuses a wrong code", async () => {
+    useTwilio();
+    answer(200, { status: "pending" });
+    await expect(verifyCitizenCode("1.2.3.4", PHONE, CODE, "0.twilio")).rejects.toThrow(
+      "Invalid or expired code.",
+    );
+  });
+
+  it("sends nothing once the number is rate limited", async () => {
+    useTwilio();
+    db.limited = true;
+    const request = answer(201);
+    await expect(startCitizenCode("1.2.3.4", PHONE)).rejects.toThrow("Too many requests");
+    expect(request).not.toHaveBeenCalled();
+    db.limited = false;
   });
 });

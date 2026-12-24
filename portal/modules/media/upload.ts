@@ -49,9 +49,13 @@ export async function storeFile<T>(
   } catch (cause) {
     const cleanup =
       rollback ?? (async () => Boolean((await bucket.remove([file.path])).data?.length));
-    if (!(await cleanup().catch(() => false))) {
-      console.error("[Upload] cleanup unconfirmed", file.bucket, file.path);
+    // Retry transient Storage failures only for this generated object.
+    for (let attempt = 0; attempt < 3; attempt++) {
+      if (await cleanup().catch(() => false)) throw cause;
+      if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 100 * (attempt + 1)));
     }
+
+    console.error("[Upload] cleanup unconfirmed", file.bucket, file.path);
     throw cause;
   }
 }

@@ -16,7 +16,9 @@ const coordinate = (limit: number) =>
       .literal("")
       .nullish()
       .transform(() => null),
-    z.coerce.number().min(-limit).max(limit),
+    z
+      .union([z.number(), z.string().trim().min(1)])
+      .pipe(z.coerce.number<string | number>().min(-limit).max(limit)),
   ]);
 
 /** Indian mobile number, ten digits, as the form asks for it. */
@@ -66,6 +68,18 @@ export const verifyRequestSchema = z.object({
   challenge: uuidSchema,
   code: z.string().regex(/^\d{6}$/),
 });
+
+export const trackingLinkSchema = z.object({ token: z.string().trim().min(1).max(200) });
+
+export const citizenCodeSchema = z.object({ phone: mobileSchema });
+
+export const citizenVerifySchema = z.object({
+  phone: mobileSchema,
+  code: z.string().regex(/^\d{6}$/),
+  challenge: z.string().max(200),
+});
+
+export const citizenOpenSchema = z.object({ reference: trackRequestSchema.shape.reference });
 
 export const respondRequestSchema = z.discriminatedUnion("choice", [
   z.object({

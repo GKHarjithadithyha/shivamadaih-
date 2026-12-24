@@ -92,10 +92,10 @@ beforeAll(async () => {
 describe("build and seed", () => {
   it("applies migrations one by one, and complete_schema.sql matches them", async () => {
     await (await createDatabase(migrationFiles())).close();
-    const consolidated = fs.readFileSync("supabase/complete_schema.sql", "utf8");
-    for (const file of migrationFiles()) {
-      expect(consolidated).toContain(fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n"));
-    }
+    // Git checks these files out with CRLF on Windows.
+    const read = (file: string) => fs.readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+    const consolidated = read("supabase/complete_schema.sql");
+    for (const file of migrationFiles()) expect(consolidated).toContain(read(file));
   }, 60_000);
 
   it("enables RLS everywhere and seeds reference data idempotently", async () => {
@@ -970,6 +970,31 @@ describe("Phase 06", () => {
     expect(await as("anon", "select id from albums where id=$1", [id])).toEqual([]);
   });
 
+  it("saves an album's section and shows photo places only for published albums", async () => {
+    const photo = await newMedia("strip.webp");
+    await editor("update media set location_en='Ward 7', location_kn='ವಾರ್ಡ್ 7' where id=$1", [
+      photo,
+    ]);
+    const save = (status: string, category: string | null) =>
+      editor("select save_album(null,'Strip',null,null,null,null,$1,$2,$3,p_category=>$4) as id", [
+        status,
+        [photo],
+        photo,
+        category,
+      ]);
+    const draft = (await save("draft", "public_meeting"))[0]!.id;
+    expect(await as("anon", "select location_en from media where id=$1", [photo])).toEqual([]);
+    const live = (await save("published", "public_meeting"))[0]!.id;
+    expect(await as("anon", "select category from albums where id=$1", [live])).toEqual([
+      { category: "public_meeting" },
+    ]);
+    expect(
+      await as("anon", "select location_en, location_kn from media where id=$1", [photo]),
+    ).toEqual([{ location_en: "Ward 7", location_kn: "ವಾರ್ಡ್ 7" }]);
+    await expect(save("draft", "party")).rejects.toThrow(/check constraint/);
+    await editor("update albums set deleted_at=now() where id = any($1)", [[draft, live]]);
+  });
+
   it("limits news writes and public cover visibility", async () => {
     const photo = await newMedia("press.webp");
     const sql =
@@ -1087,4 +1112,23 @@ describe("Phase 06", () => {
     await admin(remove, [NOBODY]);
     await admin("update profiles set is_active=true where id=$1", [NOBODY]);
   });
+});
+
+it("keeps the seventh counter digit", async () => {
+  await newComplaint(null);
+  await db.query(
+    "update app_private.complaint_counters set last_value=999999 where year=extract(year from now() at time zone 'Asia/Kolkata')",
+  );
+  expect((await newComplaint()).complaint_number).toMatch(/-1000000$/);
+});
+
+it("rejects a competing active image hash and releases it after soft deletion", async () => {
+  const first = await newMedia("hash-first.webp");
+  const second = await newMedia("hash-second.webp");
+  const setHash = (id: string) =>
+    db.query("update media set sha256=repeat('a',64) where id=$1", [id]);
+  await setHash(first);
+  await expect(setHash(second)).rejects.toMatchObject({ code: "23505" });
+  await db.query("update media set deleted_at=now() where id=$1", [first]);
+  await setHash(second);
 });

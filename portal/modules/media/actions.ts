@@ -43,13 +43,21 @@ export async function updateAltText(form: FormData): Promise<ActionResult> {
         .update({
           alt_text_en: altText.parse(form.get("alt_text_en")) || null,
           alt_text_kn: altText.parse(form.get("alt_text_kn")) || null,
+          // Fields left out of the form keep their value.
+          ...(form.has("location_en") && {
+            location_en: altText.parse(form.get("location_en")) || null,
+          }),
+          ...(form.has("location_kn") && {
+            location_kn: altText.parse(form.get("location_kn")) || null,
+          }),
         })
         .eq("id", id)
         .select("id")
         .single(),
     );
     revalidatePath("/admin/media");
-    return { ok: true, message: "Description saved." };
+    revalidatePath("/", "layout");
+    return { ok: true, message: "Photo details saved." };
   });
 }
 
@@ -77,7 +85,10 @@ export async function deleteMedia(form: FormData): Promise<ActionResult> {
             .from("album_media")
             .delete()
             .eq("media_id", id)
-            .in("id", links.map((link) => link.id)),
+            .in(
+              "id",
+              links.map((link) => link.id),
+            ),
         );
       }
       unwrap(

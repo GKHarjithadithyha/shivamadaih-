@@ -92,3 +92,18 @@ select oid::regprocedure, prosecdef as security_definer, proconfig is not null a
   has_function_privilege('authenticated',oid,'execute') as staff,
   has_function_privilege('service_role',oid,'execute') as service
 from pg_proc where oid = 'public.get_tracking_challenge_phone(uuid)'::regprocedure;
+
+-- 16. Expect one row: a unique active-media index and variable-width complaint numbering.
+select (select indexdef from pg_indexes
+        where schemaname='public' and indexname='media_active_bucket_sha256_uidx') as sha256_index,
+  strpos(prosrc, 'greatest(6, length(v_next::text))') > 0 as full_counter
+from pg_proc where oid='app_private.prepare_complaint()'::regprocedure;
+
+-- 17. Expect one row: one save_album with three defaults, staff-only, and anon can read the new columns.
+select oid::regprocedure, pronargdefaults,
+  has_function_privilege('authenticated',oid,'execute') as staff,
+  has_function_privilege('anon',oid,'execute') as anonymous,
+  has_column_privilege('anon','public.albums','category','select') as album_category,
+  has_column_privilege('anon','public.media','location_en','select') as location_en,
+  has_column_privilege('anon','public.media','location_kn','select') as location_kn
+from pg_proc where pronamespace = 'public'::regnamespace and proname = 'save_album';

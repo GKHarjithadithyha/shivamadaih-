@@ -69,7 +69,17 @@ export function ContentRow({
           <input type="hidden" name="id" value={id} />
           <input type="hidden" name="status" value={next} />
         </ActionForm>
-        {status !== "archived" && (
+        {status === "archived" ? (
+          <ActionForm
+            action={setStatus}
+            className="inline"
+            secondary
+            submitLabel="Restore to drafts"
+          >
+            <input type="hidden" name="id" value={id} />
+            <input type="hidden" name="status" value="draft" />
+          </ActionForm>
+        ) : (
           <ActionForm action={setStatus} className="inline" secondary submitLabel="Archive">
             <input type="hidden" name="id" value={id} />
             <input type="hidden" name="status" value="archived" />

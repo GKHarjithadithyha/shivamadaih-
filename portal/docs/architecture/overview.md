@@ -1,5 +1,7 @@
 # Backend Architecture Overview
 
+Written at the start of the project and kept for background. The current description is in `../handover/04-ARCHITECTURE.md`.
+
 This repository establishes the backend foundation for the **R. Shivamadaiah Digital Portfolio and Public Grievance Management System** using Next.js App Router Route Handlers, TypeScript strict mode, Zod validation, and Supabase.
 
 ## Layer Separation
@@ -24,7 +26,7 @@ This repository establishes the backend foundation for the **R. Shivamadaiah Dig
 
 4. **Configuration, Constants & Types (`config/`, `constants/`, `types/`)**
    - `config/public-env.ts` handles client-safe `NEXT_PUBLIC_*` reads.
-   - `config/env.ts` is strictly `server-only` and validates secret keys, `DATABASE_URL`, and `APP_URL`.
+   - `config/env.ts` is strictly `server-only` and validates the secret key and `APP_URL`. The app never reads `DATABASE_URL`; only the database scripts do.
 
 ## Supabase Setup Notes
 

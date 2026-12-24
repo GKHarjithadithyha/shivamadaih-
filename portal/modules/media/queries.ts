@@ -27,7 +27,7 @@ export async function listMedia({
     .from("media")
     .select(
       `id, bucket_name, storage_path, original_filename, file_size, width, height,
-       alt_text_en, alt_text_kn, created_at, category, approval_status`,
+       alt_text_en, alt_text_kn, location_en, location_kn, created_at, category, approval_status`,
       { count: "exact" },
     )
     .is("deleted_at", null)

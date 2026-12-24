@@ -6,7 +6,7 @@ const nextConfig = {
   devIndicators: false,
   poweredByHeader: false,
   experimental: { cpus: 2 },
-  serverExternalPackages: ["sharp", "cloudinary"],
+  serverExternalPackages: ["sharp"],
   images: {
     // Only public buckets of this project can be resized. Private evidence never matches.
     remotePatterns: [new URL("/storage/v1/object/public/**", supabase)],
@@ -15,10 +15,14 @@ const nextConfig = {
   },
   // Earlier Tamil addresses keep working: they open the English page.
   redirects: async () => [
+    // Unlisted staff entry. The login page forwards a signed-in staff member to the dashboard.
+    { source: "/office-access", destination: "/admin/login", permanent: false },
     { source: "/ta", destination: "/", permanent: true },
     { source: "/ta/:path*", destination: "/:path*", permanent: true },
   ],
   headers: async () => [
+    { source: "/office-access", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
+    { source: "/admin/:path*", headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] },
     {
       source: "/:path*",
       headers: [

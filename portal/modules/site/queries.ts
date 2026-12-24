@@ -7,10 +7,13 @@ import { toAppError, unwrap } from "@/lib/supabase/db-error";
 import { createSupabasePublicClient } from "@/lib/supabase/public";
 import type { BilingualText } from "@/types/domain";
 
+import { guestComplaints } from "@/modules/complaints/guest-mode";
+
 import { COLLECTION_PAGES, PAGE } from "./pages";
 import type { SiteData, SitePhoto, SitePost } from "./types";
 
-const MEDIA = "bucket_name, storage_path, width, height, alt_text_en, alt_text_kn";
+const MEDIA =
+  "bucket_name, storage_path, width, height, alt_text_en, alt_text_kn, location_en, location_kn";
 
 interface MediaRow {
   bucket_name: string;
@@ -19,6 +22,8 @@ interface MediaRow {
   height: number | null;
   alt_text_en: string | null;
   alt_text_kn: string | null;
+  location_en: string | null;
+  location_kn: string | null;
 }
 
 const text = (en: string | null | undefined, kn: string | null | undefined): BilingualText => ({
@@ -33,6 +38,7 @@ const photo = (row: MediaRow | null | undefined): SitePhoto | null =>
         width: row.width ?? 1200,
         height: row.height ?? 800,
         alt: text(row.alt_text_en, row.alt_text_kn),
+        location: text(row.location_en, row.location_kn),
       }
     : null;
 
@@ -213,7 +219,7 @@ async function getAlbums(): Promise<SiteData["albums"]> {
     await createSupabasePublicClient()
       .from("albums")
       .select(
-        `id,title_en,title_kn,description_en,description_kn,event_date,cover_image_id,album_media!album_media_album_id_fkey(media_id,display_order,media(${MEDIA}))`,
+        `id,title_en,title_kn,description_en,description_kn,event_date,category,cover_image_id,album_media!album_media_album_id_fkey(media_id,display_order,media(${MEDIA}))`,
       )
       .order("display_order")
       .order("id"),
@@ -226,6 +232,7 @@ async function getAlbums(): Promise<SiteData["albums"]> {
       title: text(row.title_en, row.title_kn),
       description: text(row.description_en, row.description_kn),
       eventDate: row.event_date,
+      page: row.category ? postPage(row.category, "completed") : null,
       photos,
       coverUrl:
         photo(links.find((l) => l.media_id === row.cover_image_id)?.media)?.url ??
@@ -271,6 +278,7 @@ async function getComplaintOptions(): Promise<Pick<SiteData, "categories" | "dep
 
 /** Loads only what the requested page shows. */
 export async function getSiteData(page: number): Promise<SiteData> {
+  const guest = guestComplaints();
   const on = (...pages: number[]) => pages.includes(page);
   const showsPosts = on(PAGE.home, PAGE.gallery, PAGE.complaints, ...COLLECTION_PAGES);
   const [settings, hero, about, posts, publications, news, albums, constituency, options] =
@@ -281,7 +289,7 @@ export async function getSiteData(page: number): Promise<SiteData> {
       showsPosts ? getPosts() : [],
       on(PAGE.home, PAGE.publication) ? getPublications() : [],
       on(PAGE.news, PAGE.home) ? getNews() : [],
-      on(PAGE.gallery, PAGE.home) ? getAlbums() : [],
+      on(PAGE.gallery, PAGE.home, ...COLLECTION_PAGES) ? getAlbums() : [],
       on(PAGE.constituency, PAGE.home) ? getConstituency() : null,
       on(PAGE.complaints, PAGE.contact)
         ? getComplaintOptions()
@@ -311,10 +319,11 @@ export async function getSiteData(page: number): Promise<SiteData> {
       ? posts
       : posts.filter((post) => (on(PAGE.complaints) ? post.isStory : post.page === page)),
     news,
-    albums,
+    albums: on(PAGE.home, PAGE.gallery) ? albums : albums.filter((album) => album.page === page),
     constituency,
     publications,
     publication: firstPdf?.pdfUrl ? { ...firstPdf, pdfUrl: firstPdf.pdfUrl } : null,
     ...options,
+    guestComplaints: guest,
   };
 }

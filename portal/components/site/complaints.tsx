@@ -26,9 +26,10 @@ import { type FormEvent, useEffect, useState, useSyncExternalStore } from "react
 import { MAX_IMAGE_UPLOAD_BYTES } from "@/constants/media";
 import { type NamedOption, pick, type SiteData } from "@/modules/site/types";
 import type { ComplaintStatus } from "@/types/domain";
-import type { TrackedComplaint } from "@/types/tracking";
+import type { CitizenComplaint, TrackedComplaint } from "@/types/tracking";
 
 import { callApi, problemOf, problemText, type Problem } from "./api";
+import { MobileSignIn } from "./citizen";
 
 const ICONS: Record<string, LucideIcon> = {
   roads: Construction,
@@ -113,14 +114,36 @@ interface Props {
   office: string;
   categories: SiteData["categories"];
   departments: NamedOption[];
+  /** Temporary mode without OTP or SMS: an unverified number, and a private link to track. */
+  guest: boolean;
 }
 
-export function Complaints({ kn, office, categories, departments }: Props) {
-  const tracking = useSyncExternalStore(
+export function Complaints({ kn, office, categories, departments, guest }: Props) {
+  const view = useSyncExternalStore(
     subscribeToHash,
-    () => location.hash === "#track",
-    () => false,
+    () =>
+      location.hash.startsWith("#track")
+        ? "#track"
+        : location.hash === "#mine" && !guest
+          ? "#mine"
+          : "#submit",
+    () => "#submit",
   );
+  const tracking = view === "#track";
+  // The verified mobile number, kept by a server cookie. Empty until someone signs in.
+  const [phone, setPhone] = useState("");
+  useEffect(() => {
+    if (guest) return;
+    callApi<{ phone: string | null }>("/citizen").then(
+      (me) => setPhone(me.phone ?? ""),
+      () => {},
+    );
+  }, [guest]);
+  const signOut = () =>
+    callApi("/citizen/logout", {}).then(
+      () => setPhone(""),
+      () => {},
+    );
   // The receipt hands its number to the tracking form. Changing `round` starts a fresh form.
   const [known, setKnown] = useState({ reference: "", phone: "" });
   const [round, setRound] = useState(0);
@@ -128,28 +151,45 @@ export function Complaints({ kn, office, categories, departments }: Props) {
   return (
     <div id="case" className="case">
       <div className="toolbar">
-        <a className={`btn ${tracking ? "outlineBtn" : ""}`} href="#submit">
+        <a className={`btn ${view === "#submit" ? "" : "outlineBtn"}`} href="#submit">
           {kn ? "ದೂರು ಸಲ್ಲಿಸಿ" : "Raise a Complaint"}
         </a>
         <a className={`btn ${tracking ? "" : "outlineBtn"}`} href="#track">
           {kn ? "ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ" : "Track My Complaint"}
         </a>
+        {!guest && (
+          <a className={`btn ${view === "#mine" ? "" : "outlineBtn"}`} href="#mine">
+            {kn ? "ನನ್ನ ದೂರುಗಳು" : "My complaints"}
+          </a>
+        )}
       </div>
+      {phone && (
+        <p>
+          {kn ? "ಪರಿಶೀಲಿಸಿದ ಮೊಬೈಲ್" : "Verified mobile"}: +91 {phone}{" "}
+          <button type="button" className="link" onClick={signOut}>
+            {kn ? "ಸೈನ್ ಔಟ್" : "Sign out"}
+          </button>
+        </p>
+      )}
       {/* Both stay mounted, so looking at one does not lose what was typed in the other. */}
-      <div hidden={tracking}>
+      <div hidden={view !== "#submit"}>
         <SubmitForm
           key={round}
           kn={kn}
           office={office}
           categories={categories}
           departments={departments}
+          guest={guest}
+          phone={phone}
+          onVerified={setPhone}
           onSaved={setKnown}
           onRestart={() => setRound(round + 1)}
         />
       </div>
       <div hidden={!tracking}>
-        <TrackForm key={known.reference} kn={kn} known={known} />
+        <TrackForm key={known.reference} kn={kn} known={known} guest={guest} />
       </div>
+      {view === "#mine" && <MyComplaints key={phone} kn={kn} phone={phone} onVerified={setPhone} />}
     </div>
   );
 }
@@ -172,9 +212,14 @@ function SubmitForm({
   office,
   categories,
   departments,
+  guest,
+  phone: verifiedPhone,
+  onVerified,
   onSaved,
   onRestart,
 }: Props & {
+  phone: string;
+  onVerified: (phone: string) => void;
   onSaved: (known: { reference: string; phone: string }) => void;
   onRestart: () => void;
 }) {
@@ -185,8 +230,14 @@ function SubmitForm({
   const [photo, setPhoto] = useState<{ file: File; url: string }>();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem | "gps">();
-  const [receipt, setReceipt] = useState<{ reference: string; photoSaved: boolean }>();
+  const [receipt, setReceipt] = useState<{
+    reference: string;
+    photoSaved: boolean;
+    link: string;
+  }>();
+  const [linkCopied, setLinkCopied] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
 
   const set = (change: Partial<typeof EMPTY>) => setValues((old) => ({ ...old, ...change }));
   const field = (name: keyof typeof EMPTY) => ({
@@ -195,6 +246,7 @@ function SubmitForm({
     value: values[name],
     onChange: (value: string) => set({ [name]: value }),
   });
+  const phone = guest ? values.phone : verifiedPhone;
   const category = categories.find((item) => item.id === values.categoryId);
   const department = departments.find((item) => item.id === values.departmentId);
 
@@ -247,12 +299,19 @@ function SubmitForm({
     setProblem(undefined);
     try {
       const form = new FormData();
-      for (const [name, value] of Object.entries(values)) form.set(name, value);
+      for (const [name, value] of Object.entries({ ...values, phone })) form.set(name, value);
       form.set("consent", String(consent));
       if (photo) form.set("file", photo.file);
-      const saved = await callApi<{ reference: string; photoSaved: boolean }>("", form);
-      setReceipt(saved);
-      onSaved({ reference: saved.reference, phone: values.phone });
+      const saved = await callApi<{
+        reference: string;
+        photoSaved: boolean;
+        trackingToken: string;
+      }>("", form);
+      setReceipt({
+        ...saved,
+        link: `${location.origin}${location.pathname}#track=${saved.trackingToken}`,
+      });
+      onSaved({ reference: saved.reference, phone });
       go(4);
     } catch (error) {
       setProblem(problemOf(error));
@@ -298,18 +357,49 @@ function SubmitForm({
             )}
           </p>
         )}
+        <label>
+          {t("Private tracking link", "ಖಾಸಗಿ ಟ್ರ್ಯಾಕಿಂಗ್ ಲಿಂಕ್")}
+          <input readOnly value={receipt.link} onFocus={(event) => event.target.select()} />
+        </label>
+        <p className="notice">
+          {t(
+            "Save this link now. It is the only way to open your complaint without the office. Anyone who has it can see the complaint, so keep it private.",
+            "ಈ ಲಿಂಕ್ ಅನ್ನು ಈಗಲೇ ಉಳಿಸಿ. ಕಚೇರಿಯ ಸಹಾಯವಿಲ್ಲದೆ ದೂರನ್ನು ತೆರೆಯುವ ಏಕೈಕ ಮಾರ್ಗ ಇದು. ಲಿಂಕ್ ಇರುವ ಯಾರಾದರೂ ದೂರನ್ನು ನೋಡಬಹುದು, ಆದ್ದರಿಂದ ಗೌಪ್ಯವಾಗಿಡಿ.",
+          )}
+        </p>
+        <div role="alert" className="error">
+          {copyFailed && t("Select the text and copy it manually.", "ಪಠ್ಯವನ್ನು ಆಯ್ಕೆ ಮಾಡಿ ನಕಲಿಸಿ.")}
+        </div>
         <div className="toolbar">
           <button
             type="button"
             className="btn"
             onClick={async () => {
-              await navigator.clipboard.writeText(receipt.reference);
-              setCopied(true);
+              try {
+                await navigator.clipboard.writeText(receipt.link);
+                setLinkCopied(true);
+              } catch {
+                setCopyFailed(true);
+              }
+            }}
+          >
+            {linkCopied ? t("Link copied", "ಲಿಂಕ್ ನಕಲಿಸಲಾಗಿದೆ") : t("Copy link", "ಲಿಂಕ್ ನಕಲಿಸಿ")}
+          </button>
+          <button
+            type="button"
+            className="btn outlineBtn"
+            onClick={async () => {
+              try {
+                await navigator.clipboard.writeText(receipt.reference);
+                setCopied(true);
+              } catch {
+                setCopyFailed(true);
+              }
             }}
           >
             {copied ? t("Copied", "ನಕಲಿಸಲಾಗಿದೆ") : t("Copy ID", "ಸಂಖ್ಯೆ ನಕಲಿಸಿ")}
           </button>
-          <a href="#track" className="link">
+          <a href={receipt.link.slice(receipt.link.indexOf("#"))} className="link">
             {t("Track My Complaint", "ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ")}
           </a>
           <button type="button" className="link" onClick={onRestart}>
@@ -434,14 +524,22 @@ function SubmitForm({
       {step === 2 && (
         <>
           <Field {...field("name")} autoComplete="name" label={t("Full name", "ಪೂರ್ಣ ಹೆಸರು")} />
-          <Field
-            {...field("phone")}
-            autoComplete="tel-national"
-            inputMode="numeric"
-            maxLength={10}
-            pattern={MOBILE}
-            label={t("Mobile number · 10 digits", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ · 10 ಅಂಕೆಗಳು")}
-          />
+          {guest ? (
+            <Field
+              {...field("phone")}
+              autoComplete="tel-national"
+              inputMode="numeric"
+              maxLength={10}
+              pattern={MOBILE}
+              label={t("Mobile number · 10 digits", "ಮೊಬೈಲ್ ಸಂಖ್ಯೆ · 10 ಅಂಕೆಗಳು")}
+            />
+          ) : phone ? (
+            <p>
+              {t("Verified mobile", "ಪರಿಶೀಲಿಸಿದ ಮೊಬೈಲ್")}: +91 {phone}
+            </p>
+          ) : (
+            <MobileSignIn kn={kn} onVerified={onVerified} />
+          )}
           <div hidden>
             <input
               name="website"
@@ -483,7 +581,7 @@ function SubmitForm({
           <p className="whitespace-pre-line">{values.description}</p>
           <p>{[values.address, values.landmark].filter(Boolean).join(" · ")}</p>
           <p>
-            {values.name} · {values.phone}
+            {values.name} · {phone}
           </p>
           {photo && (
             <Image
@@ -505,7 +603,7 @@ function SubmitForm({
           <button type="button" className="btn outlineBtn" onClick={() => go(step - 1)}>
             {t("Back & edit", "ಹಿಂದೆ ಹೋಗಿ")}
           </button>
-          <button type="submit" className="btn" disabled={busy}>
+          <button type="submit" className="btn" disabled={busy || (!guest && step >= 2 && !phone)}>
             {busy
               ? "…"
               : step === 3
@@ -518,7 +616,18 @@ function SubmitForm({
   );
 }
 
-function TrackForm({ kn, known }: { kn: boolean; known: { reference: string; phone: string } }) {
+/** The token inside a pasted tracking link, or the text itself. */
+const linkToken = (value: string) => value.trim().split("#track=").at(-1) ?? "";
+
+function TrackForm({
+  kn,
+  known,
+  guest,
+}: {
+  kn: boolean;
+  known: { reference: string; phone: string };
+  guest: boolean;
+}) {
   const t = (en: string, knText: string) => (kn ? knText : en);
   const [reference, setReference] = useState(known.reference);
   const [phone, setPhone] = useState(known.phone);
@@ -527,7 +636,23 @@ function TrackForm({ kn, known }: { kn: boolean; known: { reference: string; pho
   const [complaint, setComplaint] = useState<TrackedComplaint>();
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState<Problem>();
+  const [link, setLink] = useState("");
   const verified = !!complaint;
+
+  // A private link opens its complaint, then leaves the address bar.
+  useEffect(() => {
+    const open = () => {
+      if (!location.hash.startsWith("#track=")) return;
+      const token = linkToken(location.hash);
+      history.replaceState(null, "", "#track");
+      callApi<TrackedComplaint>("/track/link", { token }).then(setComplaint, (error: unknown) =>
+        setProblem(problemOf(error)),
+      );
+    };
+    open();
+    window.addEventListener("hashchange", open);
+    return () => window.removeEventListener("hashchange", open);
+  }, []);
 
   // Follow the server's session: refresh the timeline, and clear the screen when access ends.
   useEffect(() => {
@@ -567,7 +692,10 @@ function TrackForm({ kn, known }: { kn: boolean; known: { reference: string; pho
   function submit(event: FormEvent) {
     event.preventDefault();
     void run(async () => {
-      if (challenge) {
+      if (guest) {
+        const token = linkToken(link);
+        setComplaint(await callApi<TrackedComplaint>("/track/link", { token }));
+      } else if (challenge) {
         setComplaint(await callApi<TrackedComplaint>("/track/verify", { challenge, code }));
       } else {
         const started = await callApi<{ challenge: string }>("/track", { reference, phone });
@@ -579,7 +707,13 @@ function TrackForm({ kn, known }: { kn: boolean; known: { reference: string; pho
 
   const alert = (
     <div role="alert" className="error">
-      {problem && problemText(problem, kn)}
+      {problem &&
+        (guest && problem === "access"
+          ? t(
+              "This link is not valid, or access has ended. Paste your private tracking link again.",
+              "ಈ ಲಿಂಕ್ ಮಾನ್ಯವಲ್ಲ ಅಥವಾ ಪ್ರವೇಶ ಮುಗಿದಿದೆ. ನಿಮ್ಮ ಖಾಸಗಿ ಲಿಂಕ್ ಅನ್ನು ಮತ್ತೆ ಅಂಟಿಸಿ.",
+            )
+          : problemText(problem, kn))}
     </div>
   );
 
@@ -600,6 +734,35 @@ function TrackForm({ kn, known }: { kn: boolean; known: { reference: string; pho
         )}
         {alert}
       </div>
+    );
+  }
+
+  if (guest) {
+    return (
+      <form className="box grid gap-5" onSubmit={submit}>
+        <h2>{t("Track My Complaint", "ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ")}</h2>
+        <Field
+          name="link"
+          kn={kn}
+          value={link}
+          onChange={setLink}
+          maxLength={500}
+          enterKeyHint="done"
+          label={t("Paste your private tracking link", "ನಿಮ್ಮ ಖಾಸಗಿ ಟ್ರ್ಯಾಕಿಂಗ್ ಲಿಂಕ್ ಅಂಟಿಸಿ")}
+        />
+        <p>
+          {t(
+            "Lost the link? Contact the office with your complaint ID.",
+            "ಲಿಂಕ್ ಕಳೆದುಹೋಗಿದೆಯೇ? ನಿಮ್ಮ ದೂರು ಸಂಖ್ಯೆಯೊಂದಿಗೆ ಕಚೇರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ.",
+          )}
+        </p>
+        {alert}
+        <div className="toolbar">
+          <button type="submit" className="btn" disabled={busy}>
+            {busy ? "…" : t("Open complaint", "ದೂರು ತೆರೆಯಿರಿ")}
+          </button>
+        </div>
+      </form>
     );
   }
 
@@ -677,13 +840,95 @@ function TrackForm({ kn, known }: { kn: boolean; known: { reference: string; pho
   );
 }
 
+function MyComplaints({
+  kn,
+  phone,
+  onVerified,
+}: {
+  kn: boolean;
+  phone: string;
+  onVerified: (phone: string) => void;
+}) {
+  const t = (en: string, knText: string) => (kn ? knText : en);
+  const [list, setList] = useState<CitizenComplaint[]>();
+  const [open, setOpen] = useState<TrackedComplaint>();
+  const [problem, setProblem] = useState<Problem>();
+
+  useEffect(() => {
+    if (!phone) return;
+    callApi<{ complaints: CitizenComplaint[] }>("/citizen").then(
+      (me) => setList(me.complaints),
+      (error: unknown) => setProblem(problemOf(error)),
+    );
+  }, [phone]);
+
+  const show = (reference: string) => {
+    setProblem(undefined);
+    callApi<TrackedComplaint>("/citizen/open", { reference }).then(setOpen, (error: unknown) =>
+      setProblem(problemOf(error)),
+    );
+  };
+  const respond = (body: object) =>
+    callApi<TrackedComplaint>("/track/respond", body).then(setOpen, (error: unknown) =>
+      setProblem(problemOf(error)),
+    );
+
+  if (!phone) {
+    return (
+      <div className="box grid gap-5">
+        <h2>{t("My complaints", "ನನ್ನ ದೂರುಗಳು")}</h2>
+        <MobileSignIn kn={kn} onVerified={onVerified} />
+      </div>
+    );
+  }
+  return (
+    <div className="box grid gap-5">
+      <h2>{t("My complaints", "ನನ್ನ ದೂರುಗಳು")}</h2>
+      <div role="alert" className="error">
+        {problem && problemText(problem, kn)}
+      </div>
+      {open ? (
+        <>
+          <button type="button" className="link" onClick={() => setOpen(undefined)}>
+            ← {t("Back to list", "ಪಟ್ಟಿಗೆ ಹಿಂತಿರುಗಿ")}
+          </button>
+          <Timeline complaint={open} kn={kn} />
+          {["resolved", "closed"].includes(open.status) && (
+            <Respond kn={kn} canReopen={open.canReopen} busy={false} onSend={respond} />
+          )}
+        </>
+      ) : list?.length === 0 ? (
+        <p className="empty">
+          {t("No complaints from this number yet.", "ಈ ಸಂಖ್ಯೆಯಿಂದ ಇನ್ನೂ ದೂರುಗಳಿಲ್ಲ.")}
+        </p>
+      ) : (
+        list?.map((item) => (
+          <button
+            key={item.reference}
+            type="button"
+            className="link"
+            onClick={() => show(item.reference)}
+          >
+            {item.reference} · {pick(item.category, kn)} · {STATUS[item.status][kn ? 1 : 0]}
+          </button>
+        ))
+      )}
+    </div>
+  );
+}
+
 function Timeline({ complaint, kn }: { complaint: TrackedComplaint; kn: boolean }) {
   const t = (en: string, knText: string) => (kn ? knText : en);
   const status = (value: ComplaintStatus) => STATUS[value][kn ? 1 : 0];
   return (
     <>
-      <strong className="break-all">{complaint.reference}</strong>
-      <strong>{status(complaint.status)}</strong>
+      <p>
+        {t("Office complaint ID", "ಕಚೇರಿ ದೂರು ಸಂಖ್ಯೆ")} ·{" "}
+        <span className="break-all">{complaint.reference}</span>
+      </p>
+      <strong>
+        {t("Current status", "ಪ್ರಸ್ತುತ ಸ್ಥಿತಿ")} · {status(complaint.status)}
+      </strong>
       {complaint.department && (
         <p>
           {t("Department", "ಇಲಾಖೆ")}: {pick(complaint.department, kn)}
@@ -692,7 +937,7 @@ function Timeline({ complaint, kn }: { complaint: TrackedComplaint; kn: boolean 
         </p>
       )}
       <ol className="timeline">
-        {complaint.timeline.map((entry) => (
+        {[...complaint.timeline].reverse().map((entry) => (
           <li key={entry.at + entry.status}>
             <strong>{status(entry.status)}</strong> ·{" "}
             {new Date(entry.at).toLocaleDateString(kn ? "kn-IN" : "en-IN", {

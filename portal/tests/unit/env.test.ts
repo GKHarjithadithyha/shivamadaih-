@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import { getEnvironmentDiagnostics } from "@/config/env";
+import { getAppUrl, getEnvironmentDiagnostics } from "@/config/env";
 import {
   checkProjectRefConsistency,
   isPlaceholderValue,
@@ -100,6 +100,16 @@ describe("environment validation", () => {
     );
     expect(mismatch.consistent).toBe(false);
     expect(mismatch.mismatches.length).toBeGreaterThan(0);
+  });
+
+  it("gives the site address without a database connection string", () => {
+    vi.stubEnv("DATABASE_URL", "");
+    vi.stubEnv("APP_URL", "https://portal.example.org");
+    expect(getAppUrl()).toBe("https://portal.example.org");
+    for (const bad of ["", "portal.example.org", "javascript:alert(1)"]) {
+      vi.stubEnv("APP_URL", bad);
+      expect(() => getAppUrl()).toThrow("APP_URL is missing or invalid");
+    }
   });
 
   it("reports environment diagnostics without leaking secret values", () => {

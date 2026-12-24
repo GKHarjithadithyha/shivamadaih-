@@ -11,6 +11,7 @@ import { runAction } from "@/lib/utils/action";
 import { complaintStatusSchema, uuidSchema } from "@/lib/validation/common";
 import type { ActionResult } from "@/types/action";
 
+import { notifyStatus } from "./notifications";
 import { PRIORITIES, statusLabel } from "./workflow";
 
 const optionalId = z.union([z.literal("").transform(() => null), uuidSchema]);
@@ -33,7 +34,7 @@ export async function updateStatus(form: FormData): Promise<ActionResult> {
     const remarks = optionalText(2000).parse(form.get("remarks"));
     await requireStaff("complaints:manage");
     const supabase = await createSupabaseServerClient();
-    unwrap(
+    const complaint = unwrap(
       await supabase.rpc("update_complaint_status", {
         p_complaint_id: id,
         p_status: status,
@@ -41,6 +42,7 @@ export async function updateStatus(form: FormData): Promise<ActionResult> {
         p_public_remarks_kn: optionalText(2000).parse(form.get("remarks_kn") ?? ""),
       }),
     );
+    await notifyStatus(complaint);
     return done(`Status changed to ${statusLabel(status)}.`);
   });
 }
@@ -76,7 +78,7 @@ export async function closeComplaint(form: FormData): Promise<ActionResult> {
     }
     await requireStaff("complaints:manage");
     const supabase = await createSupabaseServerClient();
-    unwrap(
+    const complaint = unwrap(
       await supabase.rpc("close_complaint", {
         p_complaint_id: id,
         p_closure_type: type,
@@ -84,6 +86,7 @@ export async function closeComplaint(form: FormData): Promise<ActionResult> {
         p_duplicate_number: type === "duplicate" ? duplicate!.toUpperCase() : null,
       }),
     );
+    if (type !== "spam") await notifyStatus(complaint);
     return done(type === "spam" ? "Closed as spam." : "Closed as a duplicate.");
   });
 }

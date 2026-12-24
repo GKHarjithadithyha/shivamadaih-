@@ -46,7 +46,7 @@ export default async function EditPostPage({
         section={section}
         post={post}
         tags={tags}
-        startCompleting={query.complete === "1"}
+        startCompleting={section === "upcoming-projects" && query.complete === "1"}
       />
     </>
   );
