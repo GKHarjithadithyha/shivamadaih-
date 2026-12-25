@@ -1,7 +1,0 @@
-.env*
-.local
-.next
-node_modules
-test*.cjs
-*.html
-public/landscape.png

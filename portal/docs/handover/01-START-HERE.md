@@ -2,7 +2,7 @@
 
 > DO NOT rerun complete_schema.sql on the existing live database.
 >
-> DO NOT run the retired backend/schema.sql or admin.sql files.
+> DO NOT run the retired backend/schema.sql or admin.sql files. They are no longer in this tree, but Git history still has them.
 >
 > DO NOT overwrite the existing Supabase project.
 >
@@ -21,7 +21,7 @@ The GitHub repository is public. Report a security problem to the owner privatel
 - **From GitHub:** clone [the repository](https://github.com/GKHarjithadithyha/shivamadaih-). `main` and `handover/final-integration` hold the same handover commit. Make a branch of your own for changes.
 - **From the ZIP:** it holds the same files as the handover commit, without the Git history. Make changes in a clone, not in the extracted folder.
 
-Work only in `portal/`. The folders `admin/` and `backend/` and the Python files next to it are retired. They stay for reference.
+Work only in `portal/`. The Python files next to it are retired and stay for reference. The retired `admin/` and `backend/` folders were removed; Git history has them. The staff panel is part of `portal/`, so every Vercel project, including a separate one for staff, uses `portal` as its Root Directory.
 
 ## First steps
 

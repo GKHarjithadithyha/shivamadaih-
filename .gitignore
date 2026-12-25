@@ -16,9 +16,6 @@
 **/__pycache__/
 **/.env*
 !portal/.env.example
-!/admin/
-!/backend/
-!admin/.env.example
 **/.vercel/
 **/node_modules/
 portal/docs/reports/qa-evidence/

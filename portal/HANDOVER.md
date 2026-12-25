@@ -12,7 +12,7 @@ All three use one Supabase project for data, files and staff sign-in.
 
 > DO NOT rerun complete_schema.sql on the existing live database.
 >
-> DO NOT run the retired backend/schema.sql or admin.sql files.
+> DO NOT run the retired backend/schema.sql or admin.sql files. They are no longer in this tree, but Git history still has them.
 >
 > DO NOT overwrite the existing Supabase project.
 >

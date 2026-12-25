@@ -11,4 +11,4 @@ The acceptance scope is a protected preview. Use `CITIZEN_OTP_REQUIRED=false`. [
 - For case handling, follow [the complaint workflow](09-COMPLAINT-WORKFLOW.md). Keep evidence out of public media.
 - For release decisions, use [known issues](11-KNOWN-ISSUES.md) and [acceptance owners](12-REMAINING-TASKS.md).
 
-Root `admin/` and `backend/` are retired prototypes. Root Python files belong to a private photo classifier. The portal uses none of them.
+Root Python files belong to a private photo classifier. The portal does not use them. The retired `admin/` and `backend/` prototypes were removed; Git history has them.

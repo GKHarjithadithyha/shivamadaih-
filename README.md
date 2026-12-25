@@ -4,7 +4,7 @@ Kannada and English public service portal for R. Shivamadaiah. The Next.js app l
 
 **Taking over this project? Start with [portal/HANDOVER.md](portal/HANDOVER.md).** For local setup follow [the current setup guide](portal/docs/handover/03-LOCAL-SETUP.md). The steps below belong to the earlier prototype and are kept for reference only: the app no longer reads `LOCAL_ONLY`, `SITE_URL`, `SESSION_SECRET` or `LOCAL_PASSWORD`.
 
-The root folders `admin/` and `backend/` also belong to the earlier prototype. Never run `backend/schema.sql` or `backend/admin.sql` on the Supabase project.
+The earlier prototype's `admin/` and `backend/` folders were removed; Git history has them. Never run their `schema.sql` or `admin.sql` on the Supabase project.
 
 ## Local setup (earlier prototype)
 

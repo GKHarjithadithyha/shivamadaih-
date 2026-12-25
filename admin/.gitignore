@@ -1,9 +1,0 @@
-node_modules
-.next
-.env*
-!.env.example
-*.tsbuildinfo
-.local
-test-results
-next-env.d.ts
-public/landscape.png
