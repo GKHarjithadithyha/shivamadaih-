@@ -3,6 +3,8 @@ import type { Row } from "@/types/database";
 
 export interface SitePhoto {
   url: string;
+  /** Ready-made small copy of a bundled photograph, served as it is. */
+  thumb?: string;
   width: number;
   height: number;
   alt: BilingualText;
@@ -61,6 +63,8 @@ export interface SiteData {
     page: number | null;
     photos: SitePhoto[];
     coverUrl: string | null;
+    /** A bundled album: shown without its own heading, as in the original design. */
+    curated?: boolean;
   }[];
   constituency: {
     profile: Omit<Row<"constituency_profile">, "updated_by"> | null;

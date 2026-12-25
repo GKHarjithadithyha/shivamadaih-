@@ -1,6 +1,8 @@
 # Content and media import
 
-`public/gallery/index.json` describes 30 WebP photos and three albums. Each full copy has a smaller `-sm.webp` companion. The importer reads only `<id>.webp`. Bundled files are directly accessible static assets. The CMS gallery reads Supabase. Draft status cannot protect static files or public bucket URLs.
+`public/gallery/index.json` describes 30 WebP photos and three albums. Each full copy has a smaller `-sm.webp` companion. The importer reads only `<id>.webp`. Bundled files are directly accessible static assets. Draft status cannot protect static files or public bucket URLs.
+
+**The public site already shows these 30 photographs from `public/`, so no import is needed to see them.** Import them only when staff must edit them in the admin panel. A published imported album adds no second copy of a bundled photograph. Unpublishing or deleting an imported photograph does not remove the bundled one: take it out of `index.json` and deploy again.
 
 ## Review before writing
 

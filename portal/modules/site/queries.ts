@@ -9,6 +9,7 @@ import type { BilingualText } from "@/types/domain";
 
 import { guestComplaints } from "@/modules/complaints/guest-mode";
 
+import { mergeSiteContent } from "./merge";
 import { COLLECTION_PAGES, PAGE } from "./pages";
 import type { SiteData, SitePhoto, SitePost } from "./types";
 
@@ -315,11 +316,8 @@ export async function getSiteData(page: number): Promise<SiteData> {
     mapQuery: point ? { en: point, kn: point } : address,
     hero,
     about,
-    posts: on(PAGE.home, PAGE.gallery)
-      ? posts
-      : posts.filter((post) => (on(PAGE.complaints) ? post.isStory : post.page === page)),
+    ...mergeSiteContent(page, albums, posts),
     news,
-    albums: on(PAGE.home, PAGE.gallery) ? albums : albums.filter((album) => album.page === page),
     constituency,
     publications,
     publication: firstPdf?.pdfUrl ? { ...firstPdf, pdfUrl: firstPdf.pdfUrl } : null,

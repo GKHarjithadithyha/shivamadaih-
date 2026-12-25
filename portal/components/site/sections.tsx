@@ -9,7 +9,7 @@ import { pick, type SiteData, type SitePost, type SitePublication } from "@/modu
 import { Collection, Rich } from "./collection";
 import { Complaints } from "./complaints";
 import { ContactForm } from "./contact-form";
-import { Gallery, PhotoStrip } from "./gallery";
+import { Gallery, PhotoGrid, PhotoStrip } from "./gallery";
 import { NewsList } from "./news";
 import { SocialLinks } from "./social-links";
 
@@ -29,11 +29,20 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
     photos: album.photos,
     isStory: false,
   }));
-  // Albums the office filed under a section show there as photo strips.
+  // Albums filed under a section show there: sliding strips on the home page, a grid on the
+  // section page itself. Bundled albums carry no heading of their own.
+  const bundled = new Set(data.albums.filter((album) => album.curated).map((album) => album.id));
   const strips = (target: number) =>
     albums
       .filter((album) => album.page === target && album.photos.length > 0)
-      .map((album) => <PhotoStrip key={album.id} album={album} kn={kn} />);
+      .map((album) => {
+        const heading = !bundled.has(album.id);
+        return page === PAGE.home ? (
+          <PhotoStrip key={album.id} album={album} kn={kn} heading={heading} />
+        ) : (
+          <PhotoGrid key={album.id} post={album} kn={kn} heading={heading} />
+        );
+      });
   const both = (en: string | null, knText: string | null) => ({ en: en ?? "", kn: knText ?? "" });
 
   // Shown until the office writes its own biography in the admin panel.

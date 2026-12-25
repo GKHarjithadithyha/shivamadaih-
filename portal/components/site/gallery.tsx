@@ -18,6 +18,9 @@ const FILTERS = [
 const categoryName = (page: number, kn: boolean) =>
   FILTERS.find(([id]) => id === page)?.[kn ? 2 : 1] ?? "";
 
+/** Bundled photographs have a ready-made small copy; Next.js resizes uploaded ones. */
+const small = (photo: SitePhoto) => ({ src: photo.thumb ?? photo.url, unoptimized: !!photo.thumb });
+
 const photoAlt = (photo: SitePhoto, post: SitePost, index: number, kn: boolean) =>
   pick(photo.alt, kn) || `${pick(post.title, kn)} ${index + 1}`;
 
@@ -149,7 +152,7 @@ function Viewer({
           {post.photos.map((item, i) => (
             <button key={item.url} className="placeTile" onClick={() => show(i)}>
               <Image
-                src={item.url}
+                {...small(item)}
                 alt={photoAlt(item, post, i, kn)}
                 width={item.width}
                 height={item.height}
@@ -164,12 +167,21 @@ function Viewer({
   );
 }
 
-/** Every photograph of one post, opened from its detail view. */
-export function PhotoGrid({ post, kn }: { post: SitePost; kn: boolean }) {
+/** Every photograph of one post or album. */
+export function PhotoGrid({
+  post,
+  kn,
+  heading = false,
+}: {
+  post: SitePost;
+  kn: boolean;
+  heading?: boolean;
+}) {
   const [view, setView] = useState<View>();
   return (
     <>
       <div className="mb-4 flex items-center gap-3 text-sm">
+        {heading && <strong>{pick(post.title, kn)}</strong>}
         {post.photos.length} {kn ? "ಚಿತ್ರಗಳು" : post.photos.length === 1 ? "photo" : "photos"}
       </div>
       <div className="work-grid">
@@ -177,7 +189,7 @@ export function PhotoGrid({ post, kn }: { post: SitePost; kn: boolean }) {
           <button key={photo.url} onClick={() => setView({ post, index })}>
             <Image
               className="thumb"
-              src={photo.url}
+              {...small(photo)}
               alt={photoAlt(photo, post, index, kn)}
               width={photo.width}
               height={photo.height}
@@ -204,7 +216,15 @@ export function PhotoGrid({ post, kn }: { post: SitePost; kn: boolean }) {
  * One album as a strip that drifts sideways on its own. It pauses while the visitor hovers,
  * touches or focuses it, and stays still for reduced motion.
  */
-export function PhotoStrip({ album, kn }: { album: SitePost; kn: boolean }) {
+export function PhotoStrip({
+  album,
+  kn,
+  heading = true,
+}: {
+  album: SitePost;
+  kn: boolean;
+  heading?: boolean;
+}) {
   const track = useRef<HTMLDivElement>(null);
   const hold = useRef(0);
   const [reduced, setReduced] = useState(true);
@@ -300,7 +320,7 @@ export function PhotoStrip({ album, kn }: { album: SitePost; kn: boolean }) {
       >
         <Image
           className="thumb"
-          src={photo.url}
+          {...small(photo)}
           alt={photoAlt(photo, album, index, kn)}
           width={photo.width}
           height={photo.height}
@@ -313,7 +333,7 @@ export function PhotoStrip({ album, kn }: { album: SitePost; kn: boolean }) {
   return (
     <>
       <div className="mb-4 flex items-center gap-3 text-sm">
-        <strong>{pick(album.title, kn)}</strong>
+        {heading && <strong>{pick(album.title, kn)}</strong>}
         <span>
           {album.photos.length} {kn ? "ಚಿತ್ರಗಳು" : album.photos.length === 1 ? "photo" : "photos"}
         </span>
@@ -399,7 +419,7 @@ export function Gallery({ posts, kn }: { posts: SitePost[]; kn: boolean }) {
             <button className="block w-full" onClick={() => setView({ post, index: -1 })}>
               <Image
                 className="cover"
-                src={post.photos[0]!.url}
+                {...small(post.photos[0]!)}
                 alt={photoAlt(post.photos[0]!, post, 0, kn)}
                 width={post.photos[0]!.width}
                 height={post.photos[0]!.height}

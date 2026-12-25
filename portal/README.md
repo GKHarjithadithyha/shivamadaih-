@@ -17,13 +17,13 @@ Environment variable names are listed in `.env.example`. The database guides are
 
 ## Bundled gallery photographs
 
-`public/gallery/` holds 30 approved photographs in three albums (development works, inaugurations, public meetings). Each one has a `-sm.webp` thumbnail. `public/gallery/index.json` lists the albums, the photo order and the photo locations in English and Kannada.
+`public/gallery/` holds 30 approved photographs in three albums (development works, inaugurations, public meetings). Each one has a `-sm.webp` thumbnail. `public/gallery/index.json` lists the albums, the photo order, each photo's size and the photo locations in English and Kannada.
 
-The public site does not read these files directly. Supabase stays the only content source: the files are imported into Supabase Storage and the CMS (see `docs/reports/phase12b-ui-content-integration.md`), and the albums are published from the admin panel.
+The public site shows these photographs directly from `public/`: on the home page, on `/works`, `/inaugurations` and `/meetings`, and on `/gallery`. They need no database record. The admin panel cannot edit, hide or delete them; change `index.json` and deploy again. Content published in the admin panel appears beside them without a new deployment. Publishing an album created by `npm run import:gallery` does not show a bundled photograph twice (`modules/site/merge.ts`).
 
 Files in `public/` can be downloaded by anyone. Never copy private records, raw originals or GPS metadata into this folder. Removing a file later does not remove it from Git history.
 
-`test-gallery.cjs` targets the earlier interface, like `test-design.cjs` and `test.cjs`. Do not run it against this version.
+`node test-gallery.cjs` checks the bundled photographs in Google Chrome against a running server (`GALLERY_TEST_URL`, default `http://127.0.0.1:3000`). It counts albums and photos, so it passes only while the admin panel has no published albums or portfolio entries. `test-design.cjs` and `test.cjs` target the earlier interface.
 
 > **Everything below describes the earlier version of the portal and its private photo tools.** It is kept for reference only. Do not follow its setup, database or hosting steps, and do not run `schema.sql`.
 

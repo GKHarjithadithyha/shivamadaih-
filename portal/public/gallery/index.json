@@ -67,160 +67,220 @@
       "category": "Work",
       "approved": true,
       "location": "Near K.L. Interior",
-      "locationKn": "ಕೆ.ಎಲ್. ಇಂಟೀರಿಯರ್ ಬಳಿ"
+      "locationKn": "ಕೆ.ಎಲ್. ಇಂಟೀರಿಯರ್ ಬಳಿ",
+      "width": 1152,
+      "height": 1536
     },
     {
       "id": "work-02",
       "category": "Work",
-      "approved": true
+      "approved": true,
+      "width": 1152,
+      "height": 1536
     },
     {
       "id": "work-03",
       "category": "Work",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "work-04",
       "category": "Work",
-      "approved": true
+      "approved": true,
+      "width": 1152,
+      "height": 1536
     },
     {
       "id": "work-05",
       "category": "Work",
       "approved": true,
       "location": "Bengaluru area, Karnataka",
-      "locationKn": "ಬೆಂಗಳೂರು ಪ್ರದೇಶ, ಕರ್ನಾಟಕ"
+      "locationKn": "ಬೆಂಗಳೂರು ಪ್ರದೇಶ, ಕರ್ನಾಟಕ",
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "work-06",
       "category": "Work",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "work-07",
       "category": "Work",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "work-08",
       "category": "Work",
-      "approved": true
+      "approved": true,
+      "width": 1152,
+      "height": 1536
     },
     {
       "id": "work-09",
       "category": "Work",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1536
     },
     {
       "id": "work-10",
       "category": "Work",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1536
     },
     {
       "id": "inauguration-01",
       "category": "Inauguration",
       "approved": true,
       "location": "Bengaluru area, Karnataka",
-      "locationKn": "ಬೆಂಗಳೂರು ಪ್ರದೇಶ, ಕರ್ನಾಟಕ"
+      "locationKn": "ಬೆಂಗಳೂರು ಪ್ರದೇಶ, ಕರ್ನಾಟಕ",
+      "width": 1152,
+      "height": 1536
     },
     {
       "id": "inauguration-02",
       "category": "Inauguration",
       "approved": true,
       "location": "Bengaluru area, Karnataka",
-      "locationKn": "ಬೆಂಗಳೂರು ಪ್ರದೇಶ, ಕರ್ನಾಟಕ"
+      "locationKn": "ಬೆಂಗಳೂರು ಪ್ರದೇಶ, ಕರ್ನಾಟಕ",
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "inauguration-03",
       "category": "Inauguration",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "inauguration-04",
       "category": "Inauguration",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 687
     },
     {
       "id": "inauguration-05",
       "category": "Inauguration",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1023
     },
     {
       "id": "inauguration-06",
       "category": "Inauguration",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 687
     },
     {
       "id": "inauguration-07",
       "category": "Inauguration",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1536
     },
     {
       "id": "inauguration-08",
       "category": "Inauguration",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1536
     },
     {
       "id": "inauguration-09",
       "category": "Inauguration",
       "approved": true,
       "location": "Bengaluru area, Karnataka",
-      "locationKn": "ಬೆಂಗಳೂರು ಪ್ರದೇಶ, ಕರ್ನಾಟಕ"
+      "locationKn": "ಬೆಂಗಳೂರು ಪ್ರದೇಶ, ಕರ್ನಾಟಕ",
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "inauguration-10",
       "category": "Inauguration",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1536
     },
     {
       "id": "meeting-01",
       "category": "Public Meeting",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "meeting-02",
       "category": "Public Meeting",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "meeting-03",
       "category": "Public Meeting",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "meeting-04",
       "category": "Public Meeting",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "meeting-05",
       "category": "Public Meeting",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "meeting-06",
       "category": "Public Meeting",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "meeting-07",
       "category": "Public Meeting",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "meeting-08",
       "category": "Public Meeting",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "meeting-09",
       "category": "Public Meeting",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     },
     {
       "id": "meeting-10",
       "category": "Public Meeting",
-      "approved": true
+      "approved": true,
+      "width": 1536,
+      "height": 1152
     }
   ]
 }
