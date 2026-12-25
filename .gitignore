@@ -2,6 +2,7 @@
 !/.gitignore
 !/README.md
 !/portal/
+!/admin-portal/
 !/classify.py
 !/prepare.py
 !/upload_clip.py
@@ -16,6 +17,7 @@
 **/__pycache__/
 **/.env*
 !portal/.env.example
+!admin-portal/.env.example
 **/.vercel/
 **/node_modules/
 portal/docs/reports/qa-evidence/

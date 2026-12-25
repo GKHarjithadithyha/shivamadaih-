@@ -106,6 +106,10 @@ While the preview is protected:
 - Open a password reset link in the same browser that asked for it.
 - An invited staff member also needs access to the protected preview. Test invitations with someone who has it.
 
+## Separate admin portal
+
+The staff panel can also run as a second Vercel project with `admin-portal` as its Root Directory. Its settings, variables and Supabase redirect addresses are in [admin-portal/README.md](../../../admin-portal/README.md). After it works, set `ADMIN_PORTAL_URL` on this project so that `/office-access` forwards there.
+
 ## Give the developer access
 
 A member of the Vercel team can open protected deployments. The Hobby plan allows one outside person per account. A Shareable Link lets in anyone who has it, so do not use one for this project. Whether the Hobby plan allows paid client work was **not checked**. The owner should read Vercel's terms and decide on the plan.

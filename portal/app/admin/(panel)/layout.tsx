@@ -26,7 +26,7 @@ export default async function PanelLayout({ children }: { children: ReactNode })
           <span className="role-chip" title={staff.name}>
             {staff.roles.map((role) => ROLE_LABELS[role]).join(", ")}
           </span>
-          <Link href="/" target="_blank">
+          <Link href={process.env.PUBLIC_SITE_URL || "/"} target="_blank">
             <ExternalLink size={16} aria-hidden /> View public site
           </Link>
           <form action={signOut}>

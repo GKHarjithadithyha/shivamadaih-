@@ -14,7 +14,7 @@ export default function AuthLayout({ children }: { children: ReactNode }) {
           {children}
         </div>
         <p className="access-foot">
-          <Link href="/">
+          <Link href={process.env.PUBLIC_SITE_URL || "/"}>
             <ArrowLeft size={17} aria-hidden /> Public website
           </Link>
         </p>

@@ -1,0 +1,18 @@
+node_modules/
+.next/
+.vercel/
+.env*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+
+# Copied from ../portal by scripts/sync.mjs. Edit them there, never here.
+/app/
+/components/
+/config/
+/constants/
+/lib/
+/modules/
+/types/
+/proxy.ts
+/eslint.config.mjs

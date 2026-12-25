@@ -1,0 +1,39 @@
+{
+  "name": "admin-portal",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Staff-only deployment of the admin panel. Source lives in ../portal.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "sync": "node scripts/sync.mjs",
+    "dev": "npm run sync && next dev --webpack -H 127.0.0.1 -p 3001",
+    "build": "npm run sync && next build --webpack && node scripts/check-routes.mjs",
+    "start": "next start -H 127.0.0.1 -p 3001",
+    "typecheck": "npm run sync && next typegen && tsc --noEmit",
+    "lint": "npm run sync && eslint ."
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.12.7",
+    "@supabase/supabase-js": "^2.121.0",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "date-fns": "^4.4.0",
+    "lucide-react": "^1.96.0",
+    "nanoid": "^6.0.2",
+    "next": "^16.5.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "sharp": "^0.35.6",
+    "typescript": "^5.9.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "eslint": "^9.39.5",
+    "eslint-config-next": "^16.5.3",
+    "eslint-config-prettier": "^10.2.0"
+  }
+}

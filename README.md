@@ -1,6 +1,6 @@
 # GOV-WEB
 
-Kannada and English public service portal for R. Shivamadaiah. The Next.js app lives in [portal](portal). Set the hosting project's root directory to `portal`.
+Kannada and English public service portal for R. Shivamadaiah. The Next.js app lives in [portal](portal). Set the hosting project's root directory to `portal`. The staff panel can also be deployed on its own, with `admin-portal` as the root directory: see [admin-portal](admin-portal/README.md).
 
 **Taking over this project? Start with [portal/HANDOVER.md](portal/HANDOVER.md).** For local setup follow [the current setup guide](portal/docs/handover/03-LOCAL-SETUP.md). The steps below belong to the earlier prototype and are kept for reference only: the app no longer reads `LOCAL_ONLY`, `SITE_URL`, `SESSION_SECRET` or `LOCAL_PASSWORD`.
 

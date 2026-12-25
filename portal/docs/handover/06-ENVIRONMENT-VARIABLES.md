@@ -16,6 +16,15 @@ Copy [the template](../../.env.example) to `.env.local` on your computer and fil
 
 Changing `SUPABASE_SECRET_KEY` cancels every private tracking link that was sent out before. See [the effects](09-COMPLAINT-WORKFLOW.md#private-link).
 
+## Separate admin portal
+
+Only needed when the [admin portal](../../../admin-portal/README.md) is deployed on its own.
+
+| Name               | Secret | Set on       | What it does                                                             |
+| ------------------ | ------ | ------------ | ------------------------------------------------------------------------ |
+| `ADMIN_PORTAL_URL` | No     | Public site  | `/office-access` forwards to this address. Empty keeps the local sign-in |
+| `PUBLIC_SITE_URL`  | No     | Admin portal | Target of the "Public website" links in the panel. Empty means `/`       |
+
 ## Optional
 
 Leave these empty for this release.

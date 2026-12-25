@@ -1,4 +1,6 @@
 const supabase = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || "http://127.0.0.1:54321");
+// Address of the separate admin portal, if there is one. Empty keeps staff on this deployment.
+const adminPortal = (process.env.ADMIN_PORTAL_URL || "").trim().replace(/\/+$/, "");
 
 /** @type {import("next").NextConfig} */
 const nextConfig = {
@@ -16,7 +18,7 @@ const nextConfig = {
   // Earlier Tamil addresses keep working: they open the English page.
   redirects: async () => [
     // Unlisted staff entry. The login page forwards a signed-in staff member to the dashboard.
-    { source: "/office-access", destination: "/admin/login", permanent: false },
+    { source: "/office-access", destination: `${adminPortal}/admin/login`, permanent: false },
     { source: "/ta", destination: "/", permanent: true },
     { source: "/ta/:path*", destination: "/:path*", permanent: true },
   ],
