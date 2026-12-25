@@ -1,4 +1,4 @@
-// Imports the bundled gallery (public/gallery: 30 photographs and index.json) into Supabase
+// Imports the bundled gallery (public/gallery: 30 photographs and manifest.json) into Supabase
 // Storage and the CMS. Albums are created as drafts: nothing appears on the website until staff
 // publish an album in the admin panel.
 //
@@ -150,7 +150,7 @@ function empty(): Existing {
 
 async function main() {
   const manifest = JSON.parse(
-    fs.readFileSync(path.join(galleryDir, "index.json"), "utf8"),
+    fs.readFileSync(path.join(galleryDir, "manifest.json"), "utf8"),
   ) as Manifest;
   const { files, bytes } = await readFacts(manifest);
   const existing = await readExisting(manifest, files);

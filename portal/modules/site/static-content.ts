@@ -1,5 +1,5 @@
 /** The curated photographs that ship with the site. Not editable in the admin panel. */
-import manifest from "@/public/gallery/index.json";
+import manifest from "@/public/gallery/manifest.json";
 
 import { PAGE } from "./pages";
 import type { SiteData, SitePhoto } from "./types";

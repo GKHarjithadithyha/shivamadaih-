@@ -17,9 +17,9 @@ Environment variable names are listed in `.env.example`. The database guides are
 
 ## Bundled gallery photographs
 
-`public/gallery/` holds 30 approved photographs in three albums (development works, inaugurations, public meetings). Each one has a `-sm.webp` thumbnail. `public/gallery/index.json` lists the albums, the photo order, each photo's size and the photo locations in English and Kannada.
+`public/gallery/` holds 30 approved photographs in three albums (development works, inaugurations, public meetings). Each one has a `-sm.webp` thumbnail. `public/gallery/manifest.json` lists the albums, the photo order, each photo's size and the photo locations in English and Kannada.
 
-The public site shows these photographs directly from `public/`: on the home page, on `/works`, `/inaugurations` and `/meetings`, and on `/gallery`. They need no database record. The admin panel cannot edit, hide or delete them; change `index.json` and deploy again. Content published in the admin panel appears beside them without a new deployment. Publishing an album created by `npm run import:gallery` does not show a bundled photograph twice (`modules/site/merge.ts`).
+The public site shows these photographs directly from `public/`: on the home page, on `/works`, `/inaugurations` and `/meetings`, and on `/gallery`. They need no database record. The admin panel cannot edit, hide or delete them; change `manifest.json` and deploy again. Content published in the admin panel appears beside them without a new deployment. Publishing an album created by `npm run import:gallery` does not show a bundled photograph twice (`modules/site/merge.ts`).
 
 Files in `public/` can be downloaded by anyone. Never copy private records, raw originals or GPS metadata into this folder. Removing a file later does not remove it from Git history.
 

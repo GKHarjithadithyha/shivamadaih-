@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const base=process.env.GALLERY_TEST_URL||'http://127.0.0.1:3000'
 
 async function check(){
- const manifest=await (await fetch(base+'/gallery/index.json')).json()
+ const manifest=await (await fetch(base+'/gallery/manifest.json')).json()
  const ids=manifest.albums.flatMap(album=>album.photos)
  assert.deepEqual(manifest.albums.map(album=>album.photos.length),[10,10,10])
  assert.equal(new Set(ids).size,30)

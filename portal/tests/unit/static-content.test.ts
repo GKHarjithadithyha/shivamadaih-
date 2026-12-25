@@ -1,4 +1,4 @@
-import { existsSync } from "node:fs";
+import { existsSync, readdirSync } from "node:fs";
 import path from "node:path";
 
 import { describe, expect, it } from "vitest";
@@ -28,5 +28,11 @@ describe("bundled photographs", () => {
       expect(photo.width).toBeGreaterThan(0);
       expect(photo.height).toBeGreaterThan(0);
     }
+  });
+
+  // Vercel serves public/<folder>/index.* at /<folder>, hiding the page of that name.
+  it("keeps index files out of public/", () => {
+    const files = readdirSync("public", { recursive: true, encoding: "utf8" });
+    expect(files.filter((file) => /(^|[\\/])index\./.test(file))).toEqual([]);
   });
 });

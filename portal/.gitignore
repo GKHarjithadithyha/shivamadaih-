@@ -14,7 +14,7 @@ supabase/.branches
 supabase/.temp
 # Only reviewed gallery assets and the public album manifest belong in Git.
 /public/gallery/*
-!/public/gallery/index.json
+!/public/gallery/manifest.json
 !/public/gallery/work-??.webp
 !/public/gallery/work-??-sm.webp
 !/public/gallery/inauguration-??.webp

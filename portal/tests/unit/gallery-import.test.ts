@@ -123,7 +123,7 @@ describe("gallery import plan", () => {
 
   it("plans the bundled manifest without refusals", () => {
     const dir = path.resolve("public/gallery");
-    const bundled = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8")) as Manifest;
+    const bundled = JSON.parse(fs.readFileSync(path.join(dir, "manifest.json"), "utf8")) as Manifest;
     const all = new Map(
       bundled.images.map((image, i) => [
         image.id,
