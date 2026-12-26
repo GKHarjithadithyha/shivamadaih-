@@ -2,21 +2,30 @@
 
 import { useEffect, useRef, useState } from "react";
 
-/** Background flag film. Off with reduced motion or Save-Data; paused when hidden. */
+/** Background flag film. Not used on phones. Off with reduced motion or Save-Data; paused when hidden. */
 export function HeroVideo() {
   const video = useRef<HTMLVideoElement>(null);
   const [enabled, setEnabled] = useState(false);
+  const [wide, setWide] = useState(false);
 
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () =>
+    const phone = matchMedia("(max-width: 700px)");
+    const sync = () => {
+      setWide(!phone.matches);
       setEnabled(
-        !motion.matches &&
+        !phone.matches &&
+          !motion.matches &&
           !(navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData,
       );
+    };
     sync();
     motion.addEventListener("change", sync);
-    return () => motion.removeEventListener("change", sync);
+    phone.addEventListener("change", sync);
+    return () => {
+      motion.removeEventListener("change", sync);
+      phone.removeEventListener("change", sync);
+    };
   }, []);
 
   useEffect(() => {
@@ -26,9 +35,7 @@ export function HeroVideo() {
       node.pause();
       return;
     }
-    if (!node.src) {
-      node.src = matchMedia("(max-width: 700px)").matches ? "/flags-mobile.mp4" : "/flags.mp4";
-    }
+    if (!node.src) node.src = "/flags.mp4";
     let current = true;
     let visible = true;
     const update = () => {
@@ -59,7 +66,7 @@ export function HeroVideo() {
       playsInline
       loop
       preload="none"
-      poster="/flags.webp"
+      poster={wide ? "/flags.webp" : undefined}
       aria-hidden="true"
     />
   );

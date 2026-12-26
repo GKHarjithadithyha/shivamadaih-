@@ -1,8 +1,17 @@
 import type { Viewport } from "next";
+import { Noto_Serif_Kannada } from "next/font/google";
 import type { ReactNode } from "react";
 
 import "@/components/site/style.css";
 import "@/components/site/prd.css";
+
+// Serif for the Kannada name in the phone header; fetched only where it is used.
+const kannadaSerif = Noto_Serif_Kannada({
+  subsets: ["kannada"],
+  weight: "700",
+  variable: "--font-kn-serif",
+  preload: false,
+});
 
 export const viewport: Viewport = {
   width: "device-width",
@@ -26,7 +35,11 @@ export default async function SiteLayout({
   const { slug } = await params;
   return (
     // The language switch changes `lang` in the browser without reloading the page.
-    <html lang={slug?.[0] === "kn" ? "kn" : "en"} suppressHydrationWarning>
+    <html
+      lang={slug?.[0] === "kn" ? "kn" : "en"}
+      className={kannadaSerif.variable}
+      suppressHydrationWarning
+    >
       <body>
         <script dangerouslySetInnerHTML={{ __html: FORWARD_AUTH_LINK }} />
         {children}

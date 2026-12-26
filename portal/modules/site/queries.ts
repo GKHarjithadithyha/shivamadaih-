@@ -288,7 +288,7 @@ export async function getSiteData(page: number): Promise<SiteData> {
       on(PAGE.home) ? getHero() : null,
       on(PAGE.home, PAGE.about) ? getAbout() : null,
       showsPosts ? getPosts() : [],
-      on(PAGE.home, PAGE.publication) ? getPublications() : [],
+      getPublications(), // every page: the phone menu offers the book for download
       on(PAGE.news, PAGE.home) ? getNews() : [],
       on(PAGE.gallery, PAGE.home, ...COLLECTION_PAGES) ? getAlbums() : [],
       on(PAGE.constituency, PAGE.home) ? getConstituency() : null,

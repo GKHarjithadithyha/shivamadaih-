@@ -1,15 +1,18 @@
 "use client";
 
-import { ArrowRight, FilePenLine, MapPin, SearchCheck } from "lucide-react";
+import { ArrowRight, MapPin } from "lucide-react";
 import Image from "next/image";
+import type { ComponentProps } from "react";
 
 import { COLLECTION_PAGES, PAGE, pageHref, pageName } from "@/modules/site/pages";
 import { pick, type SiteData, type SitePost, type SitePublication } from "@/modules/site/types";
 
+import { About } from "./about";
+import { CitizenServices } from "./citizen-services";
 import { Collection, Rich } from "./collection";
 import { Complaints } from "./complaints";
 import { ContactForm } from "./contact-form";
-import { Gallery, PhotoGrid, PhotoStrip } from "./gallery";
+import { Gallery, PhotoGrid, PhotoStrip, Showcase } from "./gallery";
 import { NewsList } from "./news";
 import { SocialLinks } from "./social-links";
 
@@ -43,54 +46,58 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
           <PhotoGrid key={album.id} post={album} kn={kn} heading={heading} />
         );
       });
+  // On phones the home page shows these sections' albums as one framed slideshow each.
+  type ShowcaseText = Pick<
+    ComponentProps<typeof Showcase>,
+    "about" | "more" | "night" | "captions"
+  > & {
+    /** Replaces the page name as the heading. */
+    title?: string;
+  };
+  const showcases: Record<number, ShowcaseText | undefined> = {
+    [PAGE.works]: {
+      about: t(
+        "Explore local development initiatives across roads, drainage, drinking water, street lighting and public infrastructure.",
+        "ರಸ್ತೆ, ಚರಂಡಿ, ಕುಡಿಯುವ ನೀರು, ಬೀದಿದೀಪಗಳು ಹಾಗೂ ಸಾರ್ವಜನಿಕ ಮೂಲಸೌಕರ್ಯಗಳಿಗೆ ಸಂಬಂಧಿಸಿದ ಸ್ಥಳೀಯ ಅಭಿವೃದ್ಧಿ ಕಾರ್ಯಗಳ ಚಿತ್ರಣ ಇಲ್ಲಿದೆ.",
+      ),
+      more: t("View All Works", "ಎಲ್ಲಾ ಕಾರ್ಯಗಳನ್ನು ನೋಡಿ"),
+    },
+    [PAGE.inaugurations]: {
+      about: t(
+        "A glimpse into public campaigns, inaugurations, community programmes and interactions with citizens across the constituency.",
+        "ಕ್ಷೇತ್ರದಾದ್ಯಂತ ನಡೆದ ಸಾರ್ವಜನಿಕ ಪ್ರಚಾರ ಕಾರ್ಯಕ್ರಮಗಳು, ಉದ್ಘಾಟನಾ ಸಮಾರಂಭಗಳು, ಸಮುದಾಯ ಕಾರ್ಯಕ್ರಮಗಳು ಹಾಗೂ ಜನರೊಂದಿಗಿನ ಸಂವಾದಗಳ ಒಂದು ಚಿತ್ರಣ.",
+      ),
+      more: t("View All Events", "ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ನೋಡಿ"),
+      night: true,
+    },
+    [PAGE.meetings]: {
+      title: t("Public Meetings", "ಸಾರ್ವಜನಿಕ ಸಭೆಗಳು"),
+      about: t(
+        "R. Shivamadaiah meets with residents, senior citizens, youth and local organisations to discuss neighbourhood development, civic amenities and everyday concerns.",
+        "ಆರ್. ಶಿವಮಾದಯ್ಯ ಅವರು ಸ್ಥಳೀಯ ನಿವಾಸಿಗಳು, ಹಿರಿಯ ನಾಗರಿಕರು, ಯುವಜನರು ಹಾಗೂ ಸ್ಥಳೀಯ ಸಂಘಟನೆಗಳೊಂದಿಗೆ ಬಡಾವಣೆಯ ಅಭಿವೃದ್ಧಿ, ನಾಗರಿಕ ಸೌಲಭ್ಯಗಳು ಮತ್ತು ದಿನನಿತ್ಯದ ಸಮಸ್ಯೆಗಳ ಕುರಿತು ಚರ್ಚಿಸುತ್ತಾರೆ.",
+      ),
+      more: t("View All Meetings", "ಎಲ್ಲಾ ಸಭೆಗಳನ್ನು ನೋಡಿ"),
+      captions: {
+        "/gallery/meeting-01.webp": [
+          "Residents gathered for a public meeting",
+          "ಸಾರ್ವಜನಿಕ ಸಭೆಯಲ್ಲಿ ಸೇರಿದ ನಿವಾಸಿಗಳು",
+        ],
+        "/gallery/meeting-02.webp": ["Addressing the gathering", "ಸಭೆಯನ್ನುದ್ದೇಶಿಸಿ ಮಾತು"],
+        "/gallery/meeting-03.webp": ["A meeting with a local group", "ಸ್ಥಳೀಯ ತಂಡದೊಂದಿಗೆ ಭೇಟಿ"],
+        "/gallery/meeting-04.webp": ["Together in the meeting hall", "ಸಭಾಂಗಣದಲ್ಲಿ ಒಟ್ಟಾಗಿ ಸೇರಿದವರು"],
+        "/gallery/meeting-05.webp": ["A full hall for the meeting", "ಸಭೆಗಾಗಿ ತುಂಬಿದ ಸಭಾಂಗಣ"],
+        "/gallery/meeting-06.webp": ["A neighbourhood discussion", "ಬಡಾವಣೆಯ ಚರ್ಚೆ"],
+        "/gallery/meeting-07.webp": ["Listening to everyday concerns", "ದಿನನಿತ್ಯದ ಸಮಸ್ಯೆಗಳಿಗೆ ಕಿವಿಗೊಡುತ್ತಾ"],
+        "/gallery/meeting-08.webp": [
+          "Talking with residents on their street",
+          "ಬೀದಿಯಲ್ಲಿ ನಿವಾಸಿಗಳೊಂದಿಗೆ ಮಾತುಕತೆ",
+        ],
+        "/gallery/meeting-09.webp": ["Local people come together", "ಒಟ್ಟಾಗಿ ಸೇರಿದ ಸ್ಥಳೀಯರು"],
+        "/gallery/meeting-10.webp": ["An open-air meeting with families", "ಕುಟುಂಬಗಳೊಂದಿಗೆ ಬಯಲು ಸಭೆ"],
+      },
+    },
+  };
   const both = (en: string | null, knText: string | null) => ({ en: en ?? "", kn: knText ?? "" });
-
-  // Shown until the office writes its own biography in the admin panel.
-  const biography = t(
-    "Shri R. Shivamadaiah is a former Zilla Panchayat Member of Bengaluru Urban district and a political figure associated with the Yeshwanthpur Assembly constituency in Karnataka.",
-    "ಶ್ರೀ ಆರ್. ಶಿವಮಾದಯ್ಯ ಅವರು ಬೆಂಗಳೂರು ನಗರ ಜಿಲ್ಲಾ ಪಂಚಾಯಿತಿಯ ಮಾಜಿ ಸದಸ್ಯರು ಹಾಗೂ ಕರ್ನಾಟಕದ ಯಶವಂತಪುರ ವಿಧಾನಸಭಾ ಕ್ಷೇತ್ರದೊಂದಿಗೆ ನಂಟು ಹೊಂದಿರುವ ರಾಜಕಾರಣಿ.",
-  );
-  const aboutTexts = [
-    [t("Biography", "ಜೀವನ ಪರಿಚಯ"), (about && pick(about.biography, kn)) || biography] as const,
-    [t("Public service", "ಸಾರ್ವಜನಿಕ ಸೇವೆ"), about ? pick(about.journey, kn) : ""] as const,
-    [t("Vision", "ದೂರದೃಷ್ಟಿ"), about ? pick(about.vision, kn) : ""] as const,
-  ].filter(([, text]) => text);
-
-  const aboutBlock = (
-    <div className="aboutRow">
-      <div className="portraits">
-        <Image
-          className="w-auto"
-          loading={page === PAGE.about ? "eager" : "lazy"}
-          src={about?.portrait?.url ?? "/mla-963.webp"}
-          alt={(about?.portrait && pick(about.portrait.alt, kn)) || org}
-          width={about?.portrait?.width ?? 963}
-          height={about?.portrait?.height ?? 1280}
-          sizes="(max-width:700px) 60vw, 300px"
-        />
-        {about?.son && (
-          <Image
-            className="w-auto"
-            src={about.son.url}
-            alt={pick(about.son.alt, kn) || t("Son of R. Shivamadaiah", "ಆರ್. ಶಿವಮಾದಯ್ಯ ಅವರ ಪುತ್ರ")}
-            width={about.son.width}
-            height={about.son.height}
-            sizes="(max-width:700px) 60vw, 300px"
-          />
-        )}
-      </div>
-      <div>
-        <small>{pageName(PAGE.about, kn)}</small>
-        <h2>{org}</h2>
-        {aboutTexts.map(([title, text]) => (
-          <div key={title}>
-            <h3>{title}</h3>
-            <Rich text={text} />
-          </div>
-        ))}
-      </div>
-    </div>
-  );
 
   const publicationCard = (book: SitePublication) => (
     <div key={book.id} className="aboutRow">
@@ -221,59 +228,112 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
   switch (page) {
     case PAGE.home:
       return (
-        <div className="wrap">
-          {COLLECTION_PAGES.map((target) => (
-            <section key={target} id={pageHref(target, false).slice(1)}>
-              <div className="sectionHead">
-                <h2>{pageName(target, kn)}</h2>
-                <a className="link" href={href(target)}>
-                  {t("View all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ")} <ArrowRight />
-                </a>
-              </div>
-              {strips(target)}
-              {(strips(target).length === 0 || inCollection(target).length > 0) && (
-                <Collection posts={inCollection(target)} kn={kn} home />
-              )}
+        <>
+          <div className="wrap">
+            {COLLECTION_PAGES.map((target) => {
+              // Upcoming projects are posts, not albums, so their phone slideshow is in Collection.
+              const projects =
+                target === PAGE.upcoming &&
+                (strips(target).length === 0 || inCollection(target).length > 0);
+              const slides = albums.filter((album) => album.page === target && album.photos.length);
+              const showcase = slides.length ? showcases[target] : undefined;
+              return (
+                <section key={target} id={pageHref(target, false).slice(1)}>
+                  <div className={showcase || projects ? "max-[700px]:hidden" : undefined}>
+                    <div className="sectionHead">
+                      <h2>{pageName(target, kn)}</h2>
+                      <a className="link" href={href(target)}>
+                        {t("View all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ")} <ArrowRight />
+                      </a>
+                    </div>
+                    {strips(target)}
+                  </div>
+                  {showcase && (
+                    <div className="min-[701px]:hidden">
+                      <Showcase
+                        {...showcase}
+                        albums={slides}
+                        untitled={bundled}
+                        title={showcase.title ?? pageName(target, kn)}
+                        href={href(target)}
+                        kn={kn}
+                      />
+                    </div>
+                  )}
+                  {(strips(target).length === 0 || inCollection(target).length > 0) && (
+                    <Collection
+                      posts={inCollection(target)}
+                      kn={kn}
+                      home
+                      showcase={
+                        projects
+                          ? {
+                              title: pageName(target, kn),
+                              href: href(target),
+                              about: t(
+                                "Explore upcoming development projects and proposed improvements in the constituency.",
+                                "ಕ್ಷೇತ್ರದ ಮುಂಬರುವ ಅಭಿವೃದ್ಧಿ ಯೋಜನೆಗಳು ಹಾಗೂ ಪ್ರಸ್ತಾವಿತ ಸುಧಾರಣೆಗಳ ಕುರಿತು ತಿಳಿಯಿರಿ.",
+                              ),
+                              more: t("View All Projects", "ಎಲ್ಲಾ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ"),
+                            }
+                          : undefined
+                      }
+                    />
+                  )}
+                  {projects && strips(target).length > 0 && (
+                    <div className="min-[701px]:hidden">{strips(target)}</div>
+                  )}
+                </section>
+              );
+            })}
+            {data.news.length > 0 && (
+              <section id="news">
+                <div className="sectionHead">
+                  <h2>{pageName(PAGE.news, kn)}</h2>
+                  <a className="link" href={href(PAGE.news)}>
+                    {t("View all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ")} <ArrowRight />
+                  </a>
+                </div>
+                <NewsList items={data.news} kn={kn} home />
+              </section>
+            )}
+            <section id="complaints">
+              <CitizenServices kn={kn} href={href(PAGE.complaints)} />
+              {stories.length > 0 && <Collection posts={stories} kn={kn} home />}
             </section>
-          ))}
-          {data.news.length > 0 && (
-            <section id="news">
-              <div className="sectionHead">
-                <h2>{pageName(PAGE.news, kn)}</h2>
-                <a className="link" href={href(PAGE.news)}>
-                  {t("View all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ")} <ArrowRight />
+            {publication && <section id="publication">{publicationCard(publication)}</section>}
+          </div>
+          {/* Runs straight into the footer, which lists the office's contact details. */}
+          <section className="closing">
+            <div className="wrap">
+              <h2>{t("Get in Touch", "ಸಂಪರ್ಕದಲ್ಲಿರಿ")}</h2>
+              <p>
+                {t(
+                  "Reach the office with a question, a suggestion or a local concern.",
+                  "ನಿಮ್ಮ ಪ್ರಶ್ನೆ, ಸಲಹೆ ಅಥವಾ ಸ್ಥಳೀಯ ಸಮಸ್ಯೆಯನ್ನು ಕಚೇರಿಗೆ ತಿಳಿಸಿ.",
+                )}
+              </p>
+              <div>
+                <a className="closingAction" href={href(PAGE.contact)}>
+                  {t("Contact the Office", "ಕಚೇರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ")} <ArrowRight size={18} aria-hidden />
                 </a>
+                {mapQuery && (
+                  <a
+                    className="closingMap"
+                    href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(mapQuery)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <MapPin size={17} aria-hidden /> {t("View on map", "ನಕ್ಷೆಯಲ್ಲಿ ನೋಡಿ")}
+                  </a>
+                )}
               </div>
-              <NewsList items={data.news} kn={kn} home />
-            </section>
-          )}
-          <section id="complaints">
-            <h2>{pageName(PAGE.complaints, kn)}</h2>
-            <div className="toolbar">
-              <a className="btn" href={`${href(PAGE.complaints)}#submit`}>
-                <FilePenLine size={19} />
-                {t("Raise a Complaint", "ದೂರು ಸಲ್ಲಿಸಿ")}
-              </a>
-              <a className="btn outlineBtn" href={`${href(PAGE.complaints)}#track`}>
-                <SearchCheck />
-                {t("Track My Complaint", "ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ")}
-              </a>
             </div>
-            {stories.length > 0 && <Collection posts={stories} kn={kn} home />}
           </section>
-          {publication && <section id="publication">{publicationCard(publication)}</section>}
-          <section>
-            <h2>{pageName(PAGE.contact, kn)}</h2>
-            {contactBlock}
-            <a className="link" href={href(PAGE.contact)}>
-              {t("Contact the office", "ಕಚೇರಿ ಸಂಪರ್ಕ")} <ArrowRight />
-            </a>
-            {map}
-          </section>
-        </div>
+        </>
       );
     case PAGE.about:
-      return aboutBlock;
+      return <About kn={kn} name={org} about={about} />;
     case PAGE.gallery:
       return <Gallery posts={[...albums, ...data.posts]} kn={kn} />;
     case PAGE.complaints:
@@ -315,8 +375,8 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
       return (
         <p>
           {t(
-            "Use A+ to enlarge text, Tab to navigate and arrow keys to change photos.",
-            "ಅಕ್ಷರ ಹಿಗ್ಗಿಸಲು A+, ಸಂಚಾರಕ್ಕೆ Tab ಮತ್ತು ಚಿತ್ರಗಳಿಗೆ ಬಾಣದ ಕೀಗಳನ್ನು ಬಳಸಿ.",
+            "Use your browser's zoom to enlarge text, Tab to navigate and arrow keys to change photos.",
+            "ಅಕ್ಷರ ಹಿಗ್ಗಿಸಲು ಬ್ರೌಸರ್ ಜೂಮ್, ಸಂಚಾರಕ್ಕೆ Tab ಮತ್ತು ಚಿತ್ರಗಳಿಗೆ ಬಾಣದ ಕೀಗಳನ್ನು ಬಳಸಿ.",
           )}
         </p>
       );

@@ -26,9 +26,9 @@ async function check(){
        assert.equal(await page.locator('.photoStrip').count(),3)
        assert.equal(await page.locator('.photoStrip .photoPlace').count(),5)
        assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
-       const photo=page.locator('.photoStrip button').first()
+       const photo=page.locator(width<=700?'.showcase .slide':'.photoStrip button').first()
        await photo.scrollIntoViewIfNeeded()
-       await page.waitForFunction(()=>document.querySelector('.photoStrip img').naturalWidth>0)
+       await page.waitForFunction(img=>img.naturalWidth>0,await photo.locator('img').elementHandle())
        await photo.click()
        await page.waitForFunction(()=>document.querySelector('dialog[open] .viewer img')?.naturalWidth>0)
      }

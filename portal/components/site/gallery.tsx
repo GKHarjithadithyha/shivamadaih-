@@ -1,6 +1,16 @@
 "use client";
 
-import { ArrowRight, ChevronLeft, ChevronRight, Images, MapPin, X, ZoomIn } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Images,
+  MapPin,
+  Pause,
+  Play,
+  X,
+  ZoomIn,
+} from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
@@ -375,6 +385,239 @@ export function PhotoStrip({
         />
       )}
     </>
+  );
+}
+
+/** A scroll-snap track that moves on every three seconds while it is on screen. */
+export function useSlideshow(count: number, paused = false) {
+  const frame = useRef<HTMLDivElement>(null);
+  const track = useRef<HTMLDivElement>(null);
+  const [current, setCurrent] = useState(0);
+  const [seen, setSeen] = useState(false);
+  const [held, setHeld] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const [reduced, setReduced] = useState(true);
+  const playing = seen && !held && !stopped && !reduced && !paused && count > 1;
+
+  useEffect(() => {
+    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    let onScreen = false;
+    const sync = () => {
+      setReduced(motion.matches);
+      setSeen(onScreen && !document.hidden);
+    };
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        onScreen = entry?.isIntersecting ?? false;
+        sync();
+      },
+      { threshold: 0.4 },
+    );
+    if (frame.current) observer.observe(frame.current);
+    motion.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      motion.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, []);
+
+  function show(index: number) {
+    const el = track.current;
+    el?.scrollTo({ left: index * el.clientWidth, behavior: reduced ? "instant" : "smooth" });
+  }
+
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setTimeout(() => {
+      const el = track.current;
+      // Keyboard users keep the slide they are on. The slide after the last is a copy of the first.
+      if (el && !frame.current?.querySelector(":focus-visible"))
+        el.scrollTo({ left: (current + 1) * el.clientWidth, behavior: "smooth" });
+    }, 3000);
+    return () => clearTimeout(timer);
+  }, [playing, current]);
+
+  function onScroll() {
+    const el = track.current;
+    if (!el?.clientWidth) return;
+    // Arrived on the copy: jump to the identical real first slide.
+    if (el.scrollLeft >= count * el.clientWidth - 1) el.scrollLeft = 0;
+    setCurrent(Math.round(el.scrollLeft / el.clientWidth) % count);
+  }
+
+  return {
+    frame,
+    track,
+    current,
+    seen,
+    reduced,
+    stopped,
+    toggle: () => setStopped(!stopped),
+    step: (direction: number) => show((current + direction + count) % count),
+    trackEvents: {
+      onScroll,
+      onTouchStart: () => setHeld(true),
+      onTouchEnd: () => setHeld(false),
+      onTouchCancel: () => setHeld(false),
+    },
+  };
+}
+
+/** Progress line, previous, pause and next. */
+export function SlideControls({
+  count,
+  current,
+  reduced,
+  stopped,
+  toggle,
+  step,
+  previous,
+  next,
+  kn,
+}: {
+  count: number;
+  current: number;
+  reduced: boolean;
+  stopped: boolean;
+  toggle: () => void;
+  step: (direction: number) => void;
+  previous: string;
+  next: string;
+  kn: boolean;
+}) {
+  const t = (en: string, knText: string) => (kn ? knText : en);
+  return (
+    <div className="showcaseControls">
+      <span className="showcaseProgress" aria-hidden>
+        <i style={{ width: `${100 / count}%`, transform: `translateX(${current * 100}%)` }} />
+      </span>
+      <button aria-label={previous} onClick={() => step(-1)}>
+        <ChevronLeft size={18} />
+      </button>
+      {!reduced && (
+        <button
+          aria-label={
+            stopped ? t("Play slideshow", "ಚಿತ್ರಸರಣಿ ಆರಂಭಿಸಿ") : t("Pause slideshow", "ಚಿತ್ರಸರಣಿ ನಿಲ್ಲಿಸಿ")
+          }
+          onClick={toggle}
+        >
+          {stopped ? <Play size={15} /> : <Pause size={15} />}
+        </button>
+      )}
+      <button aria-label={next} onClick={() => step(1)}>
+        <ChevronRight size={18} />
+      </button>
+    </div>
+  );
+}
+
+/**
+ * Phone view of a home page section's albums: one framed photograph at a time, moved every three
+ * seconds.
+ * Native scroll snapping does the sliding and the swiping.
+ */
+export function Showcase({
+  albums,
+  untitled,
+  title,
+  href,
+  kn,
+  about,
+  more,
+  night = false,
+  captions,
+}: {
+  albums: SitePost[];
+  /** Bundled albums, whose own name is not shown. */
+  untitled: Set<string>;
+  title: string;
+  href: string;
+  kn: boolean;
+  /** Short description under the photographs. */
+  about: string;
+  /** Label of the link to the section page. */
+  more: string;
+  /** Dark frame, used for public events. */
+  night?: boolean;
+  /** Captions for bundled photographs, by address: English, Kannada. */
+  captions?: Record<string, [string, string]>;
+}) {
+  const t = (en: string, knText: string) => (kn ? knText : en);
+  const slides = albums.flatMap((album) =>
+    album.photos.map((photo, index) => ({ album, photo, index })),
+  );
+  const count = slides.length;
+  const [view, setView] = useState<View>();
+  const { frame, track, current, seen, reduced, stopped, toggle, step, trackEvents } = useSlideshow(
+    count,
+    !!view,
+  );
+
+  return (
+    <div
+      ref={frame}
+      className={night ? "showcase night" : "showcase"}
+      role="region"
+      aria-roledescription={t("carousel", "ಚಿತ್ರಸರಣಿ")}
+      aria-label={title}
+    >
+      <h2>{title}</h2>
+      <div ref={track} className="showcaseTrack" {...trackEvents}>
+        {[...slides, ...slides.slice(0, count > 1 ? 1 : 0)].map((slide, position) => {
+          const { album, photo, index } = slide;
+          const copy = position === count;
+          const bundledName = t(...(captions?.[photo.url] ?? ["", ""]));
+          const name =
+            pick(photo.alt, kn) || (untitled.has(album.id) ? bundledName : pick(album.title, kn));
+          const place = pick(photo.location, kn);
+          return (
+            <button
+              key={(copy ? "copy:" : "") + photo.url}
+              className="slide"
+              aria-hidden={copy || undefined}
+              tabIndex={position === current ? 0 : -1}
+              onClick={() => setView({ post: album, index })}
+            >
+              <Image
+                src={photo.url}
+                alt={photoAlt(photo, album, index, kn)}
+                fill
+                sizes="(max-width:700px) 90vw, 1px"
+                loading={seen && Math.abs(position - current) <= 1 ? "eager" : "lazy"}
+              />
+              {(name || place) && (
+                <span className="slideCaption">
+                  {name && <strong>{name}</strong>}
+                  <Place photo={photo} kn={kn} />
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      {count > 1 && (
+        <SlideControls
+          {...{ count, current, reduced, stopped, toggle, step, kn }}
+          previous={t("Previous photo", "ಹಿಂದಿನ ಚಿತ್ರ")}
+          next={t("Next photo", "ಮುಂದಿನ ಚಿತ್ರ")}
+        />
+      )}
+      <p>{about}</p>
+      <a className="link" href={href}>
+        {more} <ArrowRight size={16} />
+      </a>
+      {view && (
+        <Viewer
+          view={view}
+          kn={kn}
+          onView={setView}
+          onClose={() => setView(undefined)}
+          hasOverview={false}
+        />
+      )}
+    </div>
   );
 }
 
