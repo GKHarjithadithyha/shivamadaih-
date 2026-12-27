@@ -9,7 +9,7 @@ import { AuthenticationError, AuthorizationError } from "@/lib/utils/errors";
 import type { StaffRole } from "@/types/domain";
 
 import { hasPermission, type PermissionAction } from "./permissions";
-import { getAuthenticatedUser } from "./session";
+import { getAuthenticatedUser, hasPasswordSession } from "./session";
 
 export interface Staff {
   id: string;
@@ -38,9 +38,10 @@ export const getStaff = cache(async (): Promise<Staff | null> => {
   return { id: user.id, name: data.full_name, email: user.email ?? "", roles };
 });
 
-/** For pages: sends the visitor to sign-in or the access-denied screen. */
+/** For pages: sends the visitor to sign-in, password setup or the access-denied screen. */
 export async function requireStaffPage(permission?: PermissionAction): Promise<Staff> {
   if (!(await getAuthenticatedUser())) redirect("/admin/login");
+  if (!(await hasPasswordSession())) redirect("/admin/reset-password");
   const staff = await getStaff();
   if (!staff || (permission && !hasPermission(staff.roles, permission))) {
     redirect("/admin/unauthorised");
@@ -54,6 +55,9 @@ export async function requireStaff(permission: PermissionAction): Promise<Staff>
   if (!staff) {
     if (await getAuthenticatedUser()) throw new AuthorizationError("Access denied");
     throw new AuthenticationError("Your session has ended. Sign in again.");
+  }
+  if (!(await hasPasswordSession())) {
+    throw new AuthorizationError("Create your password before you continue.");
   }
   if (!hasPermission(staff.roles, permission)) {
     throw new AuthorizationError("You do not have permission to do this.");

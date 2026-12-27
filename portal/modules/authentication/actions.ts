@@ -66,7 +66,7 @@ export async function updatePassword(form: FormData): Promise<ActionResult> {
     if (password !== form.get("confirm"))
       return { ok: false, error: "The passwords do not match." };
     const supabase = await createSupabaseServerClient();
-    const { error } = await supabase.auth.updateUser({ password });
+    const { data, error } = await supabase.auth.updateUser({ password });
     if (error) {
       return {
         ok: false,
@@ -75,10 +75,24 @@ export async function updatePassword(form: FormData): Promise<ActionResult> {
             ? "Choose a password you have not used before."
             : error.code === "weak_password"
               ? "This password is too weak."
-              : "The reset link has expired. Request a new one.",
+              : "Your link has expired. Request a new one from the sign-in page.",
+      };
+    }
+    // A session opened by an emailed link does not open the panel, so start one with the password.
+    const signedIn = await supabase.auth.signInWithPassword({
+      email: data.user.email ?? "",
+      password,
+    });
+    if (signedIn.error) {
+      console.warn("[Password setup]", signedIn.error.status, signedIn.error.code);
+      await supabase.auth.signOut({ scope: "local" });
+      return {
+        ok: true,
+        message: "Password saved. Sign in with your new password.",
+        redirectTo: "/admin/login",
       };
     }
     await supabase.auth.signOut({ scope: "others" });
-    return { ok: true, message: "Password changed.", redirectTo: "/admin/dashboard" };
+    return { ok: true, message: "Password saved.", redirectTo: "/admin/dashboard" };
   });
 }

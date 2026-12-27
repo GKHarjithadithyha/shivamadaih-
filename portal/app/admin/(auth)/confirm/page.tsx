@@ -13,7 +13,6 @@ export default function ConfirmLinkPage() {
     const fragment = new URLSearchParams(window.location.hash.slice(1));
     // Keep the tokens out of the address bar and the browser history.
     window.history.replaceState(null, "", window.location.pathname);
-    const type = fragment.get("type");
     createSupabaseBrowserClient()
       .auth.setSession({
         access_token: fragment.get("access_token") ?? "",
@@ -21,9 +20,7 @@ export default function ConfirmLinkPage() {
       })
       .then(({ error }) => {
         if (error) return setFailed(true);
-        window.location.replace(
-          type === "recovery" || type === "invite" ? "/admin/reset-password" : "/admin/dashboard",
-        );
+        window.location.replace("/admin/reset-password");
       });
   }, []);
 
@@ -35,8 +32,17 @@ export default function ConfirmLinkPage() {
         That link has expired or was already used.
       </p>
       <p>
-        <Link href="/admin/forgot-password">Request a new link</Link>
+        If you have not created your password yet, request a new link. Use the email address that
+        received the invitation.
       </p>
+      <div className="actions">
+        <Link className="button" href="/admin/forgot-password">
+          Request a new link
+        </Link>
+        <Link className="button button-secondary" href="/admin/login">
+          Sign in
+        </Link>
+      </div>
     </>
   );
 }

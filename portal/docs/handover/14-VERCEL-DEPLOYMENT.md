@@ -98,7 +98,7 @@ In the Supabase dashboard open Authentication, then URL Configuration, and add t
 | `https://<preview-address>/admin/auth/callback?next=/admin/reset-password` | Staff invitation e-mail                              |
 | `https://<preview-address>/admin/confirm`                                  | Links that carry the sign-in data after the `#` sign |
 
-Supabase compares the whole address, including the part after `?`. When an address is not in the list, the link opens the Site URL instead and shows no error ([Supabase documentation](https://supabase.com/docs/guides/auth/redirect-urls)). For a preview the single entry `https://<preview-address>/admin/**` covers all three. In production use the exact addresses.
+Supabase compares the whole address, including the part after `?`. When an address is not in the list, the link opens the Site URL instead and shows no error. Both portals then pass an invitation on to the password page. A reset link works only on the portal that sent it, so keep the list complete ([Supabase documentation](https://supabase.com/docs/guides/auth/redirect-urls)). For a preview the single entry `https://<preview-address>/admin/**` covers all three. In production use the exact addresses.
 
 While the preview is protected:
 

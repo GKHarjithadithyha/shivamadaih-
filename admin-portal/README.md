@@ -67,6 +67,8 @@ https://<admin-address>/admin/confirm
 
 Without them, password reset and invitation links open the Site URL instead, and show no error.
 
+The links use the `APP_URL` of the deployment that sends them. Set it to `https://<admin-address>` here, and send invitations from this portal.
+
 ## Connect the public site
 
 When the admin portal works, set `ADMIN_PORTAL_URL=https://<admin-address>` on the **public** Vercel project and deploy it again. Its `/office-access` address then forwards to this deployment. Until then it opens the public site's own `/admin/login`, as before.

@@ -27,6 +27,8 @@ Open `/office-access` and sign in with access supplied by the owner. The sidebar
 - Sign-in alone is not enough. The account also needs an active staff profile and a role. Without them the person sees "Access denied".
 - Every page, action and upload checks the role again, and the database checks it once more with RLS.
 - "Forgot password" gives the same answer whether or not the account exists. A new password has 12 to 72 characters and ends the person's other sessions.
+- An invitation or reset link opens only the "Create your password" page. The panel, its uploads and its actions stay closed until the person saves a password or signs in with one. The check reads the sign-in method (`amr`) that Supabase signs into the session, in `lib/auth/session.ts`.
+- Someone who accepted an invitation earlier without a password does not need a new account. They see the same page on their next visit, or use "Forgot password" for a fresh link.
 - Only a Super Admin invites staff, changes roles and switches accounts off. Nobody can change their own access. The last active Super Admin cannot be removed.
 
 | Role              | What it opens                                                                                                                               |

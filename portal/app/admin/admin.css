@@ -367,6 +367,13 @@ ol {
 .login-panel .form {
   margin: 1rem 0;
 }
+.login-panel .link-button {
+  padding-inline: 0;
+}
+.account-email {
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
 .access-foot {
   margin: 0;
   padding-top: 1rem;
@@ -515,6 +522,9 @@ input.visually-hidden {
 }
 .password input {
   padding-right: 3rem;
+}
+.password input[aria-invalid="true"] {
+  border-color: var(--danger);
 }
 .password button {
   position: absolute;

@@ -1,6 +1,7 @@
 import "server-only";
 
 import type { User } from "@supabase/supabase-js";
+import { cache } from "react";
 
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { AuthenticationError } from "@/lib/utils/errors";
@@ -15,6 +16,18 @@ export async function getAuthenticatedUser(): Promise<User | null> {
 
   return data.user;
 }
+
+/**
+ * Whether this session began with an email and password. Invitation and recovery links open a
+ * session without one. Supabase signs this into the token and keeps it across refreshes.
+ */
+export const hasPasswordSession = cache(async (): Promise<boolean> => {
+  const supabase = await createSupabaseServerClient();
+  const { data } = await supabase.auth.getClaims();
+  return (data?.claims.amr ?? []).some(
+    (entry) => (typeof entry === "string" ? entry : entry.method) === "password",
+  );
+});
 
 export async function requireAuthenticatedUser(): Promise<User> {
   const user = await getAuthenticatedUser();
