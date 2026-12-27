@@ -45,11 +45,13 @@ function row(change: Partial<EventRow<string>> = {}): EventRow<string> {
     location_en: "Hosadurga",
     location_kn: "ಹೊಸದುರ್ಗ",
     event_date: "2026-12-20",
+    start_date: null,
     completion_date: null,
     published_at: "2026-12-21T08:00:00Z",
     is_featured: true,
     cover_image_id: null,
     post_media: [{ media_id: `m${counter}`, display_order: 0, media: `photo-${counter}` }],
+    post_tags: [],
     ...change,
   };
 }
@@ -108,15 +110,45 @@ describe("which events are shown", () => {
   });
 
   it.each([
-    ...["proposed", "approved", "upcoming", "in_progress", null].map(
-      (project_status) => [`a project that is ${project_status}`, { project_status }] as const,
-    ),
+    ["a project without a status", { project_status: null }] as const,
+    ["a project with an unknown status", { project_status: "toString" }] as const,
     ["a draft", { publication_status: "draft" }] as const,
     ["an archived work", { publication_status: "archived" }] as const,
     ["a deleted work", { deleted_at: "2026-12-22T00:00:00Z" }] as const,
   ])("hides %s from Completed Works", (_, change) => {
     expect(mapEvent(workRow(change), toPhoto)).toBeNull();
     expect(mapEventPage(workRow(change), toPhoto)).toBeNull();
+  });
+
+  it.each([
+    ["proposed", "Proposed"],
+    ["approved", "Approved"],
+    ["upcoming", "Upcoming"],
+    ["in_progress", "In progress"],
+  ])("shows a %s project in Upcoming Projects only, until the same row is completed", (status, name) => {
+    const project = workRow({
+      project_status: status,
+      start_date: "2027-01-05",
+      completion_date: "2027-06-30",
+      post_tags: [{ tags: { name_en: "Roads", name_kn: null } }],
+    });
+    const before = mapEventPage(project, toPhoto)!;
+    // The planned completion date is not public: only the start is shown.
+    expect(before).toMatchObject({
+      page: PAGE.upcoming,
+      status: { en: name },
+      eventDate: "2027-01-05",
+      tags: [{ en: "Roads", kn: "" }],
+    });
+    expect(before.status?.kn).toBeTruthy();
+    expect(JSON.stringify(before)).not.toContain("2027-06-30");
+
+    const after = mapEventPage({ ...project, project_status: "completed" }, toPhoto)!;
+    expect(after).toMatchObject({ id: before.id, slug: before.slug, page: PAGE.works, status: null });
+    expect(after.photos).toEqual(before.photos);
+    // Completed as a draft: in neither section.
+    const draft = { ...project, project_status: "completed", publication_status: "draft" };
+    expect(mapEvent(draft, toPhoto)).toBeNull();
   });
 
   it("keeps an event without a photograph for the section page, with nothing to show", () => {
@@ -269,6 +301,7 @@ describe.each([
   ["Functions & Inaugurations", PAGE.inaugurations],
   ["Completed Works", PAGE.works],
   ["Public Meetings", PAGE.meetings],
+  ["Upcoming Projects", PAGE.upcoming],
 ])("slides of the home page: %s", (_, page) => {
   const albums = STATIC_ALBUMS.filter((album) => album.page === page).map(
     (album) => ({
@@ -333,6 +366,7 @@ describe("addresses of events", () => {
     expect(eventHref(work, false)).toBe("/works/new-road");
     expect(eventHref(work, true)).toBe("/kn/works/new-road");
     expect(eventHref({ page: PAGE.meetings, slug: "ward" }, true)).toBe("/kn/meetings/ward");
+    expect(eventHref({ page: PAGE.upcoming, slug: "road" }, true)).toBe("/kn/upcoming/road");
     expect(pageHref(PAGE.inaugurations, false)).toBe("/inaugurations");
   });
 
@@ -360,7 +394,7 @@ describe("addresses of events", () => {
   });
 
   it("knows no other nested address", () => {
-    expect(resolveSlug(["upcoming", "new-road"])).toBeNull();
+    expect(resolveSlug(["news", "new-road"])).toBeNull();
     expect(resolveSlug(["gallery", "bridge-opening"])).toBeNull();
     expect(resolveSlug(["inaugurations", "Bridge"])).toBeNull();
     expect(resolveSlug(["inaugurations", "a", "b"])).toBeNull();

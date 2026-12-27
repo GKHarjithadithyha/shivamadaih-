@@ -111,7 +111,9 @@ export interface SiteData extends SiteFrame {
   featuredWorks: SiteEvent[];
   /** Home page only: the latest featured public meetings, newest first. */
   featuredMeetings: SiteEvent[];
-  /** Pages of those three sections only: the first batch of the section's entries, newest first. */
+  /** Home page only: the latest featured upcoming projects, newest first. */
+  featuredProjects: SiteEvent[];
+  /** Pages of those four sections only: the first batch of the section's entries, newest first. */
   events: SiteEvent[];
   /** Whether more events than `events` are published. */
   moreEvents: boolean;

@@ -1251,81 +1251,11 @@ header nav > a.officeEntry:last-child {
   }
 }
 
-/* Upcoming projects: the same frame as a plan sheet, photograph first. */
+/* Upcoming projects: the same frame as a plan sheet. */
 @media (max-width: 700px) {
   .showcase.plan {
     outline-color: #d9a441;
     background: #fbf7ee;
-  }
-  .showcase .projectSlide {
-    display: flex;
-    flex: 0 0 100%;
-    flex-direction: column;
-    align-items: stretch;
-    min-width: 0;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: #454e60;
-    text-align: left;
-    overflow-wrap: anywhere;
-    scroll-snap-align: start;
-    scroll-snap-stop: always;
-  }
-  .projectSlide:focus-visible {
-    outline: 3px solid #172554;
-    outline-offset: -3px;
-  }
-  .projectPhoto {
-    position: relative;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 4 / 3;
-    border-bottom: 2px solid var(--navy);
-    background: #efe9dc;
-    color: #8a8470;
-  }
-  .showcase .projectPhoto img {
-    object-fit: contain;
-  }
-  .projectSlide > :is(small, strong, .projectSummary) {
-    display: -webkit-box;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
-  .projectSlide small {
-    margin-top: 10px;
-    color: #075f08;
-    font-size: 0.75rem;
-    font-weight: 700;
-  }
-  .projectSlide strong {
-    margin-top: 10px;
-    color: var(--navy);
-    font:
-      700 1.1rem/1.4 Georgia,
-      var(--font-kn-serif),
-      serif;
-  }
-  .projectSlide small + strong {
-    margin-top: 2px;
-  }
-  .projectSlide > .projectSummary {
-    margin-top: 4px;
-    font-size: 0.9rem;
-    line-height: 1.6;
-    -webkit-line-clamp: 3;
-  }
-  .projectMore {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: auto;
-    padding: 10px 0;
-    color: var(--navy);
-    font-size: 0.82rem;
-    font-weight: 700;
   }
   .showcase p.projectEmpty {
     padding: 8px 0 14px;
@@ -2194,6 +2124,10 @@ main :is(.rich, .empty, .timeline) {
   --live-link: #f2c772;
   --live-slide: #0d1736;
 }
+.showcase.live.plan {
+  --live-rule: #eadfca;
+  --live-slide: #efe9dc;
+}
 .showcase.live .showcaseTrack {
   display: flex;
   overflow-x: auto;
@@ -2316,6 +2250,33 @@ main :is(.rich, .empty, .timeline) {
   margin-right: 5px;
   vertical-align: -3px;
 }
+/* Status of a project: one line, never cut, on its slide, card and page. */
+.eventStatus {
+  flex-shrink: 0;
+  align-self: center;
+  padding: 0 8px;
+  border: 1px solid #d9a441;
+  border-radius: 999px;
+  background: #fff8e6;
+  color: #6b4300;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.eventCard .eventStatus {
+  align-self: flex-start;
+  margin: 10px 10px 0;
+}
+.eventCard .eventStatus + strong {
+  margin-top: 6px;
+}
+.eventTags {
+  margin: 0 0 12px;
+  color: #075f08;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
 .eventTitle {
   display: -webkit-box;
   min-height: 2lh;
@@ -2377,6 +2338,10 @@ main :is(.rich, .empty, .timeline) {
     border-color: #172554;
     outline-color: #d9a441;
     background: #172554;
+  }
+  .showcase.live.plan {
+    outline-color: #d9a441;
+    background: #fbf7ee;
   }
   /* The section's own heading and its "View all" link are above the frame. */
   .showcase.live > h2,

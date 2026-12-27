@@ -35,14 +35,17 @@ export const PAGE = {
   publication: 14,
 } as const;
 
-/** The sections whose published entries are slides and cards, and have a page each (events.ts). */
-const EVENT_PAGES = [PAGE.works, PAGE.inaugurations, PAGE.meetings] as const;
+/**
+ * The four portfolio collections, in homepage order. Their published entries are slides and cards,
+ * and have a page each (events.ts).
+ */
+const EVENT_PAGES = [PAGE.works, PAGE.inaugurations, PAGE.meetings, PAGE.upcoming] as const;
 export type EventSection = (typeof EVENT_PAGES)[number];
 export const isEventSection = (page: number): page is EventSection =>
   (EVENT_PAGES as readonly number[]).includes(page);
 
-/** The four portfolio collections, in homepage order. */
-export const COLLECTION_PAGES: readonly number[] = [...EVENT_PAGES, PAGE.upcoming];
+/** The same pages, for a page that may be any number. */
+export const COLLECTION_PAGES: readonly number[] = EVENT_PAGES;
 
 export const SITE_PATHS: readonly string[] = PAGES.map(([path]) => path);
 
@@ -55,7 +58,7 @@ export const EVENT_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /**
  * English pages live at /<path>, Kannada pages at /kn/<path>. Staff pages have one address.
- * An event, a completed work and a public meeting have their own page below their section:
+ * An event, a work, a public meeting and a project have their own page below their section:
  * /<path>/<event>.
  */
 export function pageHref(page: number, kn: boolean, event?: string): string {

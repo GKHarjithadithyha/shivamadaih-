@@ -29,9 +29,16 @@ async function route(params: Props["params"]): Promise<{ page: number; kn: boole
   return target;
 }
 
-/** The published entry at a nested address, or null. */
-const entry = async (page: number, slug: string) =>
-  isEventSection(page) ? getEventPage(page, slug) : null;
+/** The published entry at a nested address. Not published, or never existed: the same 404 for both. */
+async function entry(page: number, kn: boolean, slug: string) {
+  const found = isEventSection(page) ? await getEventPage(page, slug) : null;
+  if (found) return found;
+  // A project keeps its slug when it is completed, so its old address leads to the finished work.
+  if (page === PAGE.upcoming && (await getEventPage(PAGE.works, slug))) {
+    redirect(pageHref(PAGE.works, kn, slug));
+  }
+  notFound();
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { page, kn, event } = await route(params);
@@ -41,8 +48,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { languages: { kn: pageHref(page, true, event), en: pageHref(page, false, event) } },
   };
   if (event) {
-    const found = await entry(page, event);
-    if (!found) notFound();
+    const found = await entry(page, kn, event);
     const title = `${pick(found.title, kn)} | ${org}`;
     const description = pick(found.summary, kn) || pageName(page, kn);
     return {
@@ -69,12 +75,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SitePage({ params }: Props) {
-  const { page, event } = await route(params);
-  if (event) {
-    const found = await entry(page, event);
-    // Not published, or never existed: the same page for both.
-    if (!found) notFound();
-    return <EventDetail event={found} />;
-  }
+  const { page, kn, event } = await route(params);
+  if (event) return <EventDetail event={await entry(page, kn, event)} />;
   return <PageView page={page} loaded={await getSiteData(page)} />;
 }

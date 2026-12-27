@@ -430,7 +430,7 @@ export function PhotoStrip({
  * `keys` names the slides in order. When the list changes while the page is open, the slide that
  * was on show stays on show, if it is still there.
  */
-export function useSlideshow(count: number, paused = false, keys?: readonly string[]) {
+function useSlideshow(count: number, paused = false, keys?: readonly string[]) {
   const frame = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
@@ -562,7 +562,7 @@ export function useSlideshow(count: number, paused = false, keys?: readonly stri
 }
 
 /** Progress line, previous, pause and next. */
-export function SlideControls({
+function SlideControls({
   count,
   current,
   reduced,
@@ -609,7 +609,7 @@ export function SlideControls({
   );
 }
 
-/** Date, place, name, a short description and the link of an event, under its slide. */
+/** Date or status, place, name, a short description and the link of an event, under its slide. */
 function EventInfo({ event, kn }: { event: SiteEvent; kn: boolean }) {
   const date = formatEventDate(event.eventDate, kn);
   const place = pick(event.location, kn);
@@ -617,7 +617,9 @@ function EventInfo({ event, kn }: { event: SiteEvent; kn: boolean }) {
   return (
     <>
       <div className="eventMeta">
-        {date && (
+        {event.status && <span className="eventStatus">{pick(event.status, kn)}</span>}
+        {/* A project shows its status here; its start date is on its card and its own page. */}
+        {date && !event.status && (
           <span>
             <CalendarDays size={15} aria-hidden />
             <time dateTime={event.eventDate ?? undefined}>{date}</time>
@@ -639,7 +641,14 @@ function EventInfo({ event, kn }: { event: SiteEvent; kn: boolean }) {
         prefetch={false}
         onClick={rememberOrigin}
       >
-        {kn ? "ವಿವರಗಳನ್ನು ನೋಡಿ" : "View details"} <ArrowRight size={16} aria-hidden />
+        {event.status
+          ? kn
+            ? "ಯೋಜನೆಯನ್ನು ನೋಡಿ"
+            : "View project"
+          : kn
+            ? "ವಿವರಗಳನ್ನು ನೋಡಿ"
+            : "View details"}{" "}
+        <ArrowRight size={16} aria-hidden />
         <span className="sr-only">: {title}</span>
       </SiteLink>
     </>
@@ -659,7 +668,8 @@ export function Showcase({
   kn,
   about,
   more,
-  night = false,
+  look,
+  empty,
   captions,
   events = [],
 }: {
@@ -673,8 +683,10 @@ export function Showcase({
   about: string;
   /** Label of the link to the section page. */
   more: string;
-  /** Dark frame, used for public events. */
-  night?: boolean;
+  /** "night": dark frame, used for public events. "plan": plan sheet, used for projects. */
+  look?: "night" | "plan";
+  /** Shown in place of the photographs while there are none. */
+  empty?: string;
   /** Captions for bundled photographs, by address: English, Kannada. */
   captions?: Record<string, [string, string]>;
   /** Entries the office published: the latest featured ones are the first slides. */
@@ -708,18 +720,19 @@ export function Showcase({
   // With events, text under the photographs follows the slide. The text of an event stays in place,
   // hidden, while a bundled photograph is on show, so the section keeps its height.
   const placeholder = slides.find((slide) => slide.kind === "event")?.event;
-  const live = placeholder !== undefined;
+  const live = events.length > 0;
 
   return (
     <div
       ref={frame}
-      className={`${night ? "showcase night" : "showcase"}${live ? " live" : ""}`}
+      className={`showcase${look ? ` ${look}` : ""}${live ? " live" : ""}`}
       role="region"
       aria-roledescription={t("carousel", "ಚಿತ್ರಸರಣಿ")}
       aria-label={title}
       {...frameEvents}
     >
       <h2>{title}</h2>
+      {count === 0 && <p className="projectEmpty">{empty}</p>}
       <div ref={track} className="showcaseTrack" {...trackEvents}>
         {[...slides, ...slides.slice(0, count > 1 ? 1 : 0)].map((slide, position) => {
           const copy = position === count;

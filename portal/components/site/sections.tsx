@@ -24,7 +24,6 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
   const t = (en: string, knText: string) => (kn ? knText : en);
   const org = pick(data.name, kn);
   const href = (target: number) => pageHref(target, kn);
-  const inCollection = (target: number) => data.posts.filter((post) => post.page === target);
   const stories = data.posts.filter((post) => post.isStory);
   const { about, publication, constituency } = data;
   const albums: SitePost[] = data.albums.map((album) => ({
@@ -53,7 +52,7 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
   // On phones the home page shows these sections' albums as one framed slideshow each.
   type ShowcaseText = Pick<
     ComponentProps<typeof Showcase>,
-    "about" | "more" | "night" | "captions"
+    "about" | "more" | "look" | "empty" | "captions"
   > & {
     /** Replaces the page name as the heading. */
     title?: string;
@@ -72,7 +71,7 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
         "ಕ್ಷೇತ್ರದಾದ್ಯಂತ ನಡೆದ ಸಾರ್ವಜನಿಕ ಪ್ರಚಾರ ಕಾರ್ಯಕ್ರಮಗಳು, ಉದ್ಘಾಟನಾ ಸಮಾರಂಭಗಳು, ಸಮುದಾಯ ಕಾರ್ಯಕ್ರಮಗಳು ಹಾಗೂ ಜನರೊಂದಿಗಿನ ಸಂವಾದಗಳ ಒಂದು ಚಿತ್ರಣ.",
       ),
       more: t("View All Events", "ಎಲ್ಲಾ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ನೋಡಿ"),
-      night: true,
+      look: "night",
     },
     [PAGE.meetings]: {
       title: t("Public Meetings", "ಸಾರ್ವಜನಿಕ ಸಭೆಗಳು"),
@@ -100,12 +99,26 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
         "/gallery/meeting-10.webp": ["An open-air meeting with families", "ಕುಟುಂಬಗಳೊಂದಿಗೆ ಬಯಲು ಸಭೆ"],
       },
     },
+    [PAGE.upcoming]: {
+      about: t(
+        "Explore upcoming development projects and proposed improvements in the constituency.",
+        "ಕ್ಷೇತ್ರದ ಮುಂಬರುವ ಅಭಿವೃದ್ಧಿ ಯೋಜನೆಗಳು ಹಾಗೂ ಪ್ರಸ್ತಾವಿತ ಸುಧಾರಣೆಗಳ ಕುರಿತು ತಿಳಿಯಿರಿ.",
+      ),
+      more: t("View All Projects", "ಎಲ್ಲಾ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ"),
+      look: "plan",
+      // There are no bundled photographs of projects. Others may still be published, not featured.
+      empty: t(
+        "There are no featured projects at the moment.",
+        "ಸದ್ಯಕ್ಕೆ ಯಾವುದೇ ವಿಶೇಷ ಯೋಜನೆಗಳಿಲ್ಲ.",
+      ),
+    },
   };
   // What the office published and featured in these sections: the first slides of each slideshow.
   const featured: Record<number, SiteEvent[] | undefined> = {
     [PAGE.works]: data.featuredWorks,
     [PAGE.inaugurations]: data.featuredEvents,
     [PAGE.meetings]: data.featuredMeetings,
+    [PAGE.upcoming]: data.featuredProjects,
   };
   const both = (en: string | null, knText: string | null) => ({ en: en ?? "", kn: knText ?? "" });
 
@@ -241,22 +254,16 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
         <>
           <div className="wrap">
             {COLLECTION_PAGES.map((target) => {
-              // Upcoming projects are posts, not albums, so their phone slideshow is in Collection.
-              const projects =
-                target === PAGE.upcoming &&
-                (strips(target).length === 0 || inCollection(target).length > 0);
               const slides = albums.filter((album) => album.page === target && album.photos.length);
               // Featured entries come ahead of the photographs. Wider screens then show the
               // slideshow too, because a drifting strip cannot show what an event is.
               const events = featured[target] ?? [];
               const live = events.length > 0;
-              const showcase = slides.length || live ? showcases[target] : undefined;
-              // Only projects are cards here. A completed work among the posts is a complaint
-              // story, which is listed further down.
-              const listed = target === PAGE.upcoming ? inCollection(target) : [];
+              const text = showcases[target];
+              const showcase = slides.length || live || text?.empty ? text : undefined;
               return (
                 <section key={target} id={pageHref(target, false).slice(1)}>
-                  <div className={showcase || projects ? "max-[700px]:hidden" : undefined}>
+                  <div className={showcase ? "max-[700px]:hidden" : undefined}>
                     <div className="sectionHead">
                       <h2>{pageName(target, kn)}</h2>
                       <SiteLink className="link" href={href(target)}>
@@ -264,6 +271,9 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                       </SiteLink>
                     </div>
                     {!live && strips(target)}
+                    {!live && slides.length === 0 && text?.empty && (
+                      <p className="empty">{text.empty}</p>
+                    )}
                   </div>
                   {showcase && (
                     <div className={live ? undefined : "min-[701px]:hidden"}>
@@ -277,29 +287,6 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                         kn={kn}
                       />
                     </div>
-                  )}
-                  {!live && (strips(target).length === 0 || listed.length > 0) && (
-                    <Collection
-                      posts={listed}
-                      kn={kn}
-                      home
-                      showcase={
-                        projects
-                          ? {
-                              title: pageName(target, kn),
-                              href: href(target),
-                              about: t(
-                                "Explore upcoming development projects and proposed improvements in the constituency.",
-                                "ಕ್ಷೇತ್ರದ ಮುಂಬರುವ ಅಭಿವೃದ್ಧಿ ಯೋಜನೆಗಳು ಹಾಗೂ ಪ್ರಸ್ತಾವಿತ ಸುಧಾರಣೆಗಳ ಕುರಿತು ತಿಳಿಯಿರಿ.",
-                              ),
-                              more: t("View All Projects", "ಎಲ್ಲಾ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ"),
-                            }
-                          : undefined
-                      }
-                    />
-                  )}
-                  {projects && strips(target).length > 0 && (
-                    <div className="min-[701px]:hidden">{strips(target)}</div>
                   )}
                 </section>
               );
@@ -355,6 +342,7 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
     case PAGE.works:
     case PAGE.inaugurations:
     case PAGE.meetings:
+    case PAGE.upcoming:
       return (
         <EditorialGallery
           kn={kn}
@@ -362,7 +350,13 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
           about={showcases[page]!.about}
           published={albums.filter((album) => album.page === page).flatMap((album) => album.photos)}
           // What the office published comes first, as cards: the photographs follow.
-          lead={<EventCards events={data.events} more={data.moreEvents} kn={kn} />}
+          lead={
+            page === PAGE.upcoming && data.events.length === 0 ? (
+              nothingYet
+            ) : (
+              <EventCards events={data.events} more={data.moreEvents} kn={kn} />
+            )
+          }
         />
       );
     case PAGE.gallery:
@@ -415,13 +409,6 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
     case PAGE.news:
       return <NewsList items={data.news} kn={kn} />;
     default:
-      return (
-        <>
-          {strips(page)}
-          {(strips(page).length === 0 || data.posts.length > 0) && (
-            <Collection posts={data.posts} kn={kn} />
-          )}
-        </>
-      );
+      return null;
   }
 }

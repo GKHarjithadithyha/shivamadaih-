@@ -58,6 +58,7 @@ const row = (change: Record<string, unknown> = {}) => {
     location_en: null,
     location_kn: null,
     event_date: null,
+    start_date: null,
     completion_date: null,
     published_at: "2026-12-21T08:00:00Z",
     is_featured: false,
@@ -78,6 +79,7 @@ const row = (change: Record<string, unknown> = {}) => {
         },
       },
     ],
+    post_tags: [],
     ...change,
   };
 };
@@ -218,6 +220,39 @@ describe("public meetings", () => {
       eventDate: "2026-12-20",
     });
     expect(called("eq")).toEqual([meetingsOnly, ["eq", ["slug", "ward-meeting"]]]);
+  });
+});
+
+describe("upcoming projects", () => {
+  const project = (change: Record<string, unknown> = {}) =>
+    row({ category: "development_work", project_status: "in_progress", ...change });
+  const open = [["in", ["project_status", ["proposed", "approved", "upcoming", "in_progress"]]]];
+
+  it("reads projects that are not completed: for the home page, the section page and one project", async () => {
+    db.answer = [project({ is_featured: true })];
+    expect(await getFeaturedEvents(PAGE.upcoming)).toMatchObject([{ page: PAGE.upcoming }]);
+    expect(called("eq")).toEqual([
+      ["eq", ["category", "development_work"]],
+      ["eq", ["is_featured", true]],
+    ]);
+    expect(called("in")).toEqual(open);
+    expect(called("limit")).toEqual([["limit", [HOME_EVENTS * 2]]]);
+
+    expect((await getEventsPage(PAGE.upcoming, EVENT_BATCH)).items).toHaveLength(1);
+    expect(called("in")).toEqual(open);
+    expect(called("range")).toEqual([["range", [EVENT_BATCH, 2 * EVENT_BATCH]]]);
+
+    db.answer = project({ slug: "new-road" });
+    expect(await getEventPage(PAGE.upcoming, "new-road")).toMatchObject({ slug: "new-road" });
+    expect(called("in")).toEqual(open);
+  });
+
+  it("never shows a completed project, even if the database returned it", async () => {
+    db.answer = [project({ project_status: "completed", is_featured: true })];
+    expect(await getFeaturedEvents(PAGE.upcoming)).toEqual([]);
+    expect((await getEventsPage(PAGE.upcoming, 0)).items).toEqual([]);
+    db.answer = project({ project_status: "completed", slug: "finished-road" });
+    expect(await getEventPage(PAGE.upcoming, "finished-road")).toBeNull();
   });
 });
 

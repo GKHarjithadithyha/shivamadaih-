@@ -60,6 +60,15 @@ const SECTIONS: Record<
       "ಇನ್ನಷ್ಟು ಸಭೆಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
     ],
   },
+  [PAGE.upcoming]: {
+    batches: "projects",
+    heading: ["Latest projects", "ಇತ್ತೀಚಿನ ಯೋಜನೆಗಳು"],
+    more: ["Load more projects", "ಇನ್ನಷ್ಟು ಯೋಜನೆಗಳು"],
+    error: [
+      "Could not load more projects. Please try again.",
+      "ಇನ್ನಷ್ಟು ಯೋಜನೆಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    ],
+  },
 };
 
 function Card({ event, kn }: { event: SiteEvent; kn: boolean }) {
@@ -88,10 +97,16 @@ function Card({ event, kn }: { event: SiteEvent; kn: boolean }) {
             <ImageOff aria-hidden />
           )}
         </span>
+        {event.status && <span className="eventStatus">{pick(event.status, kn)}</span>}
         <strong>{pick(event.title, kn)}</strong>
         {(date || place) && (
           <span className="eventFacts">
-            {date && <time dateTime={event.eventDate ?? undefined}>{date}</time>}
+            {date && (
+              <span>
+                {event.page === PAGE.upcoming && (kn ? "ಆರಂಭ: " : "Start: ")}
+                <time dateTime={event.eventDate ?? undefined}>{date}</time>
+              </span>
+            )}
             {place && <span>{place}</span>}
           </span>
         )}

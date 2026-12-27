@@ -31,6 +31,10 @@ const LINKS: Record<EventSection, { back: [string, string]; all: [string, string
     back: ["Back to Public Meetings", "ಸಾರ್ವಜನಿಕ ಸಭೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ"],
     all: ["Explore all public meetings", "ಎಲ್ಲಾ ಸಾರ್ವಜನಿಕ ಸಭೆಗಳನ್ನು ನೋಡಿ"],
   },
+  [PAGE.upcoming]: {
+    back: ["Back to Upcoming Projects", "ಮುಂಬರುವ ಯೋಜನೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ"],
+    all: ["Explore all upcoming projects", "ಎಲ್ಲಾ ಮುಂಬರುವ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ"],
+  },
 };
 
 /** A photograph that opens full screen. One that cannot be loaded leaves no empty frame behind. */
@@ -67,9 +71,9 @@ function Tile({
 }
 
 /**
- * The page of one published event, completed work or public meeting: its cover, name, date and
- * place, the full description, and the other photographs. The language comes from the address, like
- * every page.
+ * The page of one published event, completed work, public meeting or upcoming project: its cover,
+ * name, status, date and place, the full description, and the other photographs. The language comes
+ * from the address, like every page.
  */
 export function EventDetail({ event }: { event: SiteEventPage }) {
   const { kn } = locate(usePathname());
@@ -81,6 +85,8 @@ export function EventDetail({ event }: { event: SiteEventPage }) {
   const date = formatEventDate(event.eventDate, kn);
   const place = pick(event.location, kn);
   const description = pick(event.description, kn);
+  const project = event.page === PAGE.upcoming;
+  const tags = project ? event.tags.map((tag) => pick(tag, kn)).join(" · ") : "";
   const [cover, ...others] = event.photos;
   // One post for the viewer to page through: the cover first, then the others.
   const post: SitePost = {
@@ -120,12 +126,14 @@ export function EventDetail({ event }: { event: SiteEventPage }) {
           />
         )}
         <h1>{title}</h1>
-        {(date || place) && (
+        {(event.status || date || place) && (
           <p className="eventWhen">
+            {event.status && <span className="eventStatus">{pick(event.status, kn)}</span>}
             {date && (
               <span>
                 <CalendarDays size={18} aria-hidden />
                 {event.page === PAGE.works && `${t("Completed:", "ಪೂರ್ಣಗೊಂಡ ದಿನಾಂಕ:")} `}
+                {project && `${t("Start date:", "ಆರಂಭ ದಿನಾಂಕ:")} `}
                 <time dateTime={event.eventDate ?? undefined}>{date}</time>
               </span>
             )}
@@ -137,6 +145,7 @@ export function EventDetail({ event }: { event: SiteEventPage }) {
             )}
           </p>
         )}
+        {tags && <p className="eventTags">{tags}</p>}
         {description && <Rich text={description} />}
         {others.length > 0 && (
           <div className="eventPhotos">

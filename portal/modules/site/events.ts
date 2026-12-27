@@ -1,13 +1,13 @@
 /**
  * Entries the office published in the admin panel for the sections that show them as slides, cards
- * and pages of their own: "Completed Works", "Functions & Inaugurations" and "Public Meetings".
- * All are rows of `posts`, and an "event" below is an entry of any of them.
+ * and pages of their own: "Completed Works", "Functions & Inaugurations", "Public Meetings" and
+ * "Upcoming Projects". All are rows of `posts`, and an "event" below is an entry of any of them.
  *
  * Plain functions on plain data, so what is read from the database, which events the home page
  * shows and in what order can be tested without a database or a browser. Reading is in queries.ts,
  * drawing is in components/site.
  */
-import type { BilingualText } from "@/types/domain";
+import type { BilingualText, ProjectStatus } from "@/types/domain";
 
 import { EVENT_SLUG, type EventSection, PAGE, pageHref } from "./pages";
 import type { SitePhoto, SitePost } from "./types";
@@ -21,6 +21,13 @@ export const EVENT_CATEGORY = "function_inauguration";
 export const WORK_CATEGORY = "development_work";
 /** `posts.category` of Public Meetings. */
 export const MEETING_CATEGORY = "public_meeting";
+/** The statuses of a project in Upcoming Projects, and their public names. */
+export const PROJECT_STATUSES: Record<Exclude<ProjectStatus, "completed">, BilingualText> = {
+  proposed: { en: "Proposed", kn: "ಪ್ರಸ್ತಾವಿತ" },
+  approved: { en: "Approved", kn: "ಅನುಮೋದಿತ" },
+  upcoming: { en: "Upcoming", kn: "ಮುಂಬರುವ" },
+  in_progress: { en: "In progress", kn: "ಪ್ರಗತಿಯಲ್ಲಿದೆ" },
+};
 /** Featured events in the home page slideshow. */
 export const HOME_EVENTS = 10;
 /** Cards on the section page, and in every further batch behind "Load more". */
@@ -37,7 +44,9 @@ export interface SiteEvent {
   /** Plain start of the description, short enough for a slide. */
   summary: BilingualText;
   location: BilingualText;
-  /** Calendar day of the event, or of the completion of a work, `YYYY-MM-DD`. */
+  /** Name of the status of an upcoming project. Null for everything else. */
+  status: BilingualText | null;
+  /** Day of the event, of the completion of a work, or of the start of a project, `YYYY-MM-DD`. */
   eventDate: string | null;
   publishedAt: string | null;
   featured: boolean;
@@ -50,6 +59,7 @@ export interface SiteEventPage extends SiteEvent {
   description: BilingualText;
   /** Every photograph in the order the office set, the cover first. */
   photos: SitePhoto[];
+  tags: BilingualText[];
 }
 
 /** What the database returns for one event; `Media` is the shape of a stored photograph. */
@@ -67,11 +77,13 @@ export interface EventRow<Media> {
   location_en: string | null;
   location_kn: string | null;
   event_date: string | null;
+  start_date: string | null;
   completion_date: string | null;
   published_at: string | null;
   is_featured: boolean;
   cover_image_id: string | null;
   post_media: { media_id: string; display_order: number; media: Media | null }[];
+  post_tags: { tags: { name_en: string; name_kn: string | null } | null }[];
 }
 
 const both = (en: string | null | undefined, kn: string | null | undefined): BilingualText => ({
@@ -91,12 +103,25 @@ export function summarize(text: string, max = 200): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max / 2)).trimEnd()}…`;
 }
 
-/** The section that shows a row, or null: a project that is not completed belongs to none. */
+const statusOf = (status: string | null): BilingualText | null =>
+  Object.entries(PROJECT_STATUSES).find(([key]) => key === status)?.[1] ?? null;
+
+/** The one section that shows a row, or null. Completing a project moves it to the other. */
 function sectionOf(row: { category: string; project_status: string | null }): EventSection | null {
   if (row.category === EVENT_CATEGORY) return PAGE.inaugurations;
   if (row.category === MEETING_CATEGORY) return PAGE.meetings;
-  return row.category === WORK_CATEGORY && row.project_status === "completed" ? PAGE.works : null;
+  if (row.category !== WORK_CATEGORY) return null;
+  if (row.project_status === "completed") return PAGE.works;
+  return statusOf(row.project_status) && PAGE.upcoming;
 }
+
+/** The date column that says when, by section. */
+const DATE = {
+  [PAGE.works]: "completion_date",
+  [PAGE.inaugurations]: "event_date",
+  [PAGE.meetings]: "event_date",
+  [PAGE.upcoming]: "start_date",
+} as const;
 
 function read<Media>(row: EventRow<Media>, toPhoto: (media: Media | null) => SitePhoto | null) {
   // Row Level Security already hides everything that is not published. The rule is repeated here,
@@ -127,12 +152,16 @@ function read<Media>(row: EventRow<Media>, toPhoto: (media: Media | null) => Sit
     title: both(row.title_en, row.title_kn),
     summary: { en: summarize(description.en), kn: summarize(description.kn) },
     location: both(row.location_en, row.location_kn),
-    eventDate: page === PAGE.works ? row.completion_date : row.event_date,
+    status: statusOf(row.project_status),
+    eventDate: row[DATE[page]],
     publishedAt: row.published_at,
     featured: row.is_featured,
     cover: photos[0] ?? null,
   };
-  return { event, description, photos };
+  const tags = row.post_tags.flatMap((link) =>
+    link.tags ? [both(link.tags.name_en, link.tags.name_kn)] : [],
+  );
+  return { event, description, photos, tags };
 }
 
 /** A published event for a list or a slide, or null when it must not be shown. */
@@ -149,7 +178,9 @@ export function mapEventPage<Media>(
   toPhoto: (media: Media | null) => SitePhoto | null,
 ): SiteEventPage | null {
   const found = read(row, toPhoto);
-  return found && { ...found.event, description: found.description, photos: found.photos };
+  if (!found) return null;
+  const { event, ...rest } = found;
+  return { ...event, ...rest };
 }
 
 const time = ({ publishedAt }: Pick<SiteEvent, "publishedAt">) => Date.parse(publishedAt ?? "") || 0;

@@ -10,11 +10,12 @@ const SECTIONS = new Map<string, EventSection>([
   ["events", PAGE.inaugurations],
   ["works", PAGE.works],
   ["meetings", PAGE.meetings],
+  ["projects", PAGE.upcoming],
 ]);
 
 /**
  * One more batch for "Load more" on the pages of the sections above: /api/v1/site/events/12,
- * /api/v1/site/works/12, /api/v1/site/meetings/12. The number is how many are already shown. Only
+ * /api/v1/site/works/12, /api/v1/site/meetings/12, /api/v1/site/projects/12. The number is how many are already shown. Only
  * whole batches exist, so a visitor cannot ask for an endless number of different answers.
  */
 export async function GET(

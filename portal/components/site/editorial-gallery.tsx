@@ -68,6 +68,8 @@ export const GALLERIES: Partial<
     landscape: true,
     photos: added("public-meetings", publicMeetings),
   },
+  // Projects are published in the admin panel; there are no photographs to add to them.
+  [PAGE.upcoming]: { title: { en: "Upcoming Projects", kn: "ಮುಂಬರುವ ಯೋಜನೆಗಳು" }, photos: [] },
 };
 
 /**
