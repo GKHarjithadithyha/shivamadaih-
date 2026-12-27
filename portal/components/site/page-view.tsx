@@ -1,10 +1,11 @@
 "use client";
 
 import { ArrowRight, Construction, FilePenLine, SearchCheck } from "lucide-react";
-import { getImageProps } from "next/image";
+import Image from "next/image";
 import { usePathname } from "next/navigation";
-import { preload } from "react-dom";
 
+// Imported, not served from public/: the address then changes whenever the file does.
+import leaders from "@/assets/hero/leaders.png";
 import { locate, PAGE, pageHref, pageName } from "@/modules/site/pages";
 import { pick, type SiteData } from "@/modules/site/types";
 
@@ -38,29 +39,19 @@ export function PageView({ page, loaded }: { page: number; loaded: SiteData }) {
       </div>
     );
   }
-  // It fills the first screen of a phone, so it is asked for ahead of the scripts.
-  preload("/hero-mobile.webp", { as: "image", fetchPriority: "high", media: "(max-width:700px)" });
   return (
     <>
       <div className="mast">
         <HeroVideo />
-        {/* Phones get their own artwork; wider screens keep the CMS portrait. */}
-        <picture className="contents">
-          <source media="(max-width:700px)" srcSet="/hero-mobile.webp" width={900} height={1600} />
-          <img
-            {...getImageProps({
-              className: "leader",
-              src: hero?.photo?.url ?? "/mla-963.webp",
-              alt: "",
-              width: hero?.photo?.width ?? 963,
-              height: hero?.photo?.height ?? 1280,
-              sizes: "48vw",
-              loading: "eager",
-              fetchPriority: "high",
-            }).props}
-            alt={(hero?.photo && pick(hero.photo.alt, kn)) || org}
-          />
-        </picture>
+        {/* One transparent cut-out for every screen; the film plays behind it. */}
+        <Image
+          className="leader"
+          src={leaders}
+          alt={t(`${org} with other leaders`, `ಇತರ ನಾಯಕರೊಂದಿಗೆ ${org}`)}
+          sizes="(max-width: 700px) 100vw, 48vw"
+          loading="eager"
+          fetchPriority="high"
+        />
         <div className="wrap">
           <div className="intro">
             {/* On phones this block sits in the sky of the artwork. */}

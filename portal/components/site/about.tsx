@@ -1,6 +1,7 @@
 import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 
+import fallbackPortrait from "@/assets/about-portrait.webp";
 import { COLLECTION_PAGES, pageHref, pageName } from "@/modules/site/pages";
 import { pick, type SiteData } from "@/modules/site/types";
 
@@ -60,7 +61,7 @@ export function About({
     <article className="bio">
       <div className="bioPortrait">
         <Image
-          src={portrait?.url ?? "/about-portrait.webp"}
+          src={portrait?.url ?? fallbackPortrait}
           alt={(portrait && pick(portrait.alt, kn)) || name}
           width={portrait?.width ?? 1200}
           height={portrait?.height ?? 1576}

@@ -12,7 +12,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),shar
  assert.equal(movies.length,0)
  await p.emulateMedia({reducedMotion:'no-preference'})
  await p.waitForFunction(()=>{const v=document.querySelector('video');return !v.paused&&v.currentTime>.25&&v.muted&&v.loop&&v.playsInline})
- assert(movies[0].endsWith(width<=700?'flags-mobile.mp4':'flags.mp4'))
+ assert((width<=700?/flags-mobile\.\w+\.mp4$/:/flags\.\w+\.mp4$/).test(movies[0]))
  assert.equal(await p.locator('.filmToggle, video[controls]').count(),0)
  assert(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1))
  await p.evaluate(()=>window.scrollTo({top:document.body.scrollHeight,behavior:'instant'}))

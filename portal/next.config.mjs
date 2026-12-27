@@ -49,14 +49,9 @@ const nextConfig = {
     ],
   }),
   headers: async () => [
-    // Photographs and film that keep their name when someone replaces them.
-    {
-      source: "/:file(.*\\.(?:webp|mp4))",
-      headers: [
-        { key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" },
-      ],
-    },
-    // Named after their content, so a stored copy never becomes wrong.
+    // Named after their content, so a stored copy never becomes wrong. /_next/static gets the same
+    // from Next.js. Other files in public/ can be replaced under one name, so they keep the default:
+    // the browser asks each time and gets "not modified" with no download.
     {
       source: "/gallery/:set/:size(full|thumbs|tiles)/:file",
       headers: [{ key: "Cache-Control", value: "public, max-age=31536000, immutable" }],

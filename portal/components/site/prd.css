@@ -918,11 +918,18 @@ body:has(.pending) header::after {
   z-index: -3;
   object-fit: cover;
   object-position: center;
+  background: url(../../assets/hero/flags.webp) center / cover;
 }
+/* Darkest behind the words: the film's sky is nearly white. */
 .mast::before {
   content: "";
   z-index: -2;
-  background: rgba(9, 18, 35, 0.44);
+  background: linear-gradient(
+    90deg,
+    rgb(9 18 35 / 80%),
+    rgb(9 18 35 / 66%) 45%,
+    rgb(9 18 35 / 25%) 75%
+  );
 }
 .mast .intro,
 .mast .intro p,
@@ -974,26 +981,48 @@ header nav > a.officeEntry:last-child {
 .intro .heroBio {
   display: none;
 }
-/* Phones: name in the artwork's sky, actions on white straight after it. */
-@media (max-width: 700px) {
-  .flagsFilm,
-  .mast::before {
-    display: none;
+/*
+ * The cut-out has empty canvas: a quarter above the heads and up to 5.3% right of the bodies.
+ * It is made taller than the banner and pushed right so the shoulders meet the edge.
+ */
+@media (min-width: 701px) {
+  .mast .leader {
+    width: auto;
+    height: 130%;
+    max-height: none;
+    aspect-ratio: 996 / 1579;
+    translate: 5.5% 0;
   }
+}
+/* Phones: name above the heads, actions on white straight after the picture. */
+@media (max-width: 700px) {
   .mast {
     background: white;
   }
-  /* Only the artwork's empty band below the ribbon is trimmed. */
+  /* The film fills the picture's box: the cut-out at 106% width, less 15% of empty sky. */
+  .flagsFilm,
+  .mast::before {
+    bottom: auto;
+    height: auto;
+    aspect-ratio: 1 / 1.5305;
+  }
+  .flagsFilm {
+    background-image: url(../../assets/hero/flags-mobile.webp);
+  }
+  .mast::before {
+    background: linear-gradient(rgb(9 18 35 / 72%), rgb(9 18 35 / 55%) 15%, #0000 28%);
+  }
+  /* Flush with the right edge and the bottom; the banner clips what runs past. */
   .mast .leader {
     order: 0;
-    width: 100%;
+    align-self: flex-start;
+    width: 106%;
+    max-width: none;
     height: auto;
-    aspect-ratio: 9 / 14;
-    object-fit: cover;
-    object-position: top;
+    aspect-ratio: 996 / 1579;
+    object-fit: contain;
     max-height: none;
-    margin: 0;
-    mask-image: linear-gradient(#000 94%, #0000);
+    margin: -15% 0 0;
   }
   .mast .wrap {
     padding: 4px 0 12px;

@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 
+// Imported so its address changes with the file. metadataBase makes it absolute.
+import shareImage from "@/assets/share.jpg";
 import { EventDetail } from "@/components/site/event-detail";
 import { PageView } from "@/components/site/page-view";
 import { isEventSection, PAGE, pageHref, pageName, resolveSlug } from "@/modules/site/pages";
@@ -16,7 +18,9 @@ interface Props {
   params: Promise<{ slug?: string[] }>;
 }
 
-async function route(params: Props["params"]): Promise<{ page: number; kn: boolean; event?: string }> {
+async function route(
+  params: Props["params"],
+): Promise<{ page: number; kn: boolean; event?: string }> {
   const { slug } = await params;
   // next.config.mjs shows this address at "/" until the visitor has a language.
   if (slug?.join("/") === "auto") {
@@ -43,9 +47,12 @@ async function entry(page: number, kn: boolean, slug: string) {
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { page, kn, event } = await route(params);
   const org = pick(siteName(await getSettings()), kn);
+  const share = { url: shareImage.src, width: 1200, height: 630, alt: org };
   const base = {
     metadataBase: new URL(process.env.APP_URL || "http://localhost:3000"),
-    alternates: { languages: { kn: pageHref(page, true, event), en: pageHref(page, false, event) } },
+    alternates: {
+      languages: { kn: pageHref(page, true, event), en: pageHref(page, false, event) },
+    },
   };
   if (event) {
     const found = await entry(page, kn, event);
@@ -59,7 +66,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         title,
         description,
         locale: kn ? "kn_IN" : "en_IN",
-        images: [found.cover?.url ?? "/mla-963.webp"],
+        images: [found.cover?.url ?? share],
       },
     };
   }
@@ -70,7 +77,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     description: kn
       ? "ಕ್ಷೇತ್ರದ ಅಭಿವೃದ್ಧಿ ಮತ್ತು ನಾಗರಿಕ ಸೇವೆಗಳು"
       : "Explore constituency development, community activities and citizen services.",
-    openGraph: { title, locale: kn ? "kn_IN" : "en_IN", images: ["/mla-963.webp"] },
+    openGraph: { title, locale: kn ? "kn_IN" : "en_IN", images: [share] },
   };
 }
 
