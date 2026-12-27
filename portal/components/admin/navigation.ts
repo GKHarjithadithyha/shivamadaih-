@@ -10,12 +10,7 @@ export type NavigationIcon =
   | "meetings"
   | "upcoming"
   | "archive"
-  | "news"
-  | "albums"
   | "media"
-  | "publications"
-  | "homepage"
-  | "constituency"
   | "departments"
   | "staff"
   | "settings";
@@ -79,45 +74,10 @@ export const NAVIGATION: readonly NavigationItem[] = [
     group: "Content",
   },
   {
-    href: "/admin/news",
-    label: "News",
-    permission: "cms:edit",
-    icon: "news",
-    group: "Content",
-  },
-  {
-    href: "/admin/albums",
-    label: "Photo albums",
-    permission: "cms:edit",
-    icon: "albums",
-    group: "Content",
-  },
-  {
-    href: "/admin/publications",
-    label: "Publications",
-    permission: "publications:manage",
-    icon: "publications",
-    group: "Content",
-  },
-  {
-    href: "/admin/constituency",
-    label: "Constituency",
-    permission: "cms:edit",
-    icon: "constituency",
-    group: "Content",
-  },
-  {
     href: "/admin/media",
     label: "Media library",
     permission: "media:manage",
     icon: "media",
-    group: "Content",
-  },
-  {
-    href: "/admin/homepage",
-    label: "Homepage and About",
-    permission: "cms:edit",
-    icon: "homepage",
     group: "Content",
   },
   {
