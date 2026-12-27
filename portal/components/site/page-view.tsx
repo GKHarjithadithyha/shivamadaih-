@@ -67,14 +67,8 @@ export function PageView({ page, loaded }: { page: number; loaded: SiteData }) {
                 <br />
                 {t("Former Zilla Panchayat member.", "ಮಾಜಿ ಜಿಲ್ಲಾ ಪಂಚಾಯಿತಿ ಸದಸ್ಯರು.")}
               </p>
+              <p className="heroWard">{t("kengeri kotte ward no-20", "ಕೆಂಗೇರಿ ಕೋಟೆ ವಾರ್ಡ್ ಸಂಖ್ಯೆ-20")}</p>
             </div>
-            <p className="introText whitespace-pre-line">
-              {(hero && pick(hero.description, kn)) ||
-                t(
-                  "Explore local projects, report a concern or check how your complaint is progressing.",
-                  "ಸ್ಥಳೀಯ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ, ಸಮಸ್ಯೆಯನ್ನು ತಿಳಿಸಿ ಅಥವಾ ನಿಮ್ಮ ದೂರಿನ ಪ್ರಗತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.",
-                )}
-            </p>
             <div className="actions">
               <a className="btn" href="#works">
                 <Construction size={18} />

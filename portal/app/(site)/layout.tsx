@@ -7,10 +7,10 @@ import "@/components/site/prd.css";
 
 import { SiteHtml } from "@/components/site/site-html";
 
-// Serif for the Kannada name in the phone header; fetched only where it is used.
+// Serif for headings, mainly Kannada ones; 900 is the home hero name. Fetched only where used.
 const kannadaSerif = Noto_Serif_Kannada({
   subsets: ["kannada"],
-  weight: "700",
+  weight: ["700", "900"],
   variable: "--font-kn-serif",
   preload: false,
 });
