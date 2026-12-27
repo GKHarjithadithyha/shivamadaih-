@@ -83,8 +83,12 @@ export function resolveSlug(
 /**
  * Page and language of the address in the browser. An address that is not a page counts as Home:
  * one of them is /auto, which next.config.mjs puts behind "/" for a first visit.
+ *
+ * While Vercel renders a cached page, `usePathname` gives the parts joined with an encoded slash:
+ * "/kn%2Fworks" for /kn/works. Only that one character is decoded, so a malformed address in the
+ * browser cannot throw here.
  */
 export function locate(pathname: string): { page: number; kn: boolean; event?: string } {
-  const slug = pathname.split("/").filter(Boolean);
+  const slug = pathname.split(/\/|%2F/i).filter(Boolean);
   return resolveSlug(slug) ?? { page: PAGE.home, kn: slug[0] === "kn" };
 }

@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { watchPage } from "@/components/site/latest";
 import { TILES } from "@/components/site/editorial-gallery";
-import { locate, PAGE } from "@/modules/site/pages";
+import { locate, PAGE, pageHref, SITE_PATHS } from "@/modules/site/pages";
 import nextConfig from "@/next.config.mjs";
 
 describe("locate", () => {
@@ -20,6 +20,36 @@ describe("locate", () => {
   it("counts /auto and unknown addresses as Home in their language", () => {
     expect(locate("/auto")).toEqual({ page: PAGE.home, kn: false });
     expect(locate("/kn/nothing")).toEqual({ page: PAGE.home, kn: true });
+  });
+
+  // On Vercel the server gets "/kn%2Fworks" for /kn/works; the browser gets the normal address.
+  const encoded = (href: string) => `/${href.slice(1).replaceAll("/", "%2F")}`;
+
+  it("reads every page the same from a normal and an encoded address", () => {
+    for (const page of SITE_PATHS.keys()) {
+      if (page === PAGE.admin) continue;
+      for (const kn of [false, true]) {
+        const href = pageHref(page, kn);
+        expect(locate(href)).toEqual({ page, kn });
+        expect(locate(encoded(href))).toEqual({ page, kn });
+      }
+    }
+    expect(locate("/kn%2fworks")).toEqual({ page: PAGE.works, kn: true });
+  });
+
+  it("reads the page of one entry the same from both", () => {
+    for (const page of [PAGE.works, PAGE.inaugurations])
+      for (const kn of [false, true]) {
+        const href = pageHref(page, kn, "ring-road");
+        expect(locate(href)).toEqual({ page, kn, event: "ring-road" });
+        expect(locate(encoded(href))).toEqual({ page, kn, event: "ring-road" });
+      }
+  });
+
+  it("keeps the language of an unknown encoded address and survives a malformed one", () => {
+    expect(locate("/kn%2Fnothing")).toEqual({ page: PAGE.home, kn: true });
+    expect(locate("/knives%2Fworks")).toEqual({ page: PAGE.home, kn: false });
+    expect(locate("/kn/%E0%A4%A")).toEqual({ page: PAGE.home, kn: true });
   });
 });
 

@@ -2,8 +2,10 @@
 
 import { usePathname } from "next/navigation";
 
+import { locate } from "@/modules/site/pages";
+
 export default function SiteError({ reset }: { reset: () => void }) {
-  const kn = usePathname().split("/")[1] === "kn";
+  const { kn } = locate(usePathname());
   return (
     <main className="wrap inner">
       <h1 role="alert">{kn ? "ಮಾಹಿತಿ ಲೋಡ್ ಆಗಲಿಲ್ಲ." : "This page couldn’t load."}</h1>
