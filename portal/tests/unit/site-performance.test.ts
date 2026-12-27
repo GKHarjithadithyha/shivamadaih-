@@ -41,14 +41,14 @@ describe("root address rules", () => {
 
 describe("watchPage", () => {
   const seconds = (ms: number) => new Date(Math.round(ms / 1000) * 1000);
-  let answers: { readAt: number; date: Date; title: string }[];
+  let answers: { readAt: number; date: Date; title: string; age?: number }[];
   let hidden: boolean;
   const fetchMock = vi.fn(async () => {
     const answer = answers.shift();
     if (!answer) throw new TypeError("offline");
-    const { readAt, date, title } = answer;
+    const { readAt, date, title, age } = answer;
     return new Response(JSON.stringify({ readAt, title }), {
-      headers: { date: date.toUTCString() },
+      headers: { date: date.toUTCString(), ...(age === undefined ? {} : { age: String(age) }) },
     });
   });
 
@@ -86,6 +86,24 @@ describe("watchPage", () => {
     answers.push({ readAt: server + 57_000, date: seconds(server + 57_000), title: "new" });
     // Its copy was 12 s old: 48 s left, plus 5 s.
     await vi.advanceTimersByTimeAsync(52_999);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(shown).toHaveBeenCalledWith({ title: "new" });
+    stop();
+  });
+
+  // Vercel's CDN keeps the time a copy was made in `Date` and counts its age in `Age`.
+  it("takes the age of a copy from the Age header when Date is the time it was made", async () => {
+    const shown = vi.fn();
+    const server = Date.UTC(2026, 11, 26, 10);
+    // Made 45 s ago, so older than the page: not shown, and the next check is 15 s + 5 s away.
+    answers.push({ readAt: server, date: seconds(server), age: 45, title: "stored" });
+    const stop = watchPage(PAGE.home, shown);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(shown).not.toHaveBeenCalled();
+    answers.push({ readAt: server + 60_000, date: seconds(server + 60_000), age: 0, title: "new" });
+    await vi.advanceTimersByTimeAsync(19_999);
     expect(fetchMock).toHaveBeenCalledTimes(1);
     await vi.advanceTimersByTimeAsync(1);
     expect(fetchMock).toHaveBeenCalledTimes(2);

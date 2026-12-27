@@ -33,8 +33,13 @@ export function watchPage(page: number, onAnswer: (data: SiteData) => void): () 
       if (stopped || !response.ok) return;
       const { readAt, ...data } = (await response.json()) as SiteData & { readAt: number };
       if (stopped) return;
-      // Both times are the server's, so a wrong clock on the phone does not matter.
-      const age = Date.parse(response.headers.get("date") ?? "") - readAt || 0;
+      // Server times only, so a wrong clock on the phone does not matter. Next.js sends a stored copy
+      // with the time of the reply: reply time minus read time is its age. Vercel's CDN keeps the
+      // time the copy was made and counts its age in `Age`. One of the two is always 0: take the larger.
+      const age = Math.max(
+        Date.parse(response.headers.get("date") ?? "") - readAt || 0,
+        Number(response.headers.get("age")) * 1000 || 0,
+      );
       // An answer made before the page opened can be older than the page itself.
       const made = performance.now() - age;
       if (made > newest) {
