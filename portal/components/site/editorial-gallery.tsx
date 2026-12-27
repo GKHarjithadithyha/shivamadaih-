@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useRef, useState } from "react";
+import { type ReactNode, useRef, useState } from "react";
 
 import { PAGE } from "@/modules/site/pages";
 import { pick, type SitePhoto, type SitePost } from "@/modules/site/types";
@@ -89,12 +89,15 @@ export function EditorialGallery({
   published,
   about,
   kn,
+  lead,
 }: {
   page: number;
   /** Photographs the office already publishes for this page; they are listed first. */
   published: SitePhoto[];
   about: string;
   kn: boolean;
+  /** Shown between the introduction and the photographs. */
+  lead?: ReactNode;
 }) {
   const [limit, setLimit] = useState(BATCH);
   const [view, setView] = useState<{ post: SitePost; index: number }>();
@@ -131,6 +134,7 @@ export function EditorialGallery({
         <h1>{title}</h1>
         <p>{gallery.about ? pick(gallery.about, kn) : about}</p>
       </div>
+      {lead}
       <div
         ref={grid}
         className={gallery.landscape ? "editorialGrid editorialGridLandscape" : "editorialGrid"}

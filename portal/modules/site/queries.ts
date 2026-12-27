@@ -9,6 +9,16 @@ import type { BilingualText } from "@/types/domain";
 
 import { guestComplaints } from "@/modules/complaints/guest-mode";
 
+import {
+  EVENT_BATCH,
+  EVENT_CATEGORY,
+  featuredEvents,
+  HOME_EVENTS,
+  mapEvent,
+  mapEventPage,
+  type SiteEvent,
+  type SiteEventPage,
+} from "./events";
 import { mergeSiteContent } from "./merge";
 import { COLLECTION_PAGES, PAGE } from "./pages";
 import type { SiteData, SiteFrame, SitePhoto, SitePost } from "./types";
@@ -113,19 +123,24 @@ async function getAbout(): Promise<SiteData["about"]> {
   );
 }
 
-/** Row Level Security returns published posts only. Featured posts come first. */
-async function getPosts(): Promise<SitePost[]> {
+/**
+ * Row Level Security returns published posts only. Featured posts come first. Events of
+ * Functions & Inaugurations have their own, bounded reads below, so only the Gallery and
+ * Complaints pages still list them here.
+ */
+async function getPosts(withEvents: boolean): Promise<SitePost[]> {
   const supabase = createSupabasePublicClient();
-  const [posts, stories] = await Promise.all([
-    // shortcut: every published post in one read (PostgREST stops at 1000), page it before that.
-    supabase
-      .from("posts")
-      .select(
-        `id, category, project_status, title_en, title_kn, description_en, description_kn,
+  const all = supabase
+    .from("posts")
+    .select(
+      `id, category, project_status, title_en, title_kn, description_en, description_kn,
          cover_image_id,
          post_media!post_media_post_id_fkey(media_id, display_order, media(${MEDIA})),
          post_tags(tags(id, name_en, name_kn))`,
-      )
+    );
+  const [posts, stories] = await Promise.all([
+    // shortcut: every published post in one read (PostgREST stops at 1000), page it before that.
+    (withEvents ? all : all.neq("category", EVENT_CATEGORY))
       .order("is_featured", { ascending: false })
       .order("published_at", { ascending: false })
       .order("id"),
@@ -152,6 +167,57 @@ async function getPosts(): Promise<SitePost[]> {
     isStory: storyIds.has(post.id),
   }));
 }
+
+const EVENT_COLUMNS = `id, slug, category, publication_status, deleted_at, title_en, title_kn,
+  description_en, description_kn, location_en, location_kn, event_date, published_at, is_featured,
+  cover_image_id, post_media!post_media_post_id_fkey(media_id, display_order, media(${MEDIA}))`;
+
+/** Events, newest publication first and in one fixed order when two share a time. */
+const events = () =>
+  createSupabasePublicClient()
+    .from("posts")
+    .select(EVENT_COLUMNS)
+    .eq("category", EVENT_CATEGORY);
+const newest = { ascending: false, nullsFirst: false };
+
+/** Home page: the latest featured events. Only these few rows are read, whatever else exists. */
+export async function getFeaturedEvents(): Promise<SiteEvent[]> {
+  const rows = unwrap(
+    await events()
+      .eq("is_featured", true)
+      .order("published_at", newest)
+      .order("id")
+      // Twice the places shown: an event without a photograph takes none of them.
+      .limit(HOME_EVENTS * 2),
+  );
+  return featuredEvents(rows.flatMap((row) => mapEvent(row, photo) ?? []));
+}
+
+/**
+ * One batch of events for the section page, and whether another follows. The extra row asked for
+ * says so without counting every event.
+ */
+export async function getEventsPage(
+  offset: number,
+): Promise<{ items: SiteEvent[]; more: boolean }> {
+  const rows = unwrap(
+    await events()
+      .order("published_at", newest)
+      .order("id")
+      .range(offset, offset + EVENT_BATCH),
+  );
+  return {
+    items: rows.slice(0, EVENT_BATCH).flatMap((row) => mapEvent(row, photo) ?? []),
+    more: rows.length > EVENT_BATCH,
+  };
+}
+
+/** One event with its photographs. Null when it does not exist or is not published. */
+export const getEventPage = cache(async (slug: string): Promise<SiteEventPage | null> => {
+  const { data, error } = await events().eq("slug", slug).maybeSingle();
+  if (error) throw toAppError(error);
+  return data && mapEventPage(data, photo);
+});
 
 /** Read once per page build: the menu offers the book on every page. */
 const getPublications = cache(async (): Promise<SiteData["publications"]> => {
@@ -304,21 +370,33 @@ export async function getSiteFrame(): Promise<SiteFrame> {
 /** Loads only what the requested page shows. */
 export async function getSiteData(page: number): Promise<SiteData> {
   const on = (...pages: number[]) => pages.includes(page);
-  const showsPosts = on(PAGE.home, PAGE.gallery, PAGE.complaints, ...COLLECTION_PAGES);
-  const [frame, hero, about, posts, publications, news, albums, constituency, options] =
-    await Promise.all([
-      getSiteFrame(),
-      on(PAGE.home) ? getHero() : null,
-      on(PAGE.about) ? getAbout() : null,
-      showsPosts ? getPosts() : [],
-      on(PAGE.home, PAGE.publication) ? getPublications() : [],
-      on(PAGE.news, PAGE.home) ? getNews() : [],
-      on(PAGE.gallery, PAGE.home, ...COLLECTION_PAGES) ? getAlbums() : [],
-      on(PAGE.constituency) ? getConstituency() : null,
-      on(PAGE.complaints, PAGE.contact)
-        ? getComplaintOptions()
-        : { categories: [], departments: [] },
-    ]);
+  const showsPosts =
+    on(PAGE.home, PAGE.gallery, PAGE.complaints, ...COLLECTION_PAGES) && !on(PAGE.inaugurations);
+  const [
+    frame,
+    hero,
+    about,
+    posts,
+    publications,
+    news,
+    albums,
+    constituency,
+    options,
+    featured,
+    section,
+  ] = await Promise.all([
+    getSiteFrame(),
+    on(PAGE.home) ? getHero() : null,
+    on(PAGE.about) ? getAbout() : null,
+    showsPosts ? getPosts(on(PAGE.gallery, PAGE.complaints)) : [],
+    on(PAGE.home, PAGE.publication) ? getPublications() : [],
+    on(PAGE.news, PAGE.home) ? getNews() : [],
+    on(PAGE.gallery, PAGE.home, ...COLLECTION_PAGES) ? getAlbums() : [],
+    on(PAGE.constituency) ? getConstituency() : null,
+    on(PAGE.complaints, PAGE.contact) ? getComplaintOptions() : { categories: [], departments: [] },
+    on(PAGE.home) ? getFeaturedEvents() : [],
+    on(PAGE.inaugurations) ? getEventsPage(0) : { items: [], more: false },
+  ]);
 
   const firstPdf = publications.find((p) => p.pdfUrl);
   return {
@@ -326,6 +404,9 @@ export async function getSiteData(page: number): Promise<SiteData> {
     hero,
     about,
     ...mergeSiteContent(page, albums, posts),
+    featuredEvents: featured,
+    events: section.items,
+    moreEvents: section.more,
     news,
     constituency,
     publications,

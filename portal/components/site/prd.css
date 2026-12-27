@@ -2174,3 +2174,452 @@ main :is(.rich, .empty, .timeline) {
     gap: 8px;
   }
 }
+
+/*
+ * Functions & Inaugurations with events: one slideshow. The text under the photographs follows the
+ * slide on show, and its parts keep a fixed height so nothing moves when the slide changes. On
+ * phones the frame is the one above; wider screens get the same frame, at the width of the content.
+ */
+.showcase.live {
+  --live-ink: #454e60;
+  --live-strong: var(--navy);
+  --live-rule: #e2e4ec;
+  --live-link: #075f08;
+  --live-slide: #f3f1ec;
+}
+.showcase.live.night {
+  --live-ink: #dfe3f1;
+  --live-strong: #fff;
+  --live-rule: #ffffff2e;
+  --live-link: #f2c772;
+  --live-slide: #0d1736;
+}
+.showcase.live .showcaseTrack {
+  display: flex;
+  overflow-x: auto;
+  /* A slide that cannot be loaded leaves the list; the browser must not shift the track for it. */
+  overflow-anchor: none;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+.showcase.live .slide {
+  position: relative;
+  flex: 0 0 100%;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  padding: 0;
+  background: var(--live-slide);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+.showcase.live .slide img {
+  object-fit: contain;
+}
+.showcase.live .slide:focus-visible {
+  outline: 3px solid var(--live-strong);
+  outline-offset: -3px;
+}
+.showcase.live .slideCaption {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  max-width: 88%;
+  padding: 8px 12px;
+  background: #fbf7ee;
+  border-top: 2px solid #d9a441;
+  color: var(--navy);
+  text-align: left;
+}
+.showcase.live .slideCaption strong {
+  display: block;
+  font:
+    700 0.95rem/1.4 Georgia,
+    var(--font-kn-serif),
+    serif;
+}
+.showcase.live .showcaseControls {
+  display: flex;
+  align-items: center;
+}
+.showcase.live .showcaseProgress {
+  flex: 1;
+  height: 2px;
+  margin-right: 8px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--live-strong) 22%, transparent);
+}
+.showcase.live .showcaseProgress i {
+  display: block;
+  height: 100%;
+  background: var(--live-link);
+  transition: transform 0.3s ease-out;
+}
+.showcase.live .showcaseControls button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  color: var(--live-strong);
+}
+/* Both texts share one cell, so the cell is as tall as the taller one and the other stays hidden. */
+.slideInfo {
+  display: grid;
+}
+.slideInfo > * {
+  grid-area: 1 / 1;
+  min-width: 0;
+}
+.slideInfo [data-off] {
+  visibility: hidden;
+}
+/* Left-aligned: a clamped last line keeps its "…" inside the box, which centred text does not. */
+.showcase.live .slideInfo > p {
+  margin: 0;
+  padding-top: 10px;
+  border-top: 1px solid var(--live-rule);
+  color: var(--live-ink);
+  font-size: 0.92rem;
+  line-height: 1.65;
+  text-align: left;
+}
+.eventInfo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding-top: 10px;
+  border-top: 1px solid var(--live-rule);
+  color: var(--live-ink);
+  text-align: left;
+}
+.eventMeta {
+  display: flex;
+  gap: 2px 14px;
+  max-width: 100%;
+  /* Fixed, so an event with no date or place is as tall as one with both. */
+  height: 1lh;
+  font-size: 0.8rem;
+  line-height: 1.5;
+}
+.eventMeta span {
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.eventMeta span:has(> time) {
+  flex-shrink: 0;
+}
+.eventMeta svg {
+  display: inline;
+  margin-right: 5px;
+  vertical-align: -3px;
+}
+.eventTitle {
+  display: -webkit-box;
+  min-height: 2lh;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  color: var(--live-strong);
+  font:
+    700 1.1rem/1.4 Georgia,
+    var(--font-kn-serif),
+    serif;
+}
+.eventSummary {
+  display: -webkit-box;
+  min-height: 3lh;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+:lang(kn) .eventTitle,
+:lang(kn) .eventPage h1 {
+  line-height: 1.6;
+}
+:lang(kn) .eventSummary {
+  line-height: 1.75;
+}
+.eventMore {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  color: var(--live-link);
+  font-size: 0.85rem;
+  font-weight: 700;
+  text-underline-offset: 4px;
+}
+.eventMore:hover {
+  text-decoration: underline;
+}
+.eventMore:focus-visible {
+  outline: 3px solid var(--live-link);
+  outline-offset: 2px;
+}
+@media (min-width: 701px) {
+  .showcase.live {
+    max-width: 720px;
+    margin-inline: auto;
+    padding: 18px 18px 6px;
+    border: 1px solid var(--navy);
+    outline: 1px solid #c9cdda;
+    outline-offset: 3px;
+    background: white;
+  }
+  .showcase.live.night {
+    border-color: #172554;
+    outline-color: #d9a441;
+    background: #172554;
+  }
+  /* The section's own heading and its "View all" link are above the frame. */
+  .showcase.live > h2,
+  .showcase.live > .link {
+    display: none;
+  }
+}
+@media (min-width: 1000px) {
+  .showcase.live {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+    grid-template-rows: auto auto 1fr;
+    column-gap: 32px;
+    max-width: 1080px;
+    padding: 24px 24px 10px;
+  }
+  .showcase.live .showcaseTrack {
+    grid-area: 1 / 1;
+  }
+  .showcase.live .showcaseControls {
+    grid-area: 2 / 1;
+  }
+  .showcase.live .slideInfo {
+    grid-area: 1 / 2 / 4;
+    align-self: center;
+  }
+  .eventInfo {
+    padding-top: 0;
+    border-top: 0;
+  }
+  .eventMeta {
+    font-size: 0.88rem;
+  }
+  .eventTitle {
+    font-size: 1.5rem;
+  }
+  .eventSummary {
+    font-size: 1rem;
+  }
+  .showcase.live .slideInfo > p {
+    padding-top: 0;
+    border-top: 0;
+    font-size: 1.02rem;
+  }
+}
+
+/* Functions & Inaugurations page: the events the office published, as compact cards. */
+.eventList {
+  margin-bottom: 36px;
+  padding: 0 0 8px;
+  border-bottom: 1px solid var(--line);
+}
+.eventList h2 {
+  margin: 0 0 14px;
+  color: var(--navy);
+  font:
+    700 1.25rem/1.4 Georgia,
+    var(--font-kn-serif),
+    serif;
+}
+:lang(kn) .eventList h2 {
+  line-height: 1.6;
+}
+.eventGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.eventCard {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: white;
+  color: var(--navy);
+}
+.eventThumb {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  background: #eef0f4;
+  color: #8a93a6;
+}
+.eventThumb img {
+  object-fit: cover;
+  transition: transform 0.25s;
+}
+.eventCard strong {
+  display: -webkit-box;
+  min-height: 2lh;
+  margin: 10px 10px 0;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow-wrap: anywhere;
+  font-size: 0.95rem;
+  line-height: 1.4;
+}
+:lang(kn) .eventCard strong {
+  line-height: 1.6;
+}
+.eventFacts {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 4px 10px 12px;
+  color: #566074;
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.eventFacts > * {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.eventCard:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+}
+@media (hover: hover) {
+  .eventCard:hover {
+    border-color: var(--navy);
+  }
+  .eventCard:hover .eventThumb img {
+    transform: scale(1.04);
+  }
+}
+.eventError {
+  margin: 14px 0 0;
+  color: #b42318;
+  text-align: center;
+}
+@media (max-width: 1000px) {
+  .eventGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .eventGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .eventList {
+    margin-bottom: 28px;
+  }
+}
+
+/* The page of one event. */
+.eventPage {
+  padding-top: 24px;
+  padding-bottom: 56px;
+}
+.eventPage > article {
+  max-width: 880px;
+  margin-inline: auto;
+}
+.eventBack {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  margin-bottom: 8px;
+  color: var(--navy);
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1.5;
+}
+.eventCover {
+  display: block;
+  width: 100%;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #0d1736;
+}
+.eventCover img {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 72svh;
+  margin-inline: auto;
+  object-fit: contain;
+}
+.eventPage h1 {
+  margin: 20px 0 8px;
+  overflow-wrap: anywhere;
+  color: var(--navy);
+  font:
+    700 clamp(1.5rem, 5.5vw, 2.2rem)/1.3 Georgia,
+    var(--font-kn-serif),
+    serif;
+  letter-spacing: 0;
+}
+.eventWhen {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 18px;
+  margin: 0 0 16px;
+  color: #454e60;
+  font-size: 0.95rem;
+}
+.eventWhen span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.eventPhotos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 28px 0;
+}
+.eventPhoto {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #eef0f4;
+}
+.eventPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.eventPhoto:focus-visible,
+.eventCover:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+}
+.eventAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 46px;
+}
+@media (max-width: 700px) {
+  .eventPhotos {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+}

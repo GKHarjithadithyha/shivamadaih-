@@ -2,6 +2,7 @@
 
 import {
   ArrowRight,
+  CalendarDays,
   ChevronLeft,
   ChevronRight,
   Images,
@@ -12,11 +13,27 @@ import {
   ZoomIn,
 } from "lucide-react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import {
+  type FocusEvent,
+  type KeyboardEvent,
+  type PointerEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 
+import {
+  coverPost,
+  eventHref,
+  formatEventDate,
+  type SiteEvent,
+  slideItems,
+} from "@/modules/site/events";
 import { PAGE } from "@/modules/site/pages";
 import { pick, type SitePhoto, type SitePost } from "@/modules/site/types";
 
+import { rememberOrigin } from "./event-origin";
 import { SiteLink } from "./site-link";
 
 const FILTERS = [
@@ -31,7 +48,10 @@ const categoryName = (page: number, kn: boolean) =>
   FILTERS.find(([id]) => id === page)?.[kn ? 2 : 1] ?? "";
 
 /** Bundled photographs have a ready-made small copy; Next.js resizes uploaded ones. */
-const small = (photo: SitePhoto) => ({ src: photo.thumb ?? photo.url, unoptimized: !!photo.thumb });
+export const small = (photo: SitePhoto) => ({
+  src: photo.thumb ?? photo.url,
+  unoptimized: !!photo.thumb,
+});
 
 const photoAlt = (photo: SitePhoto, post: SitePost, index: number, kn: boolean) =>
   pick(photo.alt, kn) || `${pick(post.title, kn)} ${index + 1}`;
@@ -403,8 +423,14 @@ export function PhotoStrip({
   );
 }
 
-/** A scroll-snap track that moves on every three seconds while it is on screen. */
-export function useSlideshow(count: number, paused = false) {
+/**
+ * A scroll-snap track that moves on every three seconds while it is on screen. It waits while the
+ * visitor touches it, points at it with a mouse or reads with the keyboard inside it.
+ *
+ * `keys` names the slides in order. When the list changes while the page is open, the slide that
+ * was on show stays on show, if it is still there.
+ */
+export function useSlideshow(count: number, paused = false, keys?: readonly string[]) {
   const frame = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
@@ -412,9 +438,29 @@ export function useSlideshow(count: number, paused = false) {
   const [arrived, setArrived] = useState(false);
   const [seen, setSeen] = useState(false);
   const [held, setHeld] = useState(false);
+  const [reading, setReading] = useState(false);
   const [stopped, setStopped] = useState(false);
   const [reduced, setReduced] = useState(true);
-  const playing = seen && !held && !stopped && !reduced && !paused && count > 1;
+  const playing = seen && !held && !reading && !stopped && !reduced && !paused && count > 1;
+  const signature = keys?.join("\n");
+  const laidOut = useRef<string | undefined>(signature);
+
+  // A new list (a fresh read of the site) keeps the slide on show, so a background refresh never
+  // sends the visitor back to the first one.
+  useLayoutEffect(() => {
+    if (signature === undefined || signature === laidOut.current) return;
+    const before = (laidOut.current ?? "").split("\n");
+    const after = signature ? signature.split("\n") : [];
+    laidOut.current = signature;
+    // The slide on show has not moved (one further on left the list): leave the scroll alone, a
+    // jump now would cut across a transition that is still running.
+    if (after[current] === before[current]) return;
+    const index = after.indexOf(before[current] ?? "");
+    const target = index >= 0 ? index : Math.min(current, Math.max(after.length - 1, 0));
+    const el = track.current;
+    if (el?.clientWidth) el.scrollLeft = target * el.clientWidth;
+    setCurrent(target);
+  }, [signature, current]);
 
   useEffect(() => {
     const motion = matchMedia("(prefers-reduced-motion: reduce)");
@@ -480,6 +526,8 @@ export function useSlideshow(count: number, paused = false) {
     setCurrent(Math.round(el.scrollLeft / el.clientWidth) % count);
   }
 
+  const step = (direction: number) => show((current + direction + count) % count);
+
   return {
     frame,
     track,
@@ -489,12 +537,26 @@ export function useSlideshow(count: number, paused = false) {
     reduced,
     stopped,
     toggle: () => setStopped(!stopped),
-    step: (direction: number) => show((current + direction + count) % count),
+    step,
     trackEvents: {
       onScroll,
       onTouchStart: () => setHeld(true),
       onTouchEnd: () => setHeld(false),
       onTouchCancel: () => setHeld(false),
+    },
+    /** For the frame around the track: reading waits for the visitor, and arrow keys move on. */
+    frameEvents: {
+      onPointerEnter: (event: PointerEvent) => event.pointerType === "mouse" && setReading(true),
+      onPointerLeave: (event: PointerEvent) => event.pointerType === "mouse" && setReading(false),
+      // Only keyboard focus counts: a tap on a photograph also focuses it.
+      onFocus: (event: FocusEvent) => event.target.matches(":focus-visible") && setReading(true),
+      onBlur: () => setReading(false),
+      onKeyDown: (event: KeyboardEvent) => {
+        const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
+        if (!direction || paused || count < 2 || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        step(direction);
+      },
     },
   };
 }
@@ -547,10 +609,47 @@ export function SlideControls({
   );
 }
 
+/** Date, place, name, a short description and the link of an event, under its slide. */
+function EventInfo({ event, kn }: { event: SiteEvent; kn: boolean }) {
+  const date = formatEventDate(event.eventDate, kn);
+  const place = pick(event.location, kn);
+  const title = pick(event.title, kn);
+  return (
+    <>
+      <div className="eventMeta">
+        {date && (
+          <span>
+            <CalendarDays size={15} aria-hidden />
+            <time dateTime={event.eventDate ?? undefined}>{date}</time>
+          </span>
+        )}
+        {place && (
+          <span>
+            <MapPin size={15} aria-hidden />
+            {place}
+          </span>
+        )}
+      </div>
+      <strong className="eventTitle">{title}</strong>
+      <div className="eventSummary">{pick(event.summary, kn)}</div>
+      {/* Not fetched ahead: a slide changes every three seconds, a page is read only when asked for. */}
+      <SiteLink
+        className="eventMore"
+        href={eventHref(event, kn)}
+        prefetch={false}
+        onClick={rememberOrigin}
+      >
+        {kn ? "ವಿವರಗಳನ್ನು ನೋಡಿ" : "View details"} <ArrowRight size={16} aria-hidden />
+        <span className="sr-only">: {title}</span>
+      </SiteLink>
+    </>
+  );
+}
+
 /**
- * Phone view of a home page section's albums: one framed photograph at a time, moved every three
- * seconds.
- * Native scroll snapping does the sliding and the swiping.
+ * A home page section's photographs and events as one framed slideshow: one slide at a time,
+ * moved every three seconds. Native scroll snapping does the sliding and the swiping. Phones show
+ * it for every section; wider screens only for a section with events (prd.css).
  */
 export function Showcase({
   albums,
@@ -562,6 +661,7 @@ export function Showcase({
   more,
   night = false,
   captions,
+  events = [],
 }: {
   albums: SitePost[];
   /** Bundled albums, whose own name is not shown. */
@@ -577,29 +677,79 @@ export function Showcase({
   night?: boolean;
   /** Captions for bundled photographs, by address: English, Kannada. */
   captions?: Record<string, [string, string]>;
+  /** Events the office published: the latest featured ones are the first slides. */
+  events?: SiteEvent[];
 }) {
   const t = (en: string, knText: string) => (kn ? knText : en);
-  const slides = albums.flatMap((album) =>
-    album.photos.map((photo, index) => ({ album, photo, index })),
-  );
-  const count = slides.length;
   const [view, setView] = useState<View>();
-  const { frame, track, current, loads, onArrival, reduced, stopped, toggle, step, trackEvents } =
-    useSlideshow(count, !!view);
+  // A photograph that cannot be loaded leaves the slideshow, so no frame stays empty.
+  const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
+  const slides = slideItems(events, albums).filter((slide) => !broken.has(slide.key));
+  const count = slides.length;
+  const {
+    frame,
+    track,
+    current,
+    loads,
+    onArrival,
+    reduced,
+    stopped,
+    toggle,
+    step,
+    trackEvents,
+    frameEvents,
+  } = useSlideshow(
+    count,
+    !!view,
+    slides.map((slide) => slide.key),
+  );
+  const onShow = slides[current];
+  const event = onShow?.kind === "event" ? onShow.event : undefined;
+  // With events, text under the photographs follows the slide. The text of an event stays in place,
+  // hidden, while a bundled photograph is on show, so the section keeps its height.
+  const placeholder = slides.find((slide) => slide.kind === "event")?.event;
+  const live = placeholder !== undefined;
 
   return (
     <div
       ref={frame}
-      className={night ? "showcase night" : "showcase"}
+      className={`${night ? "showcase night" : "showcase"}${live ? " live" : ""}`}
       role="region"
       aria-roledescription={t("carousel", "ಚಿತ್ರಸರಣಿ")}
       aria-label={title}
+      {...frameEvents}
     >
       <h2>{title}</h2>
       <div ref={track} className="showcaseTrack" {...trackEvents}>
         {[...slides, ...slides.slice(0, count > 1 ? 1 : 0)].map((slide, position) => {
-          const { album, photo, index } = slide;
           const copy = position === count;
+          if (slide.kind === "event") {
+            const alt = pick(slide.photo.alt, kn) || pick(slide.event.title, kn);
+            return (
+              <button
+                key={(copy ? "copy:" : "") + slide.key}
+                className="slide"
+                aria-hidden={copy || undefined}
+                tabIndex={position === current ? 0 : -1}
+                onClick={() => setView({ post: coverPost(slide.event), index: 0 })}
+              >
+                {loads(position) ? (
+                  <Image
+                    src={slide.photo.url}
+                    alt={alt}
+                    fill
+                    sizes="(max-width:700px) 90vw, (max-width:999px) 640px, 560px"
+                    loading="eager"
+                    onLoad={onArrival}
+                    onError={() => setBroken((old) => new Set(old).add(slide.key))}
+                  />
+                ) : (
+                  <span className="sr-only">{alt}</span>
+                )}
+              </button>
+            );
+          }
+          const { album, photo, index } = slide;
           const bundledName = t(...(captions?.[photo.url] ?? ["", ""]));
           const name =
             pick(photo.alt, kn) || (untitled.has(album.id) ? bundledName : pick(album.title, kn));
@@ -617,7 +767,12 @@ export function Showcase({
                   src={photo.url}
                   alt={photoAlt(photo, album, index, kn)}
                   fill
-                  sizes="(max-width:700px) 90vw, 1px"
+                  // Without events the slideshow is for phones only: wider screens show the strip.
+                  sizes={
+                    live
+                      ? "(max-width:700px) 90vw, (max-width:999px) 640px, 560px"
+                      : "(max-width:700px) 90vw, 1px"
+                  }
                   loading="eager"
                   onLoad={onArrival}
                 />
@@ -641,7 +796,16 @@ export function Showcase({
           next={t("Next photo", "ಮುಂದಿನ ಚಿತ್ರ")}
         />
       )}
-      <p>{about}</p>
+      {placeholder ? (
+        <div className="slideInfo">
+          <div className="eventInfo" data-off={event ? undefined : ""}>
+            <EventInfo event={event ?? placeholder} kn={kn} />
+          </div>
+          <p data-off={event ? "" : undefined}>{about}</p>
+        </div>
+      ) : (
+        <p>{about}</p>
+      )}
       <SiteLink className="link" href={href}>
         {more} <ArrowRight size={16} />
       </SiteLink>

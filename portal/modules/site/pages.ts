@@ -49,25 +49,40 @@ export function pageName(page: number, kn: boolean): string {
   return PAGES[page]?.[kn ? 2 : 1] ?? "";
 }
 
-/** English pages live at /<path>, Kannada pages at /kn/<path>. Staff pages have one address. */
-export function pageHref(page: number, kn: boolean): string {
+/** What `posts.slug` allows, and so the last part of the address of an event's own page. */
+export const EVENT_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+/**
+ * English pages live at /<path>, Kannada pages at /kn/<path>. Staff pages have one address.
+ * An event of Functions & Inaugurations has its own page below its section: /<path>/<event>.
+ */
+export function pageHref(page: number, kn: boolean, event?: string): string {
   if (page === PAGE.admin) return "/admin";
-  return `${kn ? "/kn" : ""}${page ? `/${SITE_PATHS[page]}` : ""}` || "/";
+  const href = `${kn ? "/kn" : ""}${page ? `/${SITE_PATHS[page]}` : ""}` || "/";
+  return event ? `${href}/${event}` : href;
 }
 
-export function resolveSlug(slug: readonly string[] = []): { page: number; kn: boolean } | null {
+export function resolveSlug(
+  slug: readonly string[] = [],
+): { page: number; kn: boolean; event?: string } | null {
   const kn = slug[0] === "kn";
   const rest = kn ? slug.slice(1) : slug;
   const page = SITE_PATHS.indexOf(rest[0] ?? "");
-  // "/kn/" + "" cannot be reached; an unknown or nested address does not exist.
-  return page < 0 || rest.length > 1 ? null : { page, kn };
+  // "/kn/" + "" cannot be reached; an unknown address does not exist.
+  if (page < 0) return null;
+  if (rest.length <= 1) return { page, kn };
+  // The only nested address is the page of one event: /inaugurations/<slug>.
+  const event = rest[1];
+  return page === PAGE.inaugurations && rest.length === 2 && event && EVENT_SLUG.test(event)
+    ? { page, kn, event }
+    : null;
 }
 
 /**
  * Page and language of the address in the browser. An address that is not a page counts as Home:
  * one of them is /auto, which next.config.mjs puts behind "/" for a first visit.
  */
-export function locate(pathname: string): { page: number; kn: boolean } {
+export function locate(pathname: string): { page: number; kn: boolean; event?: string } {
   const slug = pathname.split("/").filter(Boolean);
   return resolveSlug(slug) ?? { page: PAGE.home, kn: slug[0] === "kn" };
 }

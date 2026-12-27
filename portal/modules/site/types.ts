@@ -1,6 +1,8 @@
 import type { BilingualText } from "@/types/domain";
 import type { Row } from "@/types/database";
 
+import type { SiteEvent } from "./events";
+
 export interface SitePhoto {
   url: string;
   /** Ready-made small copy of a bundled photograph, served as it is. */
@@ -103,6 +105,12 @@ export interface SiteData extends SiteFrame {
     son: SitePhoto | null;
   } | null;
   posts: SitePost[];
+  /** Home page only: the latest featured events of Functions & Inaugurations, newest first. */
+  featuredEvents: SiteEvent[];
+  /** Functions & Inaugurations page only: its first batch of events, newest first. */
+  events: SiteEvent[];
+  /** Whether more events than `events` are published. */
+  moreEvents: boolean;
   publication: (SitePublication & { pdfUrl: string }) | null;
   categories: (NamedOption & { slug: string })[];
   departments: NamedOption[];

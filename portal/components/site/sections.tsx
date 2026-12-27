@@ -13,6 +13,7 @@ import { Collection, Rich } from "./collection";
 import { Complaints } from "./complaints";
 import { ContactForm } from "./contact-form";
 import { EditorialGallery } from "./editorial-gallery";
+import { EventCards } from "./event-cards";
 import { Gallery, PhotoGrid, PhotoStrip, Showcase } from "./gallery";
 import { NewsList } from "./news";
 import { SiteLink } from "./site-link";
@@ -238,7 +239,12 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                 target === PAGE.upcoming &&
                 (strips(target).length === 0 || inCollection(target).length > 0);
               const slides = albums.filter((album) => album.page === target && album.photos.length);
-              const showcase = slides.length ? showcases[target] : undefined;
+              // The latest featured events of Functions & Inaugurations are the first slides of its
+              // slideshow, ahead of the photographs. Wider screens then show that slideshow too,
+              // because a drifting strip cannot show what an event is.
+              const events = target === PAGE.inaugurations ? data.featuredEvents : [];
+              const live = events.length > 0;
+              const showcase = slides.length || live ? showcases[target] : undefined;
               return (
                 <section key={target} id={pageHref(target, false).slice(1)}>
                   <div className={showcase || projects ? "max-[700px]:hidden" : undefined}>
@@ -248,13 +254,14 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                         {t("View all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ")} <ArrowRight />
                       </SiteLink>
                     </div>
-                    {strips(target)}
+                    {!live && strips(target)}
                   </div>
                   {showcase && (
-                    <div className="min-[701px]:hidden">
+                    <div className={live ? undefined : "min-[701px]:hidden"}>
                       <Showcase
                         {...showcase}
                         albums={slides}
+                        events={events}
                         untitled={bundled}
                         title={showcase.title ?? pageName(target, kn)}
                         href={href(target)}
@@ -262,7 +269,7 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                       />
                     </div>
                   )}
-                  {(strips(target).length === 0 || inCollection(target).length > 0) && (
+                  {!live && (strips(target).length === 0 || inCollection(target).length > 0) && (
                     <Collection
                       posts={inCollection(target)}
                       kn={kn}
@@ -348,6 +355,12 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
             published={albums
               .filter((album) => album.page === page)
               .flatMap((album) => album.photos)}
+            // Events the office published come first, as cards: the photographs follow.
+            lead={
+              page === PAGE.inaugurations ? (
+                <EventCards events={data.events} more={data.moreEvents} kn={kn} />
+              ) : undefined
+            }
           />
           {data.posts.length > 0 && <Collection posts={data.posts} kn={kn} />}
         </>

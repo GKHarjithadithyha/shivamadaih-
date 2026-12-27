@@ -87,7 +87,7 @@ function PageLink({
 
 /** Header, menu and footer. They stay in place while the page between them changes. */
 export function Portal({ loaded, children }: { loaded: SiteFrame; children: ReactNode }) {
-  const { page, kn } = locate(usePathname());
+  const { page, kn, event } = locate(usePathname());
   const [site, setSite] = useState(loaded);
   const [menu, setMenu] = useState(false);
   const [more, setMore] = useState(false);
@@ -136,9 +136,10 @@ export function Portal({ loaded, children }: { loaded: SiteFrame; children: Reac
 
   // Before the browser can fetch "/" ahead of a tap: next.config.mjs reads this cookie there.
   useLayoutEffect(() => {
-    document.title = `${pageName(page, kn)} | ${org}`;
+    // An event's own page keeps the title the server gave it: the event's name.
+    if (!event) document.title = `${pageName(page, kn)} | ${org}`;
     document.cookie = `site_lang=${kn ? "kn" : "en"};path=/;max-age=31536000;samesite=lax`;
-  }, [kn, page, org]);
+  }, [kn, page, org, event]);
 
   // A plain "#section" link adds a history entry that Next.js does not know, and the Back button
   // would later change the address but not the page. Rewriting the entry makes it known. The
@@ -155,7 +156,7 @@ export function Portal({ loaded, children }: { loaded: SiteFrame; children: Reac
 
   // Changes the address without a reload, so an open project or an unsent form is kept.
   function language(next: boolean) {
-    history.replaceState(null, "", pageHref(page, next) + location.search + location.hash);
+    history.replaceState(null, "", pageHref(page, next, event) + location.search + location.hash);
     setMenu(false);
     setMore(false);
   }
