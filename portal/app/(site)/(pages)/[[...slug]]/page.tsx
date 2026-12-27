@@ -3,14 +3,8 @@ import { notFound, redirect } from "next/navigation";
 
 import { EventDetail } from "@/components/site/event-detail";
 import { PageView } from "@/components/site/page-view";
-import { PAGE, pageHref, pageName, resolveSlug } from "@/modules/site/pages";
-import {
-  type EventSection,
-  getEventPage,
-  getSettings,
-  getSiteData,
-  siteName,
-} from "@/modules/site/queries";
+import { isEventSection, PAGE, pageHref, pageName, resolveSlug } from "@/modules/site/pages";
+import { getEventPage, getSettings, getSiteData, siteName } from "@/modules/site/queries";
 import { pick } from "@/modules/site/types";
 
 // Every visitor gets the same copy of a page, built on its first visit and renewed about once a
@@ -35,8 +29,9 @@ async function route(params: Props["params"]): Promise<{ page: number; kn: boole
   return target;
 }
 
-/** The entry at a nested address, which resolveSlug allows in the two sections that have them. */
-const entry = (page: number, slug: string) => getEventPage(page as EventSection, slug);
+/** The published entry at a nested address, or null. */
+const entry = async (page: number, slug: string) =>
+  isEventSection(page) ? getEventPage(page, slug) : null;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { page, kn, event } = await route(params);

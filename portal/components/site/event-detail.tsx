@@ -6,13 +6,32 @@ import { usePathname } from "next/navigation";
 import { type MouseEvent, useState } from "react";
 
 import { formatEventDate, type SiteEventPage } from "@/modules/site/events";
-import { locate, PAGE, pageHref, pageName } from "@/modules/site/pages";
+import { type EventSection, locate, PAGE, pageHref } from "@/modules/site/pages";
 import { pick, type SitePhoto, type SitePost } from "@/modules/site/types";
 
 import { Rich } from "./collection";
 import { cameFrom } from "./event-origin";
 import { small, Viewer } from "./gallery";
 import { SiteLink } from "./site-link";
+
+/** The links back to each section: above the page, and at its end. English, Kannada. */
+const LINKS: Record<EventSection, { back: [string, string]; all: [string, string] }> = {
+  [PAGE.works]: {
+    back: ["Back to Completed Works", "ಪೂರ್ಣಗೊಂಡ ಕಾಮಗಾರಿಗಳಿಗೆ ಹಿಂತಿರುಗಿ"],
+    all: ["Explore all works", "ಎಲ್ಲಾ ಕಾಮಗಾರಿಗಳನ್ನು ನೋಡಿ"],
+  },
+  [PAGE.inaugurations]: {
+    back: [
+      "Back to Functions & Inaugurations",
+      "ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಉದ್ಘಾಟನೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
+    ],
+    all: ["Explore all inaugurations", "ಎಲ್ಲಾ ಉದ್ಘಾಟನೆಗಳನ್ನು ನೋಡಿ"],
+  },
+  [PAGE.meetings]: {
+    back: ["Back to Public Meetings", "ಸಾರ್ವಜನಿಕ ಸಭೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ"],
+    all: ["Explore all public meetings", "ಎಲ್ಲಾ ಸಾರ್ವಜನಿಕ ಸಭೆಗಳನ್ನು ನೋಡಿ"],
+  },
+};
 
 /** A photograph that opens full screen. One that cannot be loaded leaves no empty frame behind. */
 function Tile({
@@ -48,14 +67,15 @@ function Tile({
 }
 
 /**
- * The page of one published event or completed work: its cover, name, date and place, the full
- * description, and the other photographs. The language comes from the address, like every page.
+ * The page of one published event, completed work or public meeting: its cover, name, date and
+ * place, the full description, and the other photographs. The language comes from the address, like
+ * every page.
  */
 export function EventDetail({ event }: { event: SiteEventPage }) {
   const { kn } = locate(usePathname());
   const [view, setView] = useState<{ post: SitePost; index: number }>();
   const t = (en: string, knText: string) => (kn ? knText : en);
-  const work = event.page === PAGE.works;
+  const links = LINKS[event.page];
   const category = pageHref(event.page, kn);
   const title = pick(event.title, kn);
   const date = formatEventDate(event.eventDate, kn);
@@ -86,12 +106,7 @@ export function EventDetail({ event }: { event: SiteEventPage }) {
     <div className="wrap inner eventPage">
       <SiteLink className="eventBack" href={category} onClick={back}>
         <ArrowLeft size={18} aria-hidden />
-        {t(
-          `Back to ${pageName(event.page, false)}`,
-          work
-            ? "ಪೂರ್ಣಗೊಂಡ ಕಾಮಗಾರಿಗಳಿಗೆ ಹಿಂತಿರುಗಿ"
-            : "ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಉದ್ಘಾಟನೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
-        )}
+        {t(...links.back)}
       </SiteLink>
       <article>
         {cover && (
@@ -110,7 +125,7 @@ export function EventDetail({ event }: { event: SiteEventPage }) {
             {date && (
               <span>
                 <CalendarDays size={18} aria-hidden />
-                {work && `${t("Completed:", "ಪೂರ್ಣಗೊಂಡ ದಿನಾಂಕ:")} `}
+                {event.page === PAGE.works && `${t("Completed:", "ಪೂರ್ಣಗೊಂಡ ದಿನಾಂಕ:")} `}
                 <time dateTime={event.eventDate ?? undefined}>{date}</time>
               </span>
             )}
@@ -138,10 +153,7 @@ export function EventDetail({ event }: { event: SiteEventPage }) {
           </div>
         )}
         <SiteLink className="btn outlineBtn eventAll" href={category}>
-          {work
-            ? t("Explore all works", "ಎಲ್ಲಾ ಕಾಮಗಾರಿಗಳನ್ನು ನೋಡಿ")
-            : t("Explore all inaugurations", "ಎಲ್ಲಾ ಉದ್ಘಾಟನೆಗಳನ್ನು ನೋಡಿ")}{" "}
-          <ArrowRight size={18} aria-hidden />
+          {t(...links.all)} <ArrowRight size={18} aria-hidden />
         </SiteLink>
       </article>
       {view && (

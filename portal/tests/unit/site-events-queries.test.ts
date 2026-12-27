@@ -200,6 +200,27 @@ describe("completed works", () => {
   });
 });
 
+describe("public meetings", () => {
+  const meeting = (change: Record<string, unknown> = {}) =>
+    row({ category: "public_meeting", event_date: "2026-12-20", ...change });
+  const meetingsOnly = ["eq", ["category", "public_meeting"]];
+
+  it("reads meetings only: for the home page, the section page and one meeting", async () => {
+    db.answer = [meeting({ is_featured: true })];
+    expect(await getFeaturedEvents(PAGE.meetings)).toMatchObject([{ page: PAGE.meetings }]);
+    expect(called("eq")).toEqual([meetingsOnly, ["eq", ["is_featured", true]]]);
+
+    expect((await getEventsPage(PAGE.meetings, 0)).items).toHaveLength(1);
+    expect(called("eq")).toEqual([meetingsOnly]);
+
+    db.answer = meeting({ slug: "ward-meeting" });
+    expect(await getEventPage(PAGE.meetings, "ward-meeting")).toMatchObject({
+      eventDate: "2026-12-20",
+    });
+    expect(called("eq")).toEqual([meetingsOnly, ["eq", ["slug", "ward-meeting"]]]);
+  });
+});
+
 describe("the page of one event", () => {
   it("looks the event up by its address", async () => {
     db.answer = row({ slug: "bridge-opening", description_en: "Full text.\n\nSecond paragraph." });

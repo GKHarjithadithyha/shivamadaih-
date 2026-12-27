@@ -5,7 +5,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 
 import { EVENT_BATCH, eventHref, formatEventDate, type SiteEvent } from "@/modules/site/events";
-import { PAGE } from "@/modules/site/pages";
+import { type EventSection, PAGE } from "@/modules/site/pages";
 import { pick } from "@/modules/site/types";
 
 import { rememberOrigin } from "./event-origin";
@@ -28,24 +28,39 @@ interface More {
 const loaded = new Map<string, More>();
 
 /** Words of each section, and the last part of the address of its further batches. */
-const EVENTS = {
-  batches: "events",
-  heading: ["Latest events", "ಇತ್ತೀಚಿನ ಕಾರ್ಯಕ್ರಮಗಳು"],
-  more: ["Load more events", "ಇನ್ನಷ್ಟು ಕಾರ್ಯಕ್ರಮಗಳು"],
-  error: [
-    "Could not load more events. Please try again.",
-    "ಇನ್ನಷ್ಟು ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-  ],
-} as const;
-const WORKS = {
-  batches: "works",
-  heading: ["Latest works", "ಇತ್ತೀಚಿನ ಕಾಮಗಾರಿಗಳು"],
-  more: ["Load more works", "ಇನ್ನಷ್ಟು ಕಾಮಗಾರಿಗಳು"],
-  error: [
-    "Could not load more works. Please try again.",
-    "ಇನ್ನಷ್ಟು ಕಾಮಗಾರಿಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-  ],
-} as const;
+type Text = readonly [en: string, kn: string];
+const SECTIONS: Record<
+  EventSection,
+  { batches: string; heading: Text; more: Text; error: Text }
+> = {
+  [PAGE.inaugurations]: {
+    batches: "events",
+    heading: ["Latest events", "ಇತ್ತೀಚಿನ ಕಾರ್ಯಕ್ರಮಗಳು"],
+    more: ["Load more events", "ಇನ್ನಷ್ಟು ಕಾರ್ಯಕ್ರಮಗಳು"],
+    error: [
+      "Could not load more events. Please try again.",
+      "ಇನ್ನಷ್ಟು ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    ],
+  },
+  [PAGE.works]: {
+    batches: "works",
+    heading: ["Latest works", "ಇತ್ತೀಚಿನ ಕಾಮಗಾರಿಗಳು"],
+    more: ["Load more works", "ಇನ್ನಷ್ಟು ಕಾಮಗಾರಿಗಳು"],
+    error: [
+      "Could not load more works. Please try again.",
+      "ಇನ್ನಷ್ಟು ಕಾಮಗಾರಿಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    ],
+  },
+  [PAGE.meetings]: {
+    batches: "meetings",
+    heading: ["Latest meetings", "ಇತ್ತೀಚಿನ ಸಭೆಗಳು"],
+    more: ["Load more meetings", "ಇನ್ನಷ್ಟು ಸಭೆಗಳು"],
+    error: [
+      "Could not load more meetings. Please try again.",
+      "ಇನ್ನಷ್ಟು ಸಭೆಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+    ],
+  },
+};
 
 function Card({ event, kn }: { event: SiteEvent; kn: boolean }) {
   const [broken, setBroken] = useState(false);
@@ -86,8 +101,8 @@ function Card({ event, kn }: { event: SiteEvent; kn: boolean }) {
 }
 
 /**
- * Events or completed works the office published, newest first, as compact cards: twelve to start with, and twelve more
- * for every "Load more". Nothing is drawn while there are none.
+ * What the office published in one section, newest first, as compact cards: twelve to start with,
+ * and twelve more for every "Load more". Nothing is drawn while there is nothing.
  */
 export function EventCards({
   events,
@@ -103,8 +118,8 @@ export function EventCards({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const list = useRef<HTMLUListElement>(null);
-  if (events.length === 0) return null;
-  const text = events[0]?.page === PAGE.works ? WORKS : EVENTS;
+  if (!events[0]) return null;
+  const text = SECTIONS[events[0].page];
   const t = (key: "heading" | "more" | "error") => text[key][kn ? 1 : 0];
 
   const extra = state?.head === head ? state : undefined;

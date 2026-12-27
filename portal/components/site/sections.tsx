@@ -4,6 +4,7 @@ import { ArrowRight, MapPin } from "lucide-react";
 import Image from "next/image";
 import type { ComponentProps } from "react";
 
+import type { SiteEvent } from "@/modules/site/events";
 import { COLLECTION_PAGES, PAGE, pageHref, pageName } from "@/modules/site/pages";
 import { pick, type SiteData, type SitePost, type SitePublication } from "@/modules/site/types";
 
@@ -99,6 +100,12 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
         "/gallery/meeting-10.webp": ["An open-air meeting with families", "ಕುಟುಂಬಗಳೊಂದಿಗೆ ಬಯಲು ಸಭೆ"],
       },
     },
+  };
+  // What the office published and featured in these sections: the first slides of each slideshow.
+  const featured: Record<number, SiteEvent[] | undefined> = {
+    [PAGE.works]: data.featuredWorks,
+    [PAGE.inaugurations]: data.featuredEvents,
+    [PAGE.meetings]: data.featuredMeetings,
   };
   const both = (en: string | null, knText: string | null) => ({ en: en ?? "", kn: knText ?? "" });
 
@@ -239,20 +246,14 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                 target === PAGE.upcoming &&
                 (strips(target).length === 0 || inCollection(target).length > 0);
               const slides = albums.filter((album) => album.page === target && album.photos.length);
-              // The latest featured events and completed works are the first slides of their
-              // section's slideshow, ahead of the photographs. Wider screens then show that
+              // Featured entries come ahead of the photographs. Wider screens then show the
               // slideshow too, because a drifting strip cannot show what an event is.
-              const events =
-                target === PAGE.inaugurations
-                  ? data.featuredEvents
-                  : target === PAGE.works
-                    ? data.featuredWorks
-                    : [];
+              const events = featured[target] ?? [];
               const live = events.length > 0;
               const showcase = slides.length || live ? showcases[target] : undefined;
-              // Completed works are slides here and cards on their own page. The ones still among
-              // the posts are complaint stories, which are listed further down.
-              const listed = target === PAGE.works ? [] : inCollection(target);
+              // Only projects are cards here. A completed work among the posts is a complaint
+              // story, which is listed further down.
+              const listed = target === PAGE.upcoming ? inCollection(target) : [];
               return (
                 <section key={target} id={pageHref(target, false).slice(1)}>
                   <div className={showcase || projects ? "max-[700px]:hidden" : undefined}>
@@ -355,23 +356,14 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
     case PAGE.inaugurations:
     case PAGE.meetings:
       return (
-        <>
-          <EditorialGallery
-            kn={kn}
-            page={page}
-            about={showcases[page]!.about}
-            published={albums
-              .filter((album) => album.page === page)
-              .flatMap((album) => album.photos)}
-            // What the office published comes first, as cards: the photographs follow.
-            lead={
-              page === PAGE.meetings ? undefined : (
-                <EventCards events={data.events} more={data.moreEvents} kn={kn} />
-              )
-            }
-          />
-          {data.posts.length > 0 && <Collection posts={data.posts} kn={kn} />}
-        </>
+        <EditorialGallery
+          kn={kn}
+          page={page}
+          about={showcases[page]!.about}
+          published={albums.filter((album) => album.page === page).flatMap((album) => album.photos)}
+          // What the office published comes first, as cards: the photographs follow.
+          lead={<EventCards events={data.events} more={data.moreEvents} kn={kn} />}
+        />
       );
     case PAGE.gallery:
       return <Gallery posts={[...albums, ...data.posts]} kn={kn} />;

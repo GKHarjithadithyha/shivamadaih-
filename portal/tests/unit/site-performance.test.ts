@@ -38,7 +38,7 @@ describe("locate", () => {
   });
 
   it("reads the page of one entry the same from both", () => {
-    for (const page of [PAGE.works, PAGE.inaugurations])
+    for (const page of [PAGE.works, PAGE.inaugurations, PAGE.meetings])
       for (const kn of [false, true]) {
         const href = pageHref(page, kn, "ring-road");
         expect(locate(href)).toEqual({ page, kn, event: "ring-road" });

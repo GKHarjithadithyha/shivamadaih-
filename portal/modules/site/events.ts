@@ -1,7 +1,7 @@
 /**
- * Entries the office published in the admin panel for the two sections that show them as slides,
- * cards and pages of their own: events of "Functions & Inaugurations", and "Completed Works".
- * Both are rows of `posts`, and an "event" below is an entry of either.
+ * Entries the office published in the admin panel for the sections that show them as slides, cards
+ * and pages of their own: "Completed Works", "Functions & Inaugurations" and "Public Meetings".
+ * All are rows of `posts`, and an "event" below is an entry of any of them.
  *
  * Plain functions on plain data, so what is read from the database, which events the home page
  * shows and in what order can be tested without a database or a browser. Reading is in queries.ts,
@@ -9,7 +9,7 @@
  */
 import type { BilingualText } from "@/types/domain";
 
-import { EVENT_SLUG, PAGE, pageHref } from "./pages";
+import { EVENT_SLUG, type EventSection, PAGE, pageHref } from "./pages";
 import type { SitePhoto, SitePost } from "./types";
 
 /** `posts.category` of Functions & Inaugurations. */
@@ -19,6 +19,8 @@ export const EVENT_CATEGORY = "function_inauguration";
  * one to the other when the office marks the same row completed.
  */
 export const WORK_CATEGORY = "development_work";
+/** `posts.category` of Public Meetings. */
+export const MEETING_CATEGORY = "public_meeting";
 /** Featured events in the home page slideshow. */
 export const HOME_EVENTS = 10;
 /** Cards on the section page, and in every further batch behind "Load more". */
@@ -28,7 +30,7 @@ export const EVENT_BATCH = 12;
 export interface SiteEvent {
   id: string;
   /** Number of the section page that lists it. */
-  page: number;
+  page: EventSection;
   /** Last part of the address of the event's own page. */
   slug: string;
   title: BilingualText;
@@ -89,9 +91,10 @@ export function summarize(text: string, max = 200): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max / 2)).trimEnd()}…`;
 }
 
-/** The section that shows a row, or null: a project that is not completed belongs to neither. */
-function sectionOf(row: { category: string; project_status: string | null }): number | null {
+/** The section that shows a row, or null: a project that is not completed belongs to none. */
+function sectionOf(row: { category: string; project_status: string | null }): EventSection | null {
   if (row.category === EVENT_CATEGORY) return PAGE.inaugurations;
+  if (row.category === MEETING_CATEGORY) return PAGE.meetings;
   return row.category === WORK_CATEGORY && row.project_status === "completed" ? PAGE.works : null;
 }
 

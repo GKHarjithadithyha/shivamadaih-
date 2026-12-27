@@ -35,13 +35,14 @@ export const PAGE = {
   publication: 14,
 } as const;
 
+/** The sections whose published entries are slides and cards, and have a page each (events.ts). */
+const EVENT_PAGES = [PAGE.works, PAGE.inaugurations, PAGE.meetings] as const;
+export type EventSection = (typeof EVENT_PAGES)[number];
+export const isEventSection = (page: number): page is EventSection =>
+  (EVENT_PAGES as readonly number[]).includes(page);
+
 /** The four portfolio collections, in homepage order. */
-export const COLLECTION_PAGES: readonly number[] = [
-  PAGE.works,
-  PAGE.inaugurations,
-  PAGE.meetings,
-  PAGE.upcoming,
-];
+export const COLLECTION_PAGES: readonly number[] = [...EVENT_PAGES, PAGE.upcoming];
 
 export const SITE_PATHS: readonly string[] = PAGES.map(([path]) => path);
 
@@ -54,8 +55,8 @@ export const EVENT_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /**
  * English pages live at /<path>, Kannada pages at /kn/<path>. Staff pages have one address.
- * An event of Functions & Inaugurations and a completed work have their own page below their
- * section: /<path>/<event>.
+ * An event, a completed work and a public meeting have their own page below their section:
+ * /<path>/<event>.
  */
 export function pageHref(page: number, kn: boolean, event?: string): string {
   if (page === PAGE.admin) return "/admin";
@@ -72,10 +73,9 @@ export function resolveSlug(
   // "/kn/" + "" cannot be reached; an unknown address does not exist.
   if (page < 0) return null;
   if (rest.length <= 1) return { page, kn };
-  // The only nested addresses are the pages of one entry: /inaugurations/<slug>, /works/<slug>.
+  // The only nested addresses are the pages of one entry, such as /inaugurations/<slug>.
   const event = rest[1];
-  const nested = page === PAGE.inaugurations || page === PAGE.works;
-  return nested && rest.length === 2 && event && EVENT_SLUG.test(event)
+  return isEventSection(page) && rest.length === 2 && event && EVENT_SLUG.test(event)
     ? { page, kn, event }
     : null;
 }
