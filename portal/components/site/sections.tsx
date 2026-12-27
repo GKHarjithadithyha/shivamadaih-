@@ -378,9 +378,6 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
             guest={data.guestComplaints}
           />
           {stories.length > 0 && <Collection posts={stories} kn={kn} />}
-          <a href="https://www.myscheme.gov.in/" className="link">
-            myScheme ↗
-          </a>
         </>
       );
     case PAGE.contact:
