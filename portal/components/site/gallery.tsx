@@ -677,7 +677,7 @@ export function Showcase({
   night?: boolean;
   /** Captions for bundled photographs, by address: English, Kannada. */
   captions?: Record<string, [string, string]>;
-  /** Events the office published: the latest featured ones are the first slides. */
+  /** Events or works the office published: the latest featured ones are the first slides. */
   events?: SiteEvent[];
 }) {
   const t = (en: string, knText: string) => (kn ? knText : en);

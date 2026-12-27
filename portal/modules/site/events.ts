@@ -1,5 +1,7 @@
 /**
- * Events of "Functions & Inaugurations" that the office published in the admin panel.
+ * Entries the office published in the admin panel for the two sections that show them as slides,
+ * cards and pages of their own: events of "Functions & Inaugurations", and "Completed Works".
+ * Both are rows of `posts`, and an "event" below is an entry of either.
  *
  * Plain functions on plain data, so what is read from the database, which events the home page
  * shows and in what order can be tested without a database or a browser. Reading is in queries.ts,
@@ -10,8 +12,13 @@ import type { BilingualText } from "@/types/domain";
 import { EVENT_SLUG, PAGE, pageHref } from "./pages";
 import type { SitePhoto, SitePost } from "./types";
 
-/** `posts.category` of this section. */
+/** `posts.category` of Functions & Inaugurations. */
 export const EVENT_CATEGORY = "function_inauguration";
+/**
+ * `posts.category` of Completed Works, which it shares with Upcoming Projects: a project moves from
+ * one to the other when the office marks the same row completed.
+ */
+export const WORK_CATEGORY = "development_work";
 /** Featured events in the home page slideshow. */
 export const HOME_EVENTS = 10;
 /** Cards on the section page, and in every further batch behind "Load more". */
@@ -20,13 +27,15 @@ export const EVENT_BATCH = 12;
 /** A published event as a list or a slide shows it. */
 export interface SiteEvent {
   id: string;
+  /** Number of the section page that lists it. */
+  page: number;
   /** Last part of the address of the event's own page. */
   slug: string;
   title: BilingualText;
   /** Plain start of the description, short enough for a slide. */
   summary: BilingualText;
   location: BilingualText;
-  /** Calendar day of the event, `YYYY-MM-DD`. */
+  /** Calendar day of the event, or of the completion of a work, `YYYY-MM-DD`. */
   eventDate: string | null;
   publishedAt: string | null;
   featured: boolean;
@@ -46,6 +55,7 @@ export interface EventRow<Media> {
   id: string;
   slug: string;
   category: string;
+  project_status: string | null;
   publication_status: string;
   deleted_at: string | null;
   title_en: string | null;
@@ -55,6 +65,7 @@ export interface EventRow<Media> {
   location_en: string | null;
   location_kn: string | null;
   event_date: string | null;
+  completion_date: string | null;
   published_at: string | null;
   is_featured: boolean;
   cover_image_id: string | null;
@@ -78,10 +89,17 @@ export function summarize(text: string, max = 200): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(" "), max / 2)).trimEnd()}…`;
 }
 
+/** The section that shows a row, or null: a project that is not completed belongs to neither. */
+function sectionOf(row: { category: string; project_status: string | null }): number | null {
+  if (row.category === EVENT_CATEGORY) return PAGE.inaugurations;
+  return row.category === WORK_CATEGORY && row.project_status === "completed" ? PAGE.works : null;
+}
+
 function read<Media>(row: EventRow<Media>, toPhoto: (media: Media | null) => SitePhoto | null) {
   // Row Level Security already hides everything that is not published. The rule is repeated here,
   // where it can be seen and tested, so a looser policy can never publish a draft by accident.
-  if (row.category !== EVENT_CATEGORY || row.publication_status !== "published") return null;
+  const page = sectionOf(row);
+  if (page === null || row.publication_status !== "published") return null;
   if (row.deleted_at || !EVENT_SLUG.test(row.slug)) return null;
 
   const valid = row.post_media
@@ -101,11 +119,12 @@ function read<Media>(row: EventRow<Media>, toPhoto: (media: Media | null) => Sit
   const description = both(row.description_en, row.description_kn);
   const event: SiteEvent = {
     id: row.id,
+    page,
     slug: row.slug,
     title: both(row.title_en, row.title_kn),
     summary: { en: summarize(description.en), kn: summarize(description.kn) },
     location: both(row.location_en, row.location_kn),
-    eventDate: row.event_date,
+    eventDate: page === PAGE.works ? row.completion_date : row.event_date,
     publishedAt: row.published_at,
     featured: row.is_featured,
     cover: photos[0] ?? null,
@@ -175,7 +194,7 @@ export function slideItems(events: readonly SiteEvent[], albums: readonly SitePo
 /** The photograph of an event as a post of one photograph, which the full-screen viewer shows. */
 export const coverPost = (event: SiteEvent): SitePost => ({
   id: event.id,
-  page: PAGE.inaugurations,
+  page: event.page,
   title: event.title,
   description: event.summary,
   tags: [],
@@ -183,8 +202,8 @@ export const coverPost = (event: SiteEvent): SitePost => ({
   isStory: false,
 });
 
-export const eventHref = (event: Pick<SiteEvent, "slug">, kn: boolean) =>
-  pageHref(PAGE.inaugurations, kn, event.slug);
+export const eventHref = (event: Pick<SiteEvent, "page" | "slug">, kn: boolean) =>
+  pageHref(event.page, kn, event.slug);
 
 const MONTHS = {
   en: ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"],

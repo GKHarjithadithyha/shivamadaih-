@@ -239,12 +239,20 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                 target === PAGE.upcoming &&
                 (strips(target).length === 0 || inCollection(target).length > 0);
               const slides = albums.filter((album) => album.page === target && album.photos.length);
-              // The latest featured events of Functions & Inaugurations are the first slides of its
-              // slideshow, ahead of the photographs. Wider screens then show that slideshow too,
-              // because a drifting strip cannot show what an event is.
-              const events = target === PAGE.inaugurations ? data.featuredEvents : [];
+              // The latest featured events and completed works are the first slides of their
+              // section's slideshow, ahead of the photographs. Wider screens then show that
+              // slideshow too, because a drifting strip cannot show what an event is.
+              const events =
+                target === PAGE.inaugurations
+                  ? data.featuredEvents
+                  : target === PAGE.works
+                    ? data.featuredWorks
+                    : [];
               const live = events.length > 0;
               const showcase = slides.length || live ? showcases[target] : undefined;
+              // Completed works are slides here and cards on their own page. The ones still among
+              // the posts are complaint stories, which are listed further down.
+              const listed = target === PAGE.works ? [] : inCollection(target);
               return (
                 <section key={target} id={pageHref(target, false).slice(1)}>
                   <div className={showcase || projects ? "max-[700px]:hidden" : undefined}>
@@ -269,9 +277,9 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                       />
                     </div>
                   )}
-                  {!live && (strips(target).length === 0 || inCollection(target).length > 0) && (
+                  {!live && (strips(target).length === 0 || listed.length > 0) && (
                     <Collection
-                      posts={inCollection(target)}
+                      posts={listed}
                       kn={kn}
                       home
                       showcase={
@@ -355,11 +363,11 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
             published={albums
               .filter((album) => album.page === page)
               .flatMap((album) => album.photos)}
-            // Events the office published come first, as cards: the photographs follow.
+            // What the office published comes first, as cards: the photographs follow.
             lead={
-              page === PAGE.inaugurations ? (
+              page === PAGE.meetings ? undefined : (
                 <EventCards events={data.events} more={data.moreEvents} kn={kn} />
-              ) : undefined
+              )
             }
           />
           {data.posts.length > 0 && <Collection posts={data.posts} kn={kn} />}

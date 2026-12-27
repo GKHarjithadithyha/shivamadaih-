@@ -48,14 +48,15 @@ function Tile({
 }
 
 /**
- * The page of one published event: its cover, name, date and place, the full description, and the
- * other photographs. The language comes from the address, like every page.
+ * The page of one published event or completed work: its cover, name, date and place, the full
+ * description, and the other photographs. The language comes from the address, like every page.
  */
 export function EventDetail({ event }: { event: SiteEventPage }) {
   const { kn } = locate(usePathname());
   const [view, setView] = useState<{ post: SitePost; index: number }>();
   const t = (en: string, knText: string) => (kn ? knText : en);
-  const category = pageHref(PAGE.inaugurations, kn);
+  const work = event.page === PAGE.works;
+  const category = pageHref(event.page, kn);
   const title = pick(event.title, kn);
   const date = formatEventDate(event.eventDate, kn);
   const place = pick(event.location, kn);
@@ -64,7 +65,7 @@ export function EventDetail({ event }: { event: SiteEventPage }) {
   // One post for the viewer to page through: the cover first, then the others.
   const post: SitePost = {
     id: event.id,
-    page: PAGE.inaugurations,
+    page: event.page,
     title: event.title,
     description: event.description,
     tags: [],
@@ -85,7 +86,12 @@ export function EventDetail({ event }: { event: SiteEventPage }) {
     <div className="wrap inner eventPage">
       <SiteLink className="eventBack" href={category} onClick={back}>
         <ArrowLeft size={18} aria-hidden />
-        {t(`Back to ${pageName(PAGE.inaugurations, false)}`, "ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಉದ್ಘಾಟನೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ")}
+        {t(
+          `Back to ${pageName(event.page, false)}`,
+          work
+            ? "ಪೂರ್ಣಗೊಂಡ ಕಾಮಗಾರಿಗಳಿಗೆ ಹಿಂತಿರುಗಿ"
+            : "ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಉದ್ಘಾಟನೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
+        )}
       </SiteLink>
       <article>
         {cover && (
@@ -104,6 +110,7 @@ export function EventDetail({ event }: { event: SiteEventPage }) {
             {date && (
               <span>
                 <CalendarDays size={18} aria-hidden />
+                {work && `${t("Completed:", "ಪೂರ್ಣಗೊಂಡ ದಿನಾಂಕ:")} `}
                 <time dateTime={event.eventDate ?? undefined}>{date}</time>
               </span>
             )}
@@ -131,7 +138,10 @@ export function EventDetail({ event }: { event: SiteEventPage }) {
           </div>
         )}
         <SiteLink className="btn outlineBtn eventAll" href={category}>
-          {t("Explore all inaugurations", "ಎಲ್ಲಾ ಉದ್ಘಾಟನೆಗಳನ್ನು ನೋಡಿ")} <ArrowRight size={18} aria-hidden />
+          {work
+            ? t("Explore all works", "ಎಲ್ಲಾ ಕಾಮಗಾರಿಗಳನ್ನು ನೋಡಿ")
+            : t("Explore all inaugurations", "ಎಲ್ಲಾ ಉದ್ಘಾಟನೆಗಳನ್ನು ನೋಡಿ")}{" "}
+          <ArrowRight size={18} aria-hidden />
         </SiteLink>
       </article>
       {view && (

@@ -35,6 +35,7 @@ function row(change: Partial<EventRow<string>> = {}): EventRow<string> {
     id: `00000000-0000-4000-8000-${String(counter).padStart(12, "0")}`,
     slug: `event-${counter}`,
     category: "function_inauguration",
+    project_status: null,
     publication_status: "published",
     deleted_at: null,
     title_en: `Event ${counter}`,
@@ -44,6 +45,7 @@ function row(change: Partial<EventRow<string>> = {}): EventRow<string> {
     location_en: "Hosadurga",
     location_kn: "ಹೊಸದುರ್ಗ",
     event_date: "2026-12-20",
+    completion_date: null,
     published_at: "2026-12-21T08:00:00Z",
     is_featured: true,
     cover_image_id: null,
@@ -51,6 +53,16 @@ function row(change: Partial<EventRow<string>> = {}): EventRow<string> {
     ...change,
   };
 }
+
+/** A completed work: the same table, told apart by its category and project status. */
+const workRow = (change: Partial<EventRow<string>> = {}) =>
+  row({
+    category: "development_work",
+    project_status: "completed",
+    event_date: null,
+    completion_date: "2026-11-30",
+    ...change,
+  });
 
 const event = (change: Partial<SiteEvent> = {}): SiteEvent => ({
   ...mapEvent(row(), toPhoto)!,
@@ -68,11 +80,32 @@ describe("which events are shown", () => {
     ["draft", { publication_status: "draft" }],
     ["archived", { publication_status: "archived" }],
     ["deleted", { deleted_at: "2026-12-22T00:00:00Z" }],
-    ["another section", { category: "development_work" }],
+    ["another section", { category: "public_meeting" }],
     ["a slug that cannot be an address", { slug: "Bad Slug/../x" }],
   ])("hides %s", (_, change) => {
     expect(mapEvent(row(change), toPhoto)).toBeNull();
     expect(mapEventPage(row(change), toPhoto)).toBeNull();
+  });
+
+  it("shows a completed work in its own section, with its completion date", () => {
+    expect(mapEvent(workRow(), toPhoto)).toMatchObject({
+      page: PAGE.works,
+      eventDate: "2026-11-30",
+      featured: true,
+    });
+    expect(mapEvent(row(), toPhoto)).toMatchObject({ page: PAGE.inaugurations });
+  });
+
+  it.each([
+    ...["proposed", "approved", "upcoming", "in_progress", null].map(
+      (project_status) => [`a project that is ${project_status}`, { project_status }] as const,
+    ),
+    ["a draft", { publication_status: "draft" }] as const,
+    ["an archived work", { publication_status: "archived" }] as const,
+    ["a deleted work", { deleted_at: "2026-12-22T00:00:00Z" }] as const,
+  ])("hides %s from Completed Works", (_, change) => {
+    expect(mapEvent(workRow(change), toPhoto)).toBeNull();
+    expect(mapEventPage(workRow(change), toPhoto)).toBeNull();
   });
 
   it("keeps an event without a photograph for the section page, with nothing to show", () => {
@@ -221,11 +254,14 @@ describe("featured events of the home page", () => {
   });
 });
 
-describe("slides of the home page", () => {
-  const albums = STATIC_ALBUMS.filter((album) => album.page === PAGE.inaugurations).map(
+describe.each([
+  ["Functions & Inaugurations", PAGE.inaugurations],
+  ["Completed Works", PAGE.works],
+])("slides of the home page: %s", (_, page) => {
+  const albums = STATIC_ALBUMS.filter((album) => album.page === page).map(
     (album) => ({
       id: album.id,
-      page: PAGE.inaugurations,
+      page,
       title: album.title,
       description: album.description,
       tags: [],
@@ -278,8 +314,12 @@ describe("slides of the home page", () => {
 
 describe("addresses of events", () => {
   it("builds the page of an event in both languages", () => {
-    expect(eventHref({ slug: "bridge-opening" }, false)).toBe("/inaugurations/bridge-opening");
-    expect(eventHref({ slug: "bridge-opening" }, true)).toBe("/kn/inaugurations/bridge-opening");
+    const opening = { page: PAGE.inaugurations, slug: "bridge-opening" };
+    expect(eventHref(opening, false)).toBe("/inaugurations/bridge-opening");
+    expect(eventHref(opening, true)).toBe("/kn/inaugurations/bridge-opening");
+    const work = { page: PAGE.works, slug: "new-road" };
+    expect(eventHref(work, false)).toBe("/works/new-road");
+    expect(eventHref(work, true)).toBe("/kn/works/new-road");
     expect(pageHref(PAGE.inaugurations, false)).toBe("/inaugurations");
   });
 
@@ -294,6 +334,11 @@ describe("addresses of events", () => {
       kn: true,
       event: "bridge-opening",
     });
+    expect(resolveSlug(["kn", "works", "new-road"])).toEqual({
+      page: PAGE.works,
+      kn: true,
+      event: "new-road",
+    });
     expect(locate("/kn/inaugurations/bridge-opening")).toEqual({
       page: PAGE.inaugurations,
       kn: true,
@@ -302,7 +347,8 @@ describe("addresses of events", () => {
   });
 
   it("knows no other nested address", () => {
-    expect(resolveSlug(["works", "bridge-opening"])).toBeNull();
+    expect(resolveSlug(["upcoming", "new-road"])).toBeNull();
+    expect(resolveSlug(["meetings", "bridge-opening"])).toBeNull();
     expect(resolveSlug(["inaugurations", "Bridge"])).toBeNull();
     expect(resolveSlug(["inaugurations", "a", "b"])).toBeNull();
     expect(resolveSlug(["inaugurations", "-x"])).toBeNull();

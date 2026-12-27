@@ -4,7 +4,13 @@ import { notFound, redirect } from "next/navigation";
 import { EventDetail } from "@/components/site/event-detail";
 import { PageView } from "@/components/site/page-view";
 import { PAGE, pageHref, pageName, resolveSlug } from "@/modules/site/pages";
-import { getEventPage, getSettings, getSiteData, siteName } from "@/modules/site/queries";
+import {
+  type EventSection,
+  getEventPage,
+  getSettings,
+  getSiteData,
+  siteName,
+} from "@/modules/site/queries";
 import { pick } from "@/modules/site/types";
 
 // Every visitor gets the same copy of a page, built on its first visit and renewed about once a
@@ -29,6 +35,9 @@ async function route(params: Props["params"]): Promise<{ page: number; kn: boole
   return target;
 }
 
+/** The entry at a nested address, which resolveSlug allows in the two sections that have them. */
+const entry = (page: number, slug: string) => getEventPage(page as EventSection, slug);
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { page, kn, event } = await route(params);
   const org = pick(siteName(await getSettings()), kn);
@@ -37,7 +46,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     alternates: { languages: { kn: pageHref(page, true, event), en: pageHref(page, false, event) } },
   };
   if (event) {
-    const found = await getEventPage(event);
+    const found = await entry(page, event);
     if (!found) notFound();
     const title = `${pick(found.title, kn)} | ${org}`;
     const description = pick(found.summary, kn) || pageName(page, kn);
@@ -67,7 +76,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function SitePage({ params }: Props) {
   const { page, event } = await route(params);
   if (event) {
-    const found = await getEventPage(event);
+    const found = await entry(page, event);
     // Not published, or never existed: the same page for both.
     if (!found) notFound();
     return <EventDetail event={found} />;

@@ -54,7 +54,8 @@ export const EVENT_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 /**
  * English pages live at /<path>, Kannada pages at /kn/<path>. Staff pages have one address.
- * An event of Functions & Inaugurations has its own page below its section: /<path>/<event>.
+ * An event of Functions & Inaugurations and a completed work have their own page below their
+ * section: /<path>/<event>.
  */
 export function pageHref(page: number, kn: boolean, event?: string): string {
   if (page === PAGE.admin) return "/admin";
@@ -71,9 +72,10 @@ export function resolveSlug(
   // "/kn/" + "" cannot be reached; an unknown address does not exist.
   if (page < 0) return null;
   if (rest.length <= 1) return { page, kn };
-  // The only nested address is the page of one event: /inaugurations/<slug>.
+  // The only nested addresses are the pages of one entry: /inaugurations/<slug>, /works/<slug>.
   const event = rest[1];
-  return page === PAGE.inaugurations && rest.length === 2 && event && EVENT_SLUG.test(event)
+  const nested = page === PAGE.inaugurations || page === PAGE.works;
+  return nested && rest.length === 2 && event && EVENT_SLUG.test(event)
     ? { page, kn, event }
     : null;
 }

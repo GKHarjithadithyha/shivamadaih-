@@ -107,7 +107,12 @@ export interface SiteData extends SiteFrame {
   posts: SitePost[];
   /** Home page only: the latest featured events of Functions & Inaugurations, newest first. */
   featuredEvents: SiteEvent[];
-  /** Functions & Inaugurations page only: its first batch of events, newest first. */
+  /** Home page only: the latest featured completed works, newest first. */
+  featuredWorks: SiteEvent[];
+  /**
+   * Functions & Inaugurations and Completed Works pages only: the first batch of the section's
+   * entries, newest first.
+   */
   events: SiteEvent[];
   /** Whether more events than `events` are published. */
   moreEvents: boolean;

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useRef, useState } from "react";
 
 import { EVENT_BATCH, eventHref, formatEventDate, type SiteEvent } from "@/modules/site/events";
+import { PAGE } from "@/modules/site/pages";
 import { pick } from "@/modules/site/types";
 
 import { rememberOrigin } from "./event-origin";
@@ -25,6 +26,26 @@ interface More {
  * event then finds the list as it was left, and the browser puts the page at the same place.
  */
 const loaded = new Map<string, More>();
+
+/** Words of each section, and the last part of the address of its further batches. */
+const EVENTS = {
+  batches: "events",
+  heading: ["Latest events", "ಇತ್ತೀಚಿನ ಕಾರ್ಯಕ್ರಮಗಳು"],
+  more: ["Load more events", "ಇನ್ನಷ್ಟು ಕಾರ್ಯಕ್ರಮಗಳು"],
+  error: [
+    "Could not load more events. Please try again.",
+    "ಇನ್ನಷ್ಟು ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  ],
+} as const;
+const WORKS = {
+  batches: "works",
+  heading: ["Latest works", "ಇತ್ತೀಚಿನ ಕಾಮಗಾರಿಗಳು"],
+  more: ["Load more works", "ಇನ್ನಷ್ಟು ಕಾಮಗಾರಿಗಳು"],
+  error: [
+    "Could not load more works. Please try again.",
+    "ಇನ್ನಷ್ಟು ಕಾಮಗಾರಿಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+  ],
+} as const;
 
 function Card({ event, kn }: { event: SiteEvent; kn: boolean }) {
   const [broken, setBroken] = useState(false);
@@ -65,7 +86,7 @@ function Card({ event, kn }: { event: SiteEvent; kn: boolean }) {
 }
 
 /**
- * Events the office published, newest first, as compact cards: twelve to start with, and twelve more
+ * Events or completed works the office published, newest first, as compact cards: twelve to start with, and twelve more
  * for every "Load more". Nothing is drawn while there are none.
  */
 export function EventCards({
@@ -82,8 +103,9 @@ export function EventCards({
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
   const list = useRef<HTMLUListElement>(null);
-  const t = (en: string, knText: string) => (kn ? knText : en);
   if (events.length === 0) return null;
+  const text = events[0]?.page === PAGE.works ? WORKS : EVENTS;
+  const t = (key: "heading" | "more" | "error") => text[key][kn ? 1 : 0];
 
   const extra = state?.head === head ? state : undefined;
   const shown = [...events, ...(extra?.items ?? [])];
@@ -94,7 +116,7 @@ export function EventCards({
     setFailed(false);
     const pages = (extra?.pages ?? 0) + 1;
     try {
-      const response = await fetch(`/api/v1/site/events/${EVENT_BATCH * pages}`);
+      const response = await fetch(`/api/v1/site/${text.batches}/${EVENT_BATCH * pages}`);
       if (!response.ok) throw new Error(String(response.status));
       const next = (await response.json()) as { items: SiteEvent[]; more: boolean };
       // A new event may have moved the others down: none is listed twice.
@@ -120,7 +142,7 @@ export function EventCards({
 
   return (
     <section className="eventList" aria-labelledby="event-list-heading">
-      <h2 id="event-list-heading">{t("Latest events", "ಇತ್ತೀಚಿನ ಕಾರ್ಯಕ್ರಮಗಳು")}</h2>
+      <h2 id="event-list-heading">{t("heading")}</h2>
       <ul ref={list} className="eventGrid">
         {shown.map((event) => (
           <Card key={event.id} event={event} kn={kn} />
@@ -128,12 +150,12 @@ export function EventCards({
       </ul>
       {failed && (
         <p className="eventError" role="status">
-          {t("Could not load more events. Please try again.", "ಇನ್ನಷ್ಟು ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.")}
+          {t("error")}
         </p>
       )}
       {hasMore && (
         <button className="btn editorialMore" disabled={busy} aria-busy={busy} onClick={loadMore}>
-          {t("Load more events", "ಇನ್ನಷ್ಟು ಕಾರ್ಯಕ್ರಮಗಳು")}
+          {t("more")}
         </button>
       )}
     </section>
