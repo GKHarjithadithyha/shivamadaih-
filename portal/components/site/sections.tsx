@@ -12,8 +12,10 @@ import { CitizenServices } from "./citizen-services";
 import { Collection, Rich } from "./collection";
 import { Complaints } from "./complaints";
 import { ContactForm } from "./contact-form";
+import { EditorialGallery } from "./editorial-gallery";
 import { Gallery, PhotoGrid, PhotoStrip, Showcase } from "./gallery";
 import { NewsList } from "./news";
+import { SiteLink } from "./site-link";
 import { SocialLinks } from "./social-links";
 
 export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; page: number }) {
@@ -242,9 +244,9 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                   <div className={showcase || projects ? "max-[700px]:hidden" : undefined}>
                     <div className="sectionHead">
                       <h2>{pageName(target, kn)}</h2>
-                      <a className="link" href={href(target)}>
+                      <SiteLink className="link" href={href(target)}>
                         {t("View all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ")} <ArrowRight />
-                      </a>
+                      </SiteLink>
                     </div>
                     {strips(target)}
                   </div>
@@ -290,9 +292,9 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
               <section id="news">
                 <div className="sectionHead">
                   <h2>{pageName(PAGE.news, kn)}</h2>
-                  <a className="link" href={href(PAGE.news)}>
+                  <SiteLink className="link" href={href(PAGE.news)}>
                     {t("View all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ")} <ArrowRight />
-                  </a>
+                  </SiteLink>
                 </div>
                 <NewsList items={data.news} kn={kn} home />
               </section>
@@ -314,9 +316,9 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                 )}
               </p>
               <div>
-                <a className="closingAction" href={href(PAGE.contact)}>
+                <SiteLink className="closingAction" href={href(PAGE.contact)}>
                   {t("Contact the Office", "ಕಚೇರಿಯನ್ನು ಸಂಪರ್ಕಿಸಿ")} <ArrowRight size={18} aria-hidden />
-                </a>
+                </SiteLink>
                 {mapQuery && (
                   <a
                     className="closingMap"
@@ -334,6 +336,22 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
       );
     case PAGE.about:
       return <About kn={kn} name={org} about={about} />;
+    case PAGE.works:
+    case PAGE.inaugurations:
+    case PAGE.meetings:
+      return (
+        <>
+          <EditorialGallery
+            kn={kn}
+            page={page}
+            about={showcases[page]!.about}
+            published={albums
+              .filter((album) => album.page === page)
+              .flatMap((album) => album.photos)}
+          />
+          {data.posts.length > 0 && <Collection posts={data.posts} kn={kn} />}
+        </>
+      );
     case PAGE.gallery:
       return <Gallery posts={[...albums, ...data.posts]} kn={kn} />;
     case PAGE.complaints:

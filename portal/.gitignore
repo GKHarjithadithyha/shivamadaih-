@@ -19,5 +19,9 @@ supabase/.temp
 !/public/gallery/work-??-sm.webp
 !/public/gallery/inauguration-??.webp
 !/public/gallery/inauguration-??-sm.webp
+!/public/gallery/inauguration-??-tile.webp
 !/public/gallery/meeting-??.webp
 !/public/gallery/meeting-??-sm.webp
+!/public/gallery/completed-works/
+!/public/gallery/inaugurations/
+!/public/gallery/public-meetings/

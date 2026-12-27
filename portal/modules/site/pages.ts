@@ -62,3 +62,12 @@ export function resolveSlug(slug: readonly string[] = []): { page: number; kn: b
   // "/kn/" + "" cannot be reached; an unknown or nested address does not exist.
   return page < 0 || rest.length > 1 ? null : { page, kn };
 }
+
+/**
+ * Page and language of the address in the browser. An address that is not a page counts as Home:
+ * one of them is /auto, which next.config.mjs puts behind "/" for a first visit.
+ */
+export function locate(pathname: string): { page: number; kn: boolean } {
+  const slug = pathname.split("/").filter(Boolean);
+  return resolveSlug(slug) ?? { page: PAGE.home, kn: slug[0] === "kn" };
+}

@@ -1,22 +1,30 @@
 import type { Metadata } from "next";
-import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 
-import { Portal } from "@/components/site/portal";
+import { PageView } from "@/components/site/page-view";
 import { PAGE, pageHref, pageName, resolveSlug } from "@/modules/site/pages";
 import { getSettings, getSiteData, siteName } from "@/modules/site/queries";
 import { pick } from "@/modules/site/types";
 
-// Always read from the database, so changes made in the admin panel show at once.
-export const dynamic = "force-dynamic";
+// Every visitor gets the same copy of a page, built on its first visit and renewed about once a
+// minute. Read only published content here: no cookies, no session, nothing about one visitor.
+export const revalidate = 60;
+export const generateStaticParams = () => [];
 
 interface Props {
   params: Promise<{ slug?: string[] }>;
 }
 
 async function route(params: Props["params"]) {
-  const target = resolveSlug((await params).slug);
+  const { slug } = await params;
+  // next.config.mjs shows this address at "/" until the visitor has a language.
+  if (slug?.join("/") === "auto") {
+    if ((await getSettings())?.default_language === "kn") redirect("/kn");
+    return { page: PAGE.home, kn: false };
+  }
+  const target = resolveSlug(slug);
   if (!target) notFound();
+  if (target.page === PAGE.admin) redirect("/admin");
   return target;
 }
 
@@ -35,12 +43,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function SitePage({ params }: Props) {
-  const { page, kn } = await route(params);
-  if (page === PAGE.admin) redirect("/admin");
-  if (page === PAGE.home && !kn) {
-    // The visitor's last choice wins over the default language set in the admin panel.
-    const chosen = (await cookies()).get("site_lang")?.value;
-    if ((chosen ?? (await getSettings())?.default_language) === "kn") redirect("/kn");
-  }
-  return <Portal page={page} initialKn={kn} data={await getSiteData(page)} />;
+  const { page } = await route(params);
+  return <PageView page={page} loaded={await getSiteData(page)} />;
 }

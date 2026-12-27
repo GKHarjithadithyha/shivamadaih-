@@ -8,6 +8,8 @@ import {
   Send,
 } from "lucide-react";
 
+import { SiteLink } from "./site-link";
+
 /** Home page entry to the complaint form and complaint tracking. */
 export function CitizenServices({ kn, href }: { kn: boolean; href: string }) {
   const t = (en: string, knText: string) => (kn ? knText : en);
@@ -31,7 +33,7 @@ export function CitizenServices({ kn, href }: { kn: boolean; href: string }) {
         </p>
       </div>
       <div className="citizenCards">
-        <a className="serviceCard raise" href={`${href}#submit`}>
+        <SiteLink className="serviceCard raise" href={`${href}#submit`}>
           <span className="serviceIcon">
             <FilePenLine size={22} aria-hidden />
           </span>
@@ -45,8 +47,8 @@ export function CitizenServices({ kn, href }: { kn: boolean; href: string }) {
           <i className="serviceArrow" aria-hidden>
             <ArrowRight size={20} />
           </i>
-        </a>
-        <a className="serviceCard track" href={`${href}#track`}>
+        </SiteLink>
+        <SiteLink className="serviceCard track" href={`${href}#track`}>
           <span className="serviceIcon">
             <SearchCheck size={22} aria-hidden />
           </span>
@@ -55,7 +57,7 @@ export function CitizenServices({ kn, href }: { kn: boolean; href: string }) {
           <i className="serviceArrow" aria-hidden>
             <ChevronRight size={20} />
           </i>
-        </a>
+        </SiteLink>
       </div>
       <ol className="serviceSteps">
         {steps.map(([Icon, label]) => (

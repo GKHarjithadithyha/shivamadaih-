@@ -40,7 +40,24 @@ export interface SitePublication {
   pdfUrl: string | null;
   downloadUrl: string | null;
 }
-export interface SiteData {
+
+/** What the header, menu and footer show on every page. */
+export interface SiteFrame {
+  name: BilingualText;
+  logo: SitePhoto | null;
+  footerLogo: SitePhoto | null;
+  address: BilingualText;
+  timings: BilingualText;
+  phone: string;
+  email: string;
+  social: { network: string; url: string }[];
+  /** What the map is centred on: exact coordinates when set, otherwise the address. */
+  mapQuery: BilingualText;
+  /** Download address of the Kannada book, offered in the phone menu. */
+  bookUrl: string | null;
+}
+
+export interface SiteData extends SiteFrame {
   /** Complaints are accepted without mobile verification. */
   guestComplaints: boolean;
   news: {
@@ -71,16 +88,6 @@ export interface SiteData {
     stats: Row<"constituency_stats">[];
   } | null;
   publications: SitePublication[];
-  name: BilingualText;
-  logo: SitePhoto | null;
-  footerLogo: SitePhoto | null;
-  address: BilingualText;
-  timings: BilingualText;
-  phone: string;
-  email: string;
-  social: { network: string; url: string }[];
-  /** What the map is centred on: exact coordinates when set, otherwise the address. */
-  mapQuery: BilingualText;
   hero: {
     heading: BilingualText;
     description: BilingualText;

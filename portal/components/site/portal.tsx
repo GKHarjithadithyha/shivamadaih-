@@ -1,31 +1,27 @@
 "use client";
 
 import {
-  ArrowRight,
   BookOpen,
   Briefcase,
   ChevronDown,
-  Construction,
   Download,
-  FilePenLine,
   House,
   Landmark,
   Menu,
   MessageSquareText,
   Phone,
-  SearchCheck,
   UserRound,
   X,
 } from "lucide-react";
-import Image, { getImageProps } from "next/image";
-import { useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import Image from "next/image";
+import { usePathname } from "next/navigation";
+import { memo, type ReactNode, useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
 
-import { COLLECTION_PAGES, PAGE, pageHref, pageName } from "@/modules/site/pages";
-import { pick, type SiteData, type SitePhoto } from "@/modules/site/types";
+import { COLLECTION_PAGES, locate, PAGE, pageHref, pageName } from "@/modules/site/pages";
+import { pick, type SiteFrame, type SitePhoto } from "@/modules/site/types";
 
-import { HeroVideo } from "./hero-video";
-import { PageSections } from "./sections";
+import { SetFrame } from "./latest";
+import { SiteLink } from "./site-link";
 import { SocialLinks } from "./social-links";
 
 const OUR_WORK = [...COLLECTION_PAGES, PAGE.gallery, PAGE.news];
@@ -49,106 +45,136 @@ function Logo({ photo }: { photo: SitePhoto | null }) {
   );
 }
 
-export function Portal({
+/** A page by its name. `page` is the page that is open. */
+function PageLink({
+  target,
   page,
-  initialKn,
-  data,
+  kn,
+  icon,
+  ...link
 }: {
+  target: number;
   page: number;
-  initialKn: boolean;
-  data: SiteData;
+  kn: boolean;
+  icon?: ReactNode;
+  prefetch?: false;
+  onClick?: () => void;
 }) {
-  const router = useRouter();
-  const [kn, setKn] = useState(initialKn);
+  const label = (
+    <>
+      {icon}
+      {pageName(target, kn)}
+    </>
+  );
+  if (page === target && target === PAGE.complaints) {
+    // Already there: back from tracking to the form, which keeps what was typed.
+    return (
+      <a href="#submit" aria-current="page" onClick={link.onClick}>
+        {label}
+      </a>
+    );
+  }
+  return (
+    <SiteLink
+      {...link}
+      href={pageHref(target, kn)}
+      aria-current={page === target ? "page" : undefined}
+    >
+      {label}
+    </SiteLink>
+  );
+}
+
+/** Header, menu and footer. They stay in place while the page between them changes. */
+export function Portal({ loaded, children }: { loaded: SiteFrame; children: ReactNode }) {
+  const { page, kn } = locate(usePathname());
+  const [site, setSite] = useState(loaded);
   const [menu, setMenu] = useState(false);
   const [more, setMore] = useState(false);
   const t = (en: string, knText: string) => (kn ? knText : en);
-  const org = pick(data.name, kn);
-  const { hero } = data;
-  const book = data.publications.find((p) => p.language === "kn" && p.downloadUrl);
+  const org = pick(site.name, kn);
 
+  const close = () => {
+    setMenu(false);
+    // The phone menu keeps its accordion while it fades out; reopening resets it.
+    if (!menu) setMore(false);
+  };
+  const dismiss = useEffectEvent(close);
   const nav = (target: number, icon?: ReactNode) => (
-    <a key={target} href={pageHref(target, kn)} aria-current={page === target ? "page" : undefined}>
-      {icon}
-      {pageName(target, kn)}
-    </a>
+    <PageLink key={target} target={target} page={page} kn={kn} icon={icon} onClick={close} />
   );
   const menuIcon = { className: "menuIcon", size: 17, "aria-hidden": true };
 
   useEffect(() => {
     if (!menu && !more) return;
-    const close = () => {
-      setMenu(false);
-      // The phone menu keeps its accordion while it fades out; reopening resets it.
-      if (!menu) setMore(false);
-    };
-    const resized = () => {
+    const reset = () => {
       setMenu(false);
       setMore(false);
     };
     const outside = (event: Event) => {
       const inside = menu ? "#main-nav, .hamb" : "header";
-      if (!(event.target as HTMLElement).closest(inside)) close();
+      if (!(event.target as HTMLElement).closest(inside)) dismiss();
     };
     const keyboard = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        close();
+        dismiss();
         document.querySelector<HTMLButtonElement>(".hamb")?.focus();
       }
     };
     const resize = window.matchMedia("(max-width:1270px)");
-    resize.addEventListener("change", resized);
+    resize.addEventListener("change", reset);
+    window.addEventListener("popstate", reset); // the Back button shows another page
     document.addEventListener("pointerdown", outside);
     document.addEventListener("keydown", keyboard);
     return () => {
-      resize.removeEventListener("change", resized);
+      resize.removeEventListener("change", reset);
+      window.removeEventListener("popstate", reset);
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", keyboard);
     };
   }, [menu, more]);
 
-  // Picks up newly published content without a reload; React keeps what the visitor typed.
-  useEffect(() => {
-    const refresh = () => {
-      if (!document.hidden) router.refresh();
-    };
-    const timer = setInterval(refresh, 60_000);
-    document.addEventListener("visibilitychange", refresh);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", refresh);
-    };
-  }, [router]);
-
-  useEffect(() => {
-    document.documentElement.lang = kn ? "kn" : "en";
+  // Before the browser can fetch "/" ahead of a tap: next.config.mjs reads this cookie there.
+  useLayoutEffect(() => {
     document.title = `${pageName(page, kn)} | ${org}`;
     document.cookie = `site_lang=${kn ? "kn" : "en"};path=/;max-age=31536000;samesite=lax`;
   }, [kn, page, org]);
 
+  // A plain "#section" link adds a history entry that Next.js does not know, and the Back button
+  // would later change the address but not the page. Rewriting the entry makes it known. The
+  // tracking form does this itself, because its links hold a private token.
+  useEffect(() => {
+    const adopt = () => {
+      if (!history.state && !location.hash.startsWith("#track=")) {
+        history.replaceState(null, "", location.href);
+      }
+    };
+    window.addEventListener("hashchange", adopt);
+    return () => window.removeEventListener("hashchange", adopt);
+  }, []);
+
   // Changes the address without a reload, so an open project or an unsent form is kept.
   function language(next: boolean) {
-    setKn(next);
-    history.replaceState(history.state, "", pageHref(page, next) + location.search + location.hash);
+    history.replaceState(null, "", pageHref(page, next) + location.search + location.hash);
     setMenu(false);
     setMore(false);
   }
 
   return (
-    <>
+    <SetFrame value={setSite}>
       <a className="sr-only focus:not-sr-only" href="#main">
         {t("Skip to content", "ವಿಷಯಕ್ಕೆ ಹೋಗಿ")}
       </a>
       <header>
         <div className="stripe" />
         <div className="wrap flex items-center justify-between gap-3">
-          <a className="brand" href={pageHref(PAGE.home, kn)}>
-            <Logo photo={data.logo} />
+          <SiteLink className="brand" href={pageHref(PAGE.home, kn)} onClick={close}>
+            <Logo photo={site.logo} />
             <div>
               {org}
               <em>{t("Public service portal", "ಜನಸೇವಾ ತಾಣ")}</em>
             </div>
-          </a>
+          </SiteLink>
           <nav
             id="main-nav"
             aria-label={t("Main navigation", "ಮುಖ್ಯ ಮೆನು")}
@@ -170,9 +196,9 @@ export function Portal({
             </div>
             {nav(PAGE.complaints, <MessageSquareText {...menuIcon} />)}
             {nav(PAGE.contact, <Phone {...menuIcon} />)}
-            {book?.downloadUrl && (
+            {site.bookUrl && (
               <div className="menuBook">
-                <a href={book.downloadUrl} onClick={() => setMenu(false)}>
+                <a href={site.bookUrl} onClick={() => setMenu(false)}>
                   <BookOpen size={16} aria-hidden="true" />
                   <span>{t("Download Book", "ಪುಸ್ತಕ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ")}</span>
                   <Download size={16} aria-hidden="true" />
@@ -215,130 +241,65 @@ export function Portal({
         </div>
       </header>
       <main id="main" inert={menu}>
-        {page === PAGE.home ? (
-          <>
-            <div className="mast">
-              <HeroVideo />
-              {/* Phones get their own artwork; wider screens keep the CMS portrait. */}
-              <picture className="contents">
-                <source
-                  media="(max-width:700px)"
-                  srcSet="/hero-mobile.webp"
-                  width={900}
-                  height={1600}
-                />
-                <img
-                  {...getImageProps({
-                    className: "leader",
-                    src: hero?.photo?.url ?? "/mla-963.webp",
-                    alt: "",
-                    width: hero?.photo?.width ?? 963,
-                    height: hero?.photo?.height ?? 1280,
-                    sizes: "48vw",
-                    loading: "eager",
-                    fetchPriority: "high",
-                  }).props}
-                  alt={(hero?.photo && pick(hero.photo.alt, kn)) || org}
-                />
-              </picture>
-              <div className="wrap">
-                <div className="intro">
-                  {/* On phones this block sits in the sky of the artwork. */}
-                  <div className="introHead">
-                    <h1>
-                      <span className="max-[700px]:hidden">
-                        {(hero && pick(hero.heading, kn)) || org}
-                      </span>
-                      <span className="min-[701px]:hidden">{org}</span>
-                    </h1>
-                    <p className="heroBio">
-                      {t("In public service since 2000.", "2000ರಿಂದ ಸಾರ್ವಜನಿಕ ಸೇವೆಯಲ್ಲಿ.")}
-                      <br />
-                      {t("Former Zilla Panchayat member.", "ಮಾಜಿ ಜಿಲ್ಲಾ ಪಂಚಾಯಿತಿ ಸದಸ್ಯರು.")}
-                    </p>
-                  </div>
-                  <p className="introText whitespace-pre-line">
-                    {(hero && pick(hero.description, kn)) ||
-                      t(
-                        "Explore local projects, report a concern or check how your complaint is progressing.",
-                        "ಸ್ಥಳೀಯ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ, ಸಮಸ್ಯೆಯನ್ನು ತಿಳಿಸಿ ಅಥವಾ ನಿಮ್ಮ ದೂರಿನ ಪ್ರಗತಿಯನ್ನು ಪರಿಶೀಲಿಸಿ.",
-                      )}
-                  </p>
-                  <div className="actions">
-                    <a className="btn" href="#works">
-                      <Construction size={18} />
-                      {(hero && pick(hero.primaryLabel, kn)) ||
-                        t("Explore Our Work", "ನಮ್ಮ ಕಾರ್ಯಗಳು")}
-                      <ArrowRight size={18} />
-                    </a>
-                    <a className="btn outlineBtn" href={`${pageHref(PAGE.complaints, kn)}#submit`}>
-                      <FilePenLine size={18} />
-                      {(hero && pick(hero.secondaryLabel, kn)) ||
-                        t("Raise a Complaint", "ದೂರು ಸಲ್ಲಿಸಿ")}
-                    </a>
-                  </div>
-                  <a className="link" href={`${pageHref(PAGE.complaints, kn)}#track`}>
-                    <SearchCheck />
-                    <span className="max-[700px]:hidden">
-                      {t("Track My Complaint", "ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ")}
-                    </span>
-                    <span className="min-[701px]:hidden">{t("Track Complaint", "ದೂರಿನ ಸ್ಥಿತಿ")}</span>
-                  </a>
-                </div>
-              </div>
-            </div>
-            <PageSections data={data} kn={kn} page={page} />
-          </>
-        ) : page === PAGE.about ? (
-          <PageSections data={data} kn={kn} page={page} />
-        ) : (
-          <div className="wrap inner">
-            <small>{org}</small>
-            <h1>{pageName(page, kn)}</h1>
-            <PageSections data={data} kn={kn} page={page} />
-          </div>
-        )}
+        {children}
       </main>
       <footer className="siteFooter" inert={menu}>
-        <div className="wrap">
-          <a className="footerName" href={pageHref(PAGE.home, kn)}>
-            {org}
-          </a>
-          <address>
-            {pick(data.address, kn) && <span>{pick(data.address, kn)}</span>}
-            {pick(data.timings, kn) && <span>{pick(data.timings, kn)}</span>}
-            {data.phone && <a href={`tel:${data.phone.replaceAll(/[^\d+]/g, "")}`}>{data.phone}</a>}
-            {data.email && <a href={`mailto:${data.email}`}>{data.email}</a>}
-          </address>
-          {/* Not a <nav>: the site styles that element as the header menu. */}
-          <div className="footerNav" role="navigation" aria-label={t("Footer", "ಅಡಿಟಿಪ್ಪಣಿ")}>
-            {FOOTER.map((target) => nav(target))}
-          </div>
-          {data.social.length > 0 && (
-            <div className="footerRow">
-              <SocialLinks social={data.social} />
-            </div>
-          )}
-          <div className="footerCredit">
-            <p>
-              {nav(PAGE.privacy)}
-              <span>
-                © {new Date().getFullYear()} {org}
-              </span>
-            </p>
-            <p>
-              <span>{t("Designed & Developed by", "ವಿನ್ಯಾಸ ಮತ್ತು ಅಭಿವೃದ್ಧಿ:")}</span>
-              <a
-                href="https://www.florixtechnologies.com/"
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                Florix Technologies
-              </a>
-            </p>
-          </div>
-        </div>
+        <FooterContent site={site} page={page} kn={kn} />
       </footer>
-    </>
+    </SetFrame>
   );
 }
+
+/** Apart from the header, so opening the menu does not draw it again. */
+const FooterContent = memo(function FooterContent({
+  site,
+  page,
+  kn,
+}: {
+  site: SiteFrame;
+  page: number;
+  kn: boolean;
+}) {
+  const t = (en: string, knText: string) => (kn ? knText : en);
+  const org = pick(site.name, kn);
+  // Thirteen links that few visitors use: not fetched ahead.
+  const nav = (target: number) => (
+    <PageLink key={target} target={target} page={page} kn={kn} prefetch={false} />
+  );
+  return (
+    <div className="wrap">
+      <SiteLink className="footerName" href={pageHref(PAGE.home, kn)} prefetch={false}>
+        {org}
+      </SiteLink>
+      <address>
+        {pick(site.address, kn) && <span>{pick(site.address, kn)}</span>}
+        {pick(site.timings, kn) && <span>{pick(site.timings, kn)}</span>}
+        {site.phone && <a href={`tel:${site.phone.replaceAll(/[^\d+]/g, "")}`}>{site.phone}</a>}
+        {site.email && <a href={`mailto:${site.email}`}>{site.email}</a>}
+      </address>
+      {/* Not a <nav>: the site styles that element as the header menu. */}
+      <div className="footerNav" role="navigation" aria-label={t("Footer", "ಅಡಿಟಿಪ್ಪಣಿ")}>
+        {FOOTER.map((target) => nav(target))}
+      </div>
+      {site.social.length > 0 && (
+        <div className="footerRow">
+          <SocialLinks social={site.social} />
+        </div>
+      )}
+      <div className="footerCredit">
+        <p>
+          {nav(PAGE.privacy)}
+          <span>
+            © {new Date().getFullYear()} {org}
+          </span>
+        </p>
+        <p>
+          <span>{t("Designed & Developed by", "ವಿನ್ಯಾಸ ಮತ್ತು ಅಭಿವೃದ್ಧಿ:")}</span>
+          <a href="https://www.florixtechnologies.com/" target="_blank" rel="noopener noreferrer">
+            Florix Technologies
+          </a>
+        </p>
+      </div>
+    </div>
+  );
+});

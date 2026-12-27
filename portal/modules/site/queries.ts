@@ -11,7 +11,7 @@ import { guestComplaints } from "@/modules/complaints/guest-mode";
 
 import { mergeSiteContent } from "./merge";
 import { COLLECTION_PAGES, PAGE } from "./pages";
-import type { SiteData, SitePhoto, SitePost } from "./types";
+import type { SiteData, SiteFrame, SitePhoto, SitePost } from "./types";
 
 const MEDIA =
   "bucket_name, storage_path, width, height, alt_text_en, alt_text_kn, location_en, location_kn";
@@ -49,7 +49,7 @@ function postPage(category: string, projectStatus: string | null): number {
   return projectStatus === "completed" ? PAGE.works : PAGE.upcoming;
 }
 
-/** Read once per request: the page and its title both need it. */
+/** Read once per page build: the layout, the page and its title all need it. */
 export const getSettings = cache(async () => {
   const { data, error } = await createSupabasePublicClient()
     .from("site_settings")
@@ -153,7 +153,8 @@ async function getPosts(): Promise<SitePost[]> {
   }));
 }
 
-async function getPublications(): Promise<SiteData["publications"]> {
+/** Read once per page build: the menu offers the book on every page. */
+const getPublications = cache(async (): Promise<SiteData["publications"]> => {
   const db = createSupabasePublicClient();
   const items: SiteData["publications"] = [];
   for (let offset = 0; ; offset += 500) {
@@ -189,7 +190,7 @@ async function getPublications(): Promise<SiteData["publications"]> {
     }
     if (rows.length < 500) return items;
   }
-}
+});
 async function getNews(): Promise<SiteData["news"]> {
   const rows = unwrap(
     await createSupabasePublicClient()
@@ -277,27 +278,9 @@ async function getComplaintOptions(): Promise<Pick<SiteData, "categories" | "dep
   };
 }
 
-/** Loads only what the requested page shows. */
-export async function getSiteData(page: number): Promise<SiteData> {
-  const guest = guestComplaints();
-  const on = (...pages: number[]) => pages.includes(page);
-  const showsPosts = on(PAGE.home, PAGE.gallery, PAGE.complaints, ...COLLECTION_PAGES);
-  const [settings, hero, about, posts, publications, news, albums, constituency, options] =
-    await Promise.all([
-      getSettings(),
-      on(PAGE.home) ? getHero() : null,
-      on(PAGE.home, PAGE.about) ? getAbout() : null,
-      showsPosts ? getPosts() : [],
-      getPublications(), // every page: the phone menu offers the book for download
-      on(PAGE.news, PAGE.home) ? getNews() : [],
-      on(PAGE.gallery, PAGE.home, ...COLLECTION_PAGES) ? getAlbums() : [],
-      on(PAGE.constituency, PAGE.home) ? getConstituency() : null,
-      on(PAGE.complaints, PAGE.contact)
-        ? getComplaintOptions()
-        : { categories: [], departments: [] },
-    ]);
-
-  const firstPdf = publications.find((p) => p.pdfUrl);
+/** What the header, menu and footer show on every page. */
+export async function getSiteFrame(): Promise<SiteFrame> {
+  const [settings, publications] = await Promise.all([getSettings(), getPublications()]);
   const address = text(settings?.office_address_en, settings?.office_address_kn);
   const { map_latitude: latitude, map_longitude: longitude } = settings ?? {};
   const point = latitude != null && longitude != null ? `${latitude},${longitude}` : "";
@@ -314,6 +297,32 @@ export async function getSiteData(page: number): Promise<SiteData> {
         typeof url === "string" && url.startsWith("https://") ? [{ network, url }] : [],
     ),
     mapQuery: point ? { en: point, kn: point } : address,
+    bookUrl: publications.find((p) => p.language === "kn" && p.downloadUrl)?.downloadUrl ?? null,
+  };
+}
+
+/** Loads only what the requested page shows. */
+export async function getSiteData(page: number): Promise<SiteData> {
+  const on = (...pages: number[]) => pages.includes(page);
+  const showsPosts = on(PAGE.home, PAGE.gallery, PAGE.complaints, ...COLLECTION_PAGES);
+  const [frame, hero, about, posts, publications, news, albums, constituency, options] =
+    await Promise.all([
+      getSiteFrame(),
+      on(PAGE.home) ? getHero() : null,
+      on(PAGE.about) ? getAbout() : null,
+      showsPosts ? getPosts() : [],
+      on(PAGE.home, PAGE.publication) ? getPublications() : [],
+      on(PAGE.news, PAGE.home) ? getNews() : [],
+      on(PAGE.gallery, PAGE.home, ...COLLECTION_PAGES) ? getAlbums() : [],
+      on(PAGE.constituency) ? getConstituency() : null,
+      on(PAGE.complaints, PAGE.contact)
+        ? getComplaintOptions()
+        : { categories: [], departments: [] },
+    ]);
+
+  const firstPdf = publications.find((p) => p.pdfUrl);
+  return {
+    ...frame,
     hero,
     about,
     ...mergeSiteContent(page, albums, posts),
@@ -322,6 +331,6 @@ export async function getSiteData(page: number): Promise<SiteData> {
     publications,
     publication: firstPdf?.pdfUrl ? { ...firstPdf, pdfUrl: firstPdf.pdfUrl } : null,
     ...options,
-    guestComplaints: guest,
+    guestComplaints: guestComplaints(),
   };
 }

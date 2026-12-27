@@ -878,6 +878,27 @@ html:has(dialog[open]) {
     position: static;
   }
 }
+/* Another page is on its way and takes longer than a moment. */
+body:has(.pending) header::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 3px;
+  background: var(--saffron);
+  transform: scaleX(0.9);
+  transform-origin: left;
+  animation: pending 6s 0.15s cubic-bezier(0.1, 0.7, 0.3, 1) backwards;
+}
+@keyframes pending {
+  from {
+    transform: scaleX(0);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  body:has(.pending) header::after {
+    animation: none;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
@@ -2072,5 +2093,84 @@ main :is(.rich, .empty, .timeline) {
   header .brand,
   html:lang(kn) header .brand {
     font-size: 1rem;
+  }
+}
+
+/* Editorial gallery pages: the home section's heading and rule over an even grid. */
+.inner:has(> .editorial) {
+  padding-top: 36px;
+  padding-bottom: 56px;
+}
+.editorialHead {
+  margin-bottom: 20px;
+}
+.inner .editorialHead h1 {
+  margin: 0;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--navy);
+  color: var(--navy);
+  font:
+    700 clamp(1.6rem, 6vw, 2.4rem)/1.35 Georgia,
+    var(--font-kn-serif),
+    serif;
+  letter-spacing: 0;
+}
+:lang(kn) .editorialHead h1 {
+  line-height: 1.5;
+}
+.editorialHead p {
+  max-width: 68ch;
+  margin: 12px 0 0;
+  color: #454e60;
+  line-height: 1.65;
+}
+.editorialGrid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+.editorialGrid button {
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #eef0f4;
+}
+.editorialGridLandscape button {
+  aspect-ratio: 4 / 3;
+}
+.editorialGrid img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s;
+}
+.editorialGrid button:focus-visible {
+  outline: 3px solid var(--navy);
+  outline-offset: 2px;
+}
+.btn.editorialMore {
+  display: flex;
+  width: fit-content;
+  min-height: 46px;
+  margin: 24px auto 0;
+}
+@media (hover: hover) {
+  .editorialGrid button:hover img {
+    transform: scale(1.04);
+  }
+}
+@media (max-width: 950px) {
+  .editorialGrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 700px) {
+  .inner:has(> .editorial) {
+    padding-top: 22px;
+    padding-bottom: 40px;
+  }
+  .editorialGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
   }
 }

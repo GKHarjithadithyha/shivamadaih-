@@ -5,6 +5,7 @@ import { COLLECTION_PAGES, pageHref, pageName } from "@/modules/site/pages";
 import { pick, type SiteData } from "@/modules/site/types";
 
 import { Rich } from "./collection";
+import { SiteLink } from "./site-link";
 
 /** The biography page: portrait, three passages, milestones and the way into the work. */
 export function About({
@@ -108,10 +109,10 @@ export function About({
         <section className="bioWork" role="navigation" aria-labelledby="bio-work">
           <h2 id="bio-work">{t("Explore Our Work", "ನಮ್ಮ ಕಾರ್ಯಗಳು")}</h2>
           {COLLECTION_PAGES.map((page) => (
-            <a key={page} href={pageHref(page, kn)}>
+            <SiteLink key={page} href={pageHref(page, kn)}>
               {pageName(page, kn)}
               <ArrowRight size={17} aria-hidden />
-            </a>
+            </SiteLink>
           ))}
         </section>
       </div>

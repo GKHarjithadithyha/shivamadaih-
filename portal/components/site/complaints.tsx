@@ -151,10 +151,10 @@ export function Complaints({ kn, office, categories, departments, guest }: Props
   return (
     <div id="case" className="case">
       <div className="toolbar">
-        <a className={`btn ${view === "#submit" ? "" : "outlineBtn"}`} href="#submit">
+        <a id="submit" className={`btn ${view === "#submit" ? "" : "outlineBtn"}`} href="#submit">
           {kn ? "ದೂರು ಸಲ್ಲಿಸಿ" : "Raise a Complaint"}
         </a>
-        <a className={`btn ${tracking ? "" : "outlineBtn"}`} href="#track">
+        <a id="track" className={`btn ${tracking ? "" : "outlineBtn"}`} href="#track">
           {kn ? "ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ" : "Track My Complaint"}
         </a>
         {!guest && (
@@ -649,7 +649,9 @@ function TrackForm({
         setProblem(problemOf(error)),
       );
     };
-    open();
+    // Next.js starts to follow address changes after this effect. A change that it does not know
+    // about would break the Back button.
+    queueMicrotask(open);
     window.addEventListener("hashchange", open);
     return () => window.removeEventListener("hashchange", open);
   }, []);

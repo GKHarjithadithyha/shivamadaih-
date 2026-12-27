@@ -1,0 +1,139 @@
+import { existsSync, readFileSync, statSync } from "node:fs";
+import path from "node:path";
+
+import sharp from "sharp";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+import { watchPage } from "@/components/site/latest";
+import { TILES } from "@/components/site/editorial-gallery";
+import { locate, PAGE } from "@/modules/site/pages";
+import nextConfig from "@/next.config.mjs";
+
+describe("locate", () => {
+  it("finds page and language of an address", () => {
+    expect(locate("/")).toEqual({ page: PAGE.home, kn: false });
+    expect(locate("/kn")).toEqual({ page: PAGE.home, kn: true });
+    expect(locate("/kn/gallery")).toEqual({ page: PAGE.gallery, kn: true });
+    expect(locate("/services")).toEqual({ page: PAGE.complaints, kn: false });
+  });
+
+  it("counts /auto and unknown addresses as Home in their language", () => {
+    expect(locate("/auto")).toEqual({ page: PAGE.home, kn: false });
+    expect(locate("/kn/nothing")).toEqual({ page: PAGE.home, kn: true });
+  });
+});
+
+describe("root address rules", () => {
+  it("never sends an auth email address (?code=) elsewhere", async () => {
+    const redirects = await nextConfig.redirects!();
+    const { beforeFiles } = (await nextConfig.rewrites!()) as {
+      beforeFiles: { source: string; missing?: { type: string; key: string }[] }[];
+    };
+    const root = [...redirects, ...beforeFiles].filter(({ source }) => source === "/");
+    expect(root).toHaveLength(2);
+    for (const rule of root) expect(rule.missing).toContainEqual({ type: "query", key: "code" });
+  });
+
+  it("removes archived content from cached pages within five minutes", () => {
+    expect(nextConfig.expireTime).toBe(300);
+  });
+});
+
+describe("watchPage", () => {
+  const seconds = (ms: number) => new Date(Math.round(ms / 1000) * 1000);
+  let answers: { readAt: number; date: Date; title: string }[];
+  let hidden: boolean;
+  const fetchMock = vi.fn(async () => {
+    const answer = answers.shift();
+    if (!answer) throw new TypeError("offline");
+    const { readAt, date, title } = answer;
+    return new Response(JSON.stringify({ readAt, title }), {
+      headers: { date: date.toUTCString() },
+    });
+  });
+
+  beforeEach(() => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "performance"] });
+    answers = [];
+    hidden = false;
+    fetchMock.mockClear();
+    vi.stubGlobal("fetch", fetchMock);
+    vi.stubGlobal("document", {
+      get hidden() {
+        return hidden;
+      },
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    });
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it("ignores an answer older than the page and passes on a newer one", async () => {
+    const shown = vi.fn();
+    const server = Date.UTC(2026, 11, 26, 10);
+    // Read 10 s before the page opened: older than the page, not shown.
+    answers.push({ readAt: server - 10_000, date: seconds(server + 2000), title: "old" });
+    const stop = watchPage(PAGE.home, shown);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(shown).not.toHaveBeenCalled();
+
+    // The next check comes when the server's copy has expired, plus time to renew it.
+    answers.push({ readAt: server + 57_000, date: seconds(server + 57_000), title: "new" });
+    // Its copy was 12 s old: 48 s left, plus 5 s.
+    await vi.advanceTimersByTimeAsync(52_999);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(shown).toHaveBeenCalledWith({ title: "new" });
+    stop();
+  });
+
+  it("asks nothing while the tab is hidden and keeps checking after a failure", async () => {
+    const shown = vi.fn();
+    hidden = true;
+    const stop = watchPage(PAGE.works, shown);
+    await vi.advanceTimersByTimeAsync(2000);
+    expect(fetchMock).not.toHaveBeenCalled();
+
+    // Back on the tab: the visibilitychange handler asks, and the network fails.
+    hidden = false;
+    const handler = vi.mocked(document.addEventListener).mock.calls[0]?.[1] as () => Promise<void>;
+    await handler();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    answers.push({ readAt: Date.now(), date: seconds(Date.now()), title: "later" });
+    await vi.advanceTimersByTimeAsync(60_000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(shown).toHaveBeenCalledWith({ title: "later" });
+
+    stop();
+    await vi.advanceTimersByTimeAsync(300_000);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock.mock.calls[0]).toEqual(["/api/v1/site/3", { cache: "no-cache" }]);
+  });
+});
+
+describe("panorama tiles", () => {
+  const file = (url: string) => path.join(process.cwd(), "public", url);
+
+  it.each(Object.entries(TILES))(
+    "%s has a smaller 600 px tile cut to its grid frame",
+    async (photo, tile) => {
+      expect(tile && existsSync(file(tile))).toBe(true);
+      const [big, small] = await Promise.all([
+        sharp(file(photo)).metadata(),
+        sharp(readFileSync(file(tile!))).metadata(),
+      ]);
+      expect(small.format).toBe("webp");
+      expect(small.width).toBe(600);
+      // Square frames for functions, 4:3 for public meetings (editorialGridLandscape).
+      expect([1, 4 / 3]).toContain(small.width! / small.height!);
+      expect(big.width! / big.height!).toBeGreaterThan(2);
+      expect(statSync(file(tile!)).size).toBeLessThan(statSync(file(photo)).size);
+    },
+  );
+});

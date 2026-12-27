@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 import { pick, type SitePost } from "@/modules/site/types";
 
 import { PhotoGrid, SlideControls, useSlideshow } from "./gallery";
+import { SiteLink } from "./site-link";
 
 /** Paragraphs, "- " lists and **bold**, as typed in the admin editor. */
 export function Rich({ text }: { text: string }) {
@@ -186,7 +187,7 @@ function ProjectShowcase({
 }) {
   const t = (en: string, knText: string) => (kn ? knText : en);
   const count = posts.length;
-  const { frame, track, current, seen, reduced, stopped, toggle, step, trackEvents } =
+  const { frame, track, current, loads, onArrival, reduced, stopped, toggle, step, trackEvents } =
     useSlideshow(count);
 
   return (
@@ -221,16 +222,19 @@ function ProjectShowcase({
                 onClick={(event) => onOpen(post, event.currentTarget)}
               >
                 <span className="projectPhoto">
-                  {photo ? (
+                  {!photo ? (
+                    <ImageOff size={28} aria-hidden />
+                  ) : loads(position) ? (
                     <Image
                       src={photo.url}
                       alt={pick(photo.alt, kn) || name}
                       fill
                       sizes="(max-width:700px) 90vw, 1px"
-                      loading={seen && Math.abs(position - current) <= 1 ? "eager" : "lazy"}
+                      loading="eager"
+                      onLoad={onArrival}
                     />
                   ) : (
-                    <ImageOff size={28} aria-hidden />
+                    <span className="sr-only">{pick(photo.alt, kn) || name}</span>
                   )}
                 </span>
                 {tags && <small>{tags}</small>}
@@ -252,9 +256,9 @@ function ProjectShowcase({
         />
       )}
       <p>{about}</p>
-      <a className="link" href={href}>
+      <SiteLink className="link" href={href}>
         {more} <ArrowRight size={16} />
-      </a>
+      </SiteLink>
     </div>
   );
 }

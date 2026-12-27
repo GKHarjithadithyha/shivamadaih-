@@ -17,6 +17,8 @@ import { useEffect, useRef, useState } from "react";
 import { PAGE } from "@/modules/site/pages";
 import { pick, type SitePhoto, type SitePost } from "@/modules/site/types";
 
+import { SiteLink } from "./site-link";
+
 const FILTERS = [
   [0, "All Activities", "ಎಲ್ಲವೂ"],
   [PAGE.works, "Development Works", "ಅಭಿವೃದ್ಧಿ ಕಾರ್ಯಗಳು"],
@@ -52,18 +54,21 @@ interface View {
 }
 
 /** Full-screen photographs with arrow keys, swipe and zoom. */
-function Viewer({
+export function Viewer({
   view,
   kn,
   onView,
   onClose,
   hasOverview,
+  plain = false,
 }: {
   view: View;
   kn: boolean;
   onView: (view: View) => void;
   onClose: () => void;
   hasOverview: boolean;
+  /** No visible title or counter, and a downward swipe closes. */
+  plain?: boolean;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const touch = useRef<{ x: number; y: number } | null>(null);
@@ -94,7 +99,9 @@ function Viewer({
     >
       <div className="viewerTools flex items-center justify-between p-4">
         <strong aria-live="polite">
-          {pick(post.title, kn)} {photo && `${index + 1} / ${count}`}
+          <span className={plain ? "sr-only" : undefined}>
+            {pick(post.title, kn)} {photo && `${index + 1} / ${count}`}
+          </span>
           {photo && <Place photo={photo} kn={kn} />}
         </strong>
         {photo && (
@@ -137,10 +144,16 @@ function Viewer({
               const start = touch.current;
               const end = changedTouches[0];
               touch.current = null;
-              if (!start || !end || zoom || count < 2) return;
+              if (!start || !end || zoom) return;
               const dx = start.x - end.clientX;
               const dy = start.y - end.clientY;
-              if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4) step(Math.sign(dx));
+              if (plain) {
+                // A pinched view is being panned, not swiped.
+                if ((window.visualViewport?.scale ?? 1) > 1.05) return;
+                if (dy < -80 && -dy > Math.abs(dx) * 1.4) return dialog.current?.close();
+              }
+              if (count > 1 && Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.4)
+                step(Math.sign(dx));
             }}
           >
             <Image
@@ -151,6 +164,8 @@ function Viewer({
               width={photo.width}
               height={photo.height}
               unoptimized
+              // The small copy, usually loaded already, shows until the full photograph arrives.
+              style={{ background: photo.thumb && `url(${photo.thumb}) center/contain no-repeat` }}
             />
           </div>
           <button hidden={count === 1} aria-label={kn ? "ಮುಂದಿನ" : "Next"} onClick={() => step(1)}>
@@ -393,6 +408,8 @@ export function useSlideshow(count: number, paused = false) {
   const frame = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
+  const [near, setNear] = useState(false);
+  const [arrived, setArrived] = useState(false);
   const [seen, setSeen] = useState(false);
   const [held, setHeld] = useState(false);
   const [stopped, setStopped] = useState(false);
@@ -413,11 +430,21 @@ export function useSlideshow(count: number, paused = false) {
       },
       { threshold: 0.4 },
     );
-    if (frame.current) observer.observe(frame.current);
+    const ahead = new IntersectionObserver(
+      ([entry]) => {
+        if (entry?.isIntersecting) setNear(true);
+      },
+      { rootMargin: "400px" },
+    );
+    if (frame.current) {
+      observer.observe(frame.current);
+      ahead.observe(frame.current);
+    }
     motion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     return () => {
       observer.disconnect();
+      ahead.disconnect();
       motion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
     };
@@ -439,6 +466,12 @@ export function useSlideshow(count: number, paused = false) {
     return () => clearTimeout(timer);
   }, [playing, current]);
 
+  /** The photograph on show first. Once it is there and on screen, the ones beside it. */
+  function loads(position: number) {
+    const distance = Math.abs((position % count) - current);
+    return near && Math.min(distance, count - distance) <= (seen && arrived ? 1 : 0);
+  }
+
   function onScroll() {
     const el = track.current;
     if (!el?.clientWidth) return;
@@ -451,7 +484,8 @@ export function useSlideshow(count: number, paused = false) {
     frame,
     track,
     current,
-    seen,
+    loads,
+    onArrival: () => setArrived(true),
     reduced,
     stopped,
     toggle: () => setStopped(!stopped),
@@ -550,10 +584,8 @@ export function Showcase({
   );
   const count = slides.length;
   const [view, setView] = useState<View>();
-  const { frame, track, current, seen, reduced, stopped, toggle, step, trackEvents } = useSlideshow(
-    count,
-    !!view,
-  );
+  const { frame, track, current, loads, onArrival, reduced, stopped, toggle, step, trackEvents } =
+    useSlideshow(count, !!view);
 
   return (
     <div
@@ -580,13 +612,18 @@ export function Showcase({
               tabIndex={position === current ? 0 : -1}
               onClick={() => setView({ post: album, index })}
             >
-              <Image
-                src={photo.url}
-                alt={photoAlt(photo, album, index, kn)}
-                fill
-                sizes="(max-width:700px) 90vw, 1px"
-                loading={seen && Math.abs(position - current) <= 1 ? "eager" : "lazy"}
-              />
+              {loads(position) ? (
+                <Image
+                  src={photo.url}
+                  alt={photoAlt(photo, album, index, kn)}
+                  fill
+                  sizes="(max-width:700px) 90vw, 1px"
+                  loading="eager"
+                  onLoad={onArrival}
+                />
+              ) : (
+                <span className="sr-only">{photoAlt(photo, album, index, kn)}</span>
+              )}
               {(name || place) && (
                 <span className="slideCaption">
                   {name && <strong>{name}</strong>}
@@ -605,9 +642,9 @@ export function Showcase({
         />
       )}
       <p>{about}</p>
-      <a className="link" href={href}>
+      <SiteLink className="link" href={href}>
         {more} <ArrowRight size={16} />
-      </a>
+      </SiteLink>
       {view && (
         <Viewer
           view={view}
