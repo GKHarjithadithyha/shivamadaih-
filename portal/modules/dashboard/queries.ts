@@ -5,6 +5,7 @@ import { hasPermission } from "@/lib/auth/permissions";
 import { toAppError, unwrap } from "@/lib/supabase/db-error";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { sectionForPost } from "@/modules/cms/sections";
+import { statusLabel } from "@/modules/complaints/workflow";
 
 export interface Activity {
   id: string;
@@ -111,7 +112,7 @@ export async function getDashboard(staff: Staff) {
       activity = activity.concat(
         recent.map((row) => ({
           id: row.id,
-          text: `${row.complaint_number}: ${row.status.replaceAll("_", " ")}`,
+          text: `${row.complaint_number}: ${statusLabel(row.status)}`,
           at: row.updated_at,
           href: `/admin/complaints/${row.id}`,
         })),

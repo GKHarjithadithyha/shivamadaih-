@@ -125,6 +125,7 @@ These are creation settings in `portal-setup.cjs`. Hosted limits are **Not verif
 - [20261226000100_tracking_challenge_phone.sql](../../supabase/migrations/20261226000100_tracking_challenge_phone.sql) — Read phone for an open challenge.
 - [20261226000200_complaint_numbers_media.sql](../../supabase/migrations/20261226000200_complaint_numbers_media.sql) — Preserve long numbers and enforce active media uniqueness.
 - [20261226000300_album_category_photo_location.sql](../../supabase/migrations/20261226000300_album_category_photo_location.sql) — Album category and bilingual photo locations.
+- [20261227000100_action_taken_status.sql](../../supabase/migrations/20261227000100_action_taken_status.sql) — Action Taken complaint status. Apply it before the app version that uses it.
 
 ## Add a migration
 

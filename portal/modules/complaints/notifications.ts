@@ -5,6 +5,7 @@ import { createSupabaseAdminClient } from "@/lib/supabase/admin";
 import type { Row } from "@/types/database";
 
 import { guestComplaints } from "./guest-mode";
+import { statusLabel } from "./workflow";
 
 export async function notifyStatus(
   row: Pick<
@@ -19,7 +20,7 @@ export async function notifyStatus(
     const env = messagingConfig();
     const { status, phone } = row;
     if (!env || !row.consent_at || !/^[6-9][0-9]{9}$/.test(phone)) return;
-    if (status !== "in_progress" && status !== "resolved" && status !== "closed") return;
+    if (!["in_progress", "action_taken", "resolved", "closed"].includes(status)) return;
     // PostgreSQL accepts 32 hex digits as UUID. Its primary key arbitrates concurrent claims.
     // Keep failed claims too: a timed-out message may already have been accepted.
     const id = createHash("sha256")
@@ -37,7 +38,7 @@ export async function notifyStatus(
     if (error) throw error;
     let accepted = false;
     try {
-      await sendStatusSms(env, phone, row.complaint_number, status);
+      await sendStatusSms(env, phone, row.complaint_number, status, statusLabel(status));
       accepted = true;
     } catch {
       console.error("[SMS] Complaint status delivery unconfirmed");

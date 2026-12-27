@@ -107,3 +107,10 @@ select oid::regprocedure, pronargdefaults,
   has_column_privilege('anon','public.media','location_en','select') as location_en,
   has_column_privilege('anon','public.media','location_kn','select') as location_kn
 from pg_proc where pronamespace = 'public'::regnamespace and proname = 'save_album';
+
+-- 18. Expect one row: the action_taken status is allowed, with its transitions.
+select pg_get_constraintdef(c.oid) like '%action_taken%' as status_allowed,
+  strpos(p.prosrc, 'when ''action_taken'' then') > 0 as transitions
+from pg_constraint c, pg_proc p
+where c.conname = 'complaints_status_check' and c.conrelid = 'public.complaints'::regclass
+  and p.oid = 'app_private.prepare_complaint()'::regprocedure;

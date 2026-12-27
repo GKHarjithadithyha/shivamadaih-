@@ -131,7 +131,7 @@ try {
   );
   assert(detail?.startsWith(list + "/") && uuid.test(detail.slice(list.length + 1)));
   await visit(admin, detail);
-  await admin.waitForSelector("select[name=department]");
+  await admin.waitForSelector("select[name=status]");
   await delay(400);
   assert(
     await admin.evaluate(
@@ -144,19 +144,12 @@ try {
     ),
   );
 
-  next("Assign department");
-  const department = "select[name=department]";
-  const id = await admin.$eval(department, (s) => s.options[1]?.value);
-  assert(uuid.test(id) && (await admin.select(department, id))[0] === id);
-  await submit("Save assignment", "Assignment saved.");
-  await visit(admin, detail);
-  await admin.waitForSelector(department);
-  assert((await admin.$eval(department, (s) => s.value)) === id);
-  await delay(400);
   next("Start review");
-  await transition("under_review", "Under review");
+  await transition("under_review", "Under Review");
   next("Start work with public response");
-  await transition("in_progress", "In progress", remarks);
+  await transition("in_progress", "Action Initiated", remarks);
+  next("Record the action taken");
+  await transition("action_taken", "Action Taken");
 
   next("Upload resolution photograph");
   assert(admin.url() === origin + detail);

@@ -39,17 +39,20 @@ A project stays one row for its whole life.
 
 ## Allowed status changes
 
-| From         | To                                                                          |
-| ------------ | --------------------------------------------------------------------------- |
-| received     | under_review                                                                |
-| under_review | forwarded, assigned, in_progress, resolved, closed (spam or duplicate only) |
-| forwarded    | acknowledged, assigned, in_progress, resolved, under_review                 |
-| acknowledged | assigned, in_progress, resolved                                             |
-| assigned     | in_progress, forwarded, resolved                                            |
-| in_progress  | assigned, forwarded, resolved                                               |
-| resolved     | closed, reopened                                                            |
-| closed       | reopened                                                                    |
-| reopened     | under_review, forwarded, assigned, in_progress, resolved                    |
+| From         | To                                                                                        |
+| ------------ | ----------------------------------------------------------------------------------------- |
+| received     | under_review                                                                              |
+| under_review | forwarded, assigned, in_progress, action_taken, resolved, closed (spam or duplicate only) |
+| forwarded    | acknowledged, assigned, in_progress, action_taken, resolved, under_review                 |
+| acknowledged | assigned, in_progress, action_taken, resolved                                             |
+| assigned     | in_progress, action_taken, forwarded, resolved                                            |
+| in_progress  | assigned, forwarded, action_taken, resolved                                               |
+| action_taken | resolved                                                                                  |
+| resolved     | closed, reopened                                                                          |
+| closed       | reopened                                                                                  |
+| reopened     | under_review, forwarded, assigned, in_progress, action_taken, resolved                    |
+
+The app offers one path: received, under_review, in_progress (shown as Action Initiated), action_taken, resolved. No department or officer is needed. `forwarded`, `acknowledged` and `assigned` stay valid for older complaints, but the app never offers them.
 
 ## Functions callable through the API
 

@@ -2,24 +2,24 @@
 
 Open `/office-access` and sign in with access supplied by the owner. The sidebar filters tabs by [role](05-DATABASE-AND-SUPABASE.md). Check public results signed out in both languages. Paths below start at the site root.
 
-| Tab under `/admin/`                   | What staff do                                                   | Public destination                                                               |
-| ------------------------------------- | --------------------------------------------------------------- | -------------------------------------------------------------------------------- |
-| Dashboard · dashboard                 | Compare counts, recent activity and media with the lists        | Internal                                                                         |
-| Complaints · complaints               | Assign, respond, resolve and prepare stories                    | [Private tracking and approved stories](09-COMPLAINT-WORKFLOW.md) on `/services` |
-| Completed works · works               | Edit completed development records, dates, place and budget     | `/works`                                                                         |
-| Functions and inaugurations · events  | Edit ceremonies, dates and photos                               | `/inaugurations`                                                                 |
-| Public meetings · public-meetings     | Edit meeting descriptions and photos                            | `/meetings`                                                                      |
-| Upcoming projects · upcoming-projects | Manage stages and completion                                    | `/upcoming`                                                                      |
-| Project archive · archive             | Search development records across stages and open their editors | No separate public page                                                          |
-| News · news                           | Set title, source, date, category and cover                     | `/news` and home                                                                 |
-| Photo albums · albums                 | Group, order and cover photographs                              | `/gallery`, home and selected collection                                         |
-| Publications · publications           | Save book details, then attach PDF and set download permission  | `/publication` and home                                                          |
-| Constituency · constituency           | Edit profile, public visibility and figures                     | `/constituency` and home                                                         |
-| Media library · media                 | Upload, review, categorise and edit alternative text            | Pages using the image                                                            |
-| Homepage and About · homepage         | Edit hero, links, biography, journey and vision                 | `/` and `/about`                                                                 |
-| Departments · departments             | Maintain active routing choices                                 | Complaint options on `/services` and `/contact`                                  |
-| Staff · staff                         | Invite, assign roles and activate or deactivate                 | Internal                                                                         |
-| Website settings · settings           | Maintain identity, office details, hours and social links       | Shared site details and `/contact`                                               |
+| Tab under `/admin/`                   | What staff do                                                      | Public destination                                                               |
+| ------------------------------------- | ------------------------------------------------------------------ | -------------------------------------------------------------------------------- |
+| Dashboard · dashboard                 | Compare counts, recent activity and media with the lists           | Internal                                                                         |
+| Complaints · complaints               | Review, respond, resolve and prepare stories                       | [Private tracking and approved stories](09-COMPLAINT-WORKFLOW.md) on `/services` |
+| Completed works · works               | Edit completed development records, dates, place and budget        | `/works`                                                                         |
+| Functions and inaugurations · events  | Edit ceremonies, dates and photos                                  | `/inaugurations`                                                                 |
+| Public meetings · public-meetings     | Edit meeting descriptions and photos                               | `/meetings`                                                                      |
+| Upcoming projects · upcoming-projects | Manage stages and completion                                       | `/upcoming`                                                                      |
+| Project archive · archive             | Search development records across stages and open their editors    | No separate public page                                                          |
+| News · news                           | Set title, source, date, category and cover                        | `/news` and home                                                                 |
+| Photo albums · albums                 | Group, order and cover photographs                                 | `/gallery`, home and selected collection                                         |
+| Publications · publications           | Save book details, then attach PDF and set download permission     | `/publication` and home                                                          |
+| Constituency · constituency           | Edit profile, public visibility and figures                        | `/constituency` and home                                                         |
+| Media library · media                 | Upload, review, categorise and edit alternative text               | Pages using the image                                                            |
+| Homepage and About · homepage         | Edit hero, links, biography, journey and vision                    | `/` and `/about`                                                                 |
+| Departments · departments             | Maintain active routing choices. Not in the menu: open the address | Complaint options on `/services` and `/contact`                                  |
+| Staff · staff                         | Invite, assign roles and activate or deactivate                    | Internal                                                                         |
+| Website settings · settings           | Maintain identity, office details, hours and social links          | Shared site details and `/contact`                                               |
 
 ## Staff sign-in and roles
 

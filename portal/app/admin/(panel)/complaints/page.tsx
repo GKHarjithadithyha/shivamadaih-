@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 
 import { Badge, DateTime, EmptyState, PageHeader, Pagination } from "@/components/admin/ui";
-import { COMPLAINT_STATUSES } from "@/constants";
+import { COMPLAINT_STATUSES, LEGACY_COMPLAINT_STATUSES } from "@/constants";
 import { hasAnyRole } from "@/lib/auth/permissions";
 import { requireStaffPage } from "@/lib/auth/staff";
 import { pageParam, textParam } from "@/lib/utils/search-params";
@@ -22,7 +22,7 @@ export default async function ComplaintsPage({ searchParams }: PageProps<"/admin
   const isAdmin = hasAnyRole(staff.roles, ["super_admin"]);
   const query = await searchParams;
   const status = textParam(query, "status");
-  const known = ["pending", "finished", "unassigned", ...COMPLAINT_STATUSES].includes(status);
+  const known = ["pending", "finished", ...COMPLAINT_STATUSES].includes(status);
   const filters = {
     search: textParam(query, "q"),
     status: known ? status : "",
@@ -89,12 +89,20 @@ export default async function ComplaintsPage({ searchParams }: PageProps<"/admin
           <option value="">All statuses</option>
           <option value="pending">Pending (all open)</option>
           <option value="finished">Resolved or closed</option>
-          {isAdmin && <option value="unassigned">No officer assigned</option>}
-          {COMPLAINT_STATUSES.map((value) => (
-            <option key={value} value={value}>
-              {statusLabel(value)}
-            </option>
-          ))}
+          {COMPLAINT_STATUSES.filter((value) => !LEGACY_COMPLAINT_STATUSES.includes(value)).map(
+            (value) => (
+              <option key={value} value={value}>
+                {statusLabel(value)}
+              </option>
+            ),
+          )}
+          <optgroup label="Earlier statuses">
+            {LEGACY_COMPLAINT_STATUSES.map((value) => (
+              <option key={value} value={value}>
+                {statusLabel(value)}
+              </option>
+            ))}
+          </optgroup>
         </select>
         <select name="category" defaultValue={filters.category} aria-label="Category">
           <option value="">All categories</option>
@@ -135,13 +143,10 @@ export default async function ComplaintsPage({ searchParams }: PageProps<"/admin
                   {item.departments && `, ${item.departments.name_en}`}
                 </p>
                 <p className="meta">
-                  <Badge value={item.status} />
+                  <Badge value={item.status} label={statusLabel(item.status)} />
                   {item.closure_type && <Badge value="closed" label={item.closure_type} />}
                   {item.priority !== "normal" && (
                     <Badge value={item.priority} label={`${item.priority} priority`} />
-                  )}
-                  {isAdmin && !item.assigned_to && item.status !== "closed" && (
-                    <Badge value="draft" label="No officer" />
                   )}
                   <span>
                     Received <DateTime value={item.created_at} />
@@ -155,17 +160,15 @@ export default async function ComplaintsPage({ searchParams }: PageProps<"/admin
       <Pagination page={filters.page} total={total} params={active} />
       {queue.length > 0 && (
         <section className="card">
-          <h2>Waiting for an officer</h2>
-          <p className="muted">
-            Only the super admin can assign these. Citizen details are hidden until then.
-          </p>
+          <h2>Unassigned complaints</h2>
+          <p className="muted">The super admin handles these. Citizen details are hidden.</p>
           <ul className="activity">
             {queue.map((item) => (
               <li key={item.id}>
                 <span>
                   {item.complaint_number}, {categoryNames.get(item.category_id)}
                 </span>
-                <Badge value={item.status} />
+                <Badge value={item.status} label={statusLabel(item.status)} />
               </li>
             ))}
           </ul>

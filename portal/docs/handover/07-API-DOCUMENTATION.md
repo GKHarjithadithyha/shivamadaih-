@@ -33,15 +33,15 @@ Tracking and citizen open share five stored challenges per case per hour. OTP co
 
 These exports live in `modules/<module>/actions.ts`. Use the form or typed editor input. They have no stable REST address.
 
-| Module         | Actions                                                                                          |
-| -------------- | ------------------------------------------------------------------------------------------------ |
-| authentication | signIn, signOut, requestPasswordReset, updatePassword                                            |
-| cms            | savePost, setPublicationStatus, deletePost, createTag                                            |
-| media          | reviewMedia, updateAltText, deleteMedia                                                          |
-| albums         | saveAlbum, setAlbumStatus, deleteAlbum                                                           |
-| news           | saveNews, setNewsStatus, deleteNews                                                              |
-| publications   | savePublication, setPublicationStatus, deletePublication                                         |
-| constituency   | saveConstituencyProfile, saveConstituencyStat, deleteConstituencyStat                            |
-| settings       | saveSiteSettings, saveHero, saveAbout, saveDepartment                                            |
-| complaints     | updateStatus, assignComplaint, closeComplaint, updateDetails, addNote, createStory, approveStory |
-| staff          | inviteStaff, setStaffRoles, setStaffActive                                                       |
+| Module         | Actions                                                                |
+| -------------- | ---------------------------------------------------------------------- |
+| authentication | signIn, signOut, requestPasswordReset, updatePassword                  |
+| cms            | savePost, setPublicationStatus, deletePost, createTag                  |
+| media          | reviewMedia, updateAltText, deleteMedia                                |
+| albums         | saveAlbum, setAlbumStatus, deleteAlbum                                 |
+| news           | saveNews, setNewsStatus, deleteNews                                    |
+| publications   | savePublication, setPublicationStatus, deletePublication               |
+| constituency   | saveConstituencyProfile, saveConstituencyStat, deleteConstituencyStat  |
+| settings       | saveSiteSettings, saveHero, saveAbout, saveDepartment                  |
+| complaints     | updateStatus, closeComplaint, updateDetails, createStory, approveStory |
+| staff          | inviteStaff, setStaffRoles, setStaffActive                             |

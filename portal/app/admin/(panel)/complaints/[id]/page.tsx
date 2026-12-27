@@ -10,21 +10,15 @@ import { Badge, DateTime, PageHeader } from "@/components/admin/ui";
 import { hasAnyRole } from "@/lib/auth/permissions";
 import { requireStaffPage } from "@/lib/auth/staff";
 import {
-  addNote,
   approveStory,
-  assignComplaint,
   closeComplaint,
   createStory,
   updateDetails,
   updateStatus,
 } from "@/modules/complaints/actions";
-import {
-  getComplaint,
-  listCategories,
-  listDepartments,
-  listOfficers,
-} from "@/modules/complaints/queries";
+import { getComplaint, listCategories } from "@/modules/complaints/queries";
 import { nextStatuses, PRIORITIES, statusLabel } from "@/modules/complaints/workflow";
+import type { ComplaintStatus } from "@/types/domain";
 
 export const metadata: Metadata = { title: "Complaint" };
 
@@ -32,16 +26,11 @@ export default async function ComplaintPage({ params }: PageProps<"/admin/compla
   const staff = await requireStaffPage("complaints:read_assigned");
   const isAdmin = hasAnyRole(staff.roles, ["super_admin"]);
   const { id } = await params;
-  const [complaint, categories, departments, officers] = await Promise.all([
-    getComplaint(id),
-    listCategories(),
-    listDepartments(),
-    isAdmin ? listOfficers() : [],
-  ]);
+  const [complaint, categories] = await Promise.all([getComplaint(id), listCategories()]);
   if (!complaint) notFound();
 
   const idInput = <input type="hidden" name="id" value={complaint.id} />;
-  const statuses = nextStatuses(complaint);
+  const statuses = nextStatuses(complaint.status as ComplaintStatus);
   const finished = complaint.status === "resolved" || complaint.status === "closed";
   const author = (userId: string | null, profile: { full_name: string } | null) =>
     profile?.full_name ?? (userId === null ? "Citizen or system" : "Staff");
@@ -77,7 +66,7 @@ export default async function ComplaintPage({ params }: PageProps<"/admin/compla
   return (
     <>
       <PageHeader title={complaint.complaint_number}>
-        <Badge value={complaint.status} />
+        <Badge value={complaint.status} label={statusLabel(complaint.status)} />
         <Badge value={complaint.priority} label={`${complaint.priority} priority`} />
       </PageHeader>
       <div className="split">
@@ -178,26 +167,6 @@ export default async function ComplaintPage({ params }: PageProps<"/admin/compla
           </section>
 
           <section className="card">
-            <h2>Internal remarks</h2>
-            <p className="muted">Staff only. Citizens never see these.</p>
-            <ul className="timeline">
-              {complaint.complaint_notes.map((entry) => (
-                <li key={entry.id}>
-                  <p className="prewrap">{entry.note}</p>
-                  <p className="muted">
-                    <DateTime value={entry.created_at} />,{" "}
-                    {author(entry.created_by, entry.profiles)}
-                  </p>
-                </li>
-              ))}
-            </ul>
-            <ActionForm action={addNote} submitLabel="Add remark" secondary resetOnSuccess>
-              {idInput}
-              <Field label="New remark" name="note" rows={3} maxLength={4000} required />
-            </ActionForm>
-          </section>
-
-          <section className="card">
             <h2>Resolution photographs</h2>
             <p className="muted">Private. They are never published automatically.</p>
             {gallery(resolution, "Resolution photograph")}
@@ -245,47 +214,8 @@ export default async function ComplaintPage({ params }: PageProps<"/admin/compla
                   maxLength={2000}
                 />
               </ActionForm>
-              {!complaint.department_id && !finished && (
-                <p className="hint">Choose a department below before forwarding.</p>
-              )}
             </section>
           )}
-
-          <section className="card">
-            <h2>Assignment</h2>
-            <ActionForm
-              key={`${complaint.department_id}-${complaint.assigned_to}`}
-              action={assignComplaint}
-              submitLabel="Save assignment"
-            >
-              {idInput}
-              <SelectField
-                label="Department"
-                name="department"
-                empty="None"
-                defaultValue={complaint.department_id}
-                options={departments
-                  .filter((item) => item.is_active || item.id === complaint.department_id)
-                  .map((item) => ({ value: item.id, label: item.name_en }))}
-              />
-              {isAdmin ? (
-                <SelectField
-                  label="Officer"
-                  name="officer"
-                  empty="None"
-                  defaultValue={complaint.assigned_to}
-                  options={officers.map((item) => ({ value: item.id, label: item.name }))}
-                />
-              ) : (
-                <p className="hint">Only the super admin can change the officer.</p>
-              )}
-            </ActionForm>
-            {isAdmin && departments.length === 0 && (
-              <p className="hint">
-                No departments yet. <Link href="/admin/departments">Add one</Link>.
-              </p>
-            )}
-          </section>
 
           <section className="card">
             <h2>Case details</h2>

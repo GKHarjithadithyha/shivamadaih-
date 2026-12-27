@@ -2,7 +2,6 @@
 
 import {
   Archive,
-  Building2,
   CalendarClock,
   Images,
   LayoutDashboard,
@@ -31,7 +30,6 @@ const ICONS: Record<NavigationIcon, LucideIcon> = {
   upcoming: CalendarClock,
   archive: Archive,
   media: Images,
-  departments: Building2,
   staff: Users,
   settings: Settings,
 };

@@ -56,11 +56,11 @@ function change(status: string, type = "duplicate") {
   return status === "closed" ? closeComplaint(form) : updateStatus(form);
 }
 it("claims each significant status once after the RPC, including special closures", async () => {
-  for (const status of ["in_progress", "resolved", "closed"]) {
+  for (const status of ["in_progress", "action_taken", "resolved", "closed"]) {
     await Promise.all([change(status), change(status)]);
   }
   await change("under_review");
-  expect(request).toHaveBeenCalledTimes(3);
+  expect(request).toHaveBeenCalledTimes(4);
   expect(rpc.mock.invocationCallOrder[0]).toBeLessThan(insert.mock.invocationCallOrder[0]!);
   const [url, init] = request.mock.calls[0]!;
   expect(url).toMatch(/^https:\/\/api.twilio.com\/2010-04-01\/Accounts\/AC0{32}\/Messages.json$/);
@@ -68,7 +68,7 @@ it("claims each significant status once after the RPC, including special closure
   expect(Object.fromEntries(init.body)).toEqual({
     MessagingServiceSid: service,
     To: "+919000000000",
-    Body: "Complaint RSM-2026-000001 is now in progress.",
+    Body: "Complaint RSM-2026-000001 is now Action Initiated.",
   });
 });
 it("keeps the status on ambiguous delivery and database errors", async () => {
@@ -130,7 +130,7 @@ it("uses the authenticated webhook once when Messaging is absent", async () => {
     type: "status",
     reference: "RSM-2026-000001",
     status: "resolved",
-    message: "Complaint RSM-2026-000001 is now resolved.",
+    message: "Complaint RSM-2026-000001 is now Resolved.",
   });
   expect(update).toHaveBeenCalledWith({ delivery_status: "sent", sent_at: expect.any(String) });
 });

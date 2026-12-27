@@ -3,7 +3,6 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 
-import { hasAnyRole } from "@/lib/auth/permissions";
 import { requireStaff } from "@/lib/auth/staff";
 import { unwrap } from "@/lib/supabase/db-error";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
@@ -14,7 +13,6 @@ import type { ActionResult } from "@/types/action";
 import { notifyStatus } from "./notifications";
 import { PRIORITIES, statusLabel } from "./workflow";
 
-const optionalId = z.union([z.literal("").transform(() => null), uuidSchema]);
 const optionalText = (max: number) =>
   z
     .string()
@@ -44,26 +42,6 @@ export async function updateStatus(form: FormData): Promise<ActionResult> {
     );
     await notifyStatus(complaint);
     return done(`Status changed to ${statusLabel(status)}.`);
-  });
-}
-
-export async function assignComplaint(form: FormData): Promise<ActionResult> {
-  return runAction(async () => {
-    const id = uuidSchema.parse(form.get("id"));
-    const department = optionalId.parse(form.get("department"));
-    const staff = await requireStaff("complaints:manage");
-    const supabase = await createSupabaseServerClient();
-    // Officers choose the department only. The assigned officer stays as it is.
-    const assignee = hasAnyRole(staff.roles, ["super_admin"])
-      ? optionalId.parse(form.get("officer"))
-      : staff.id;
-    const { error } = await supabase.rpc("assign_complaint", {
-      p_complaint_id: id,
-      p_department_id: department,
-      p_assignee: assignee,
-    });
-    unwrap({ data: true, error });
-    return done("Assignment saved.");
   });
 }
 
@@ -104,20 +82,6 @@ export async function updateDetails(form: FormData): Promise<ActionResult> {
     const supabase = await createSupabaseServerClient();
     unwrap(await supabase.from("complaints").update(values).eq("id", id).select("id").single());
     return done("Details saved.");
-  });
-}
-
-export async function addNote(form: FormData): Promise<ActionResult> {
-  return runAction(async () => {
-    const id = uuidSchema.parse(form.get("id"));
-    const note = z.string().trim().min(1, "Write a remark.").max(4000).parse(form.get("note"));
-    const staff = await requireStaff("complaints:manage");
-    const supabase = await createSupabaseServerClient();
-    const { error } = await supabase
-      .from("complaint_notes")
-      .insert({ complaint_id: id, note, created_by: staff.id });
-    unwrap({ data: true, error });
-    return done("Internal remark added.");
   });
 }
 

@@ -10,7 +10,7 @@ const SIGNED_LINK_SECONDS = 300;
 
 export interface ComplaintFilters {
   search: string;
-  /** A status, or `pending`, `finished` or `unassigned`. */
+  /** A status, or `pending` or `finished`. */
   status: string;
   category: string;
   department: string;
@@ -23,15 +23,13 @@ export async function listComplaints(filters: ComplaintFilters) {
   const from = (filters.page - 1) * size;
   const supabase = await createSupabaseServerClient();
   let query = supabase.from("complaints").select(
-    `id, complaint_number, status, priority, created_at, closure_type, assigned_to,
+    `id, complaint_number, status, priority, created_at, closure_type,
        complaint_categories(name_en), departments(name_en)`,
     { count: "exact" },
   );
   if (filters.status === "pending") query = query.not("status", "in", "(resolved,closed)");
   else if (filters.status === "finished") {
     query = query.in("status", ["resolved", "closed"]).is("closure_type", null);
-  } else if (filters.status === "unassigned") {
-    query = query.is("assigned_to", null).neq("status", "closed");
   } else if (filters.status) query = query.eq("status", filters.status);
   if (filters.category) query = query.eq("category_id", filters.category);
   if (filters.department) query = query.eq("department_id", filters.department);
@@ -57,7 +55,6 @@ export async function getComplaint(id: string) {
       `*, complaint_categories(name_en, name_kn), departments(name_en),
        complaint_history!complaint_history_complaint_id_fkey(id, previous_status, new_status, public_remarks, public_remarks_kn, internal_reason,
          changed_by, created_at, profiles(full_name)),
-       complaint_notes(id, note, created_by, created_at, profiles(full_name)),
        complaint_media(id, bucket_name, storage_path, media_type, created_at),
        complaint_feedback(id, rating, feedback, created_at),
        complaint_publications(id, post_id, approved_at,
@@ -65,7 +62,6 @@ export async function getComplaint(id: string) {
     )
     .eq("id", id)
     .order("created_at", { referencedTable: "complaint_history" })
-    .order("created_at", { referencedTable: "complaint_notes" })
     .order("created_at", { referencedTable: "complaint_media" })
     .maybeSingle();
   if (error) throw toAppError(error);
@@ -104,10 +100,11 @@ export async function getComplaint(id: string) {
   return { ...complaint, mobileUnverified: !!unverified, files, duplicateNumber };
 }
 
-/** Unassigned cases without any citizen details, for officers. */
+/** Open unassigned cases without any citizen details, for officers. */
 export async function getUnassignedQueue() {
   const supabase = await createSupabaseServerClient();
-  return unwrap(await supabase.rpc("get_unassigned_complaint_queue"));
+  // The function leaves out closed cases only. Resolved ones no longer wait for anyone.
+  return unwrap(await supabase.rpc("get_unassigned_complaint_queue").neq("status", "resolved"));
 }
 
 export async function listCategories() {
@@ -118,18 +115,4 @@ export async function listCategories() {
 export async function listDepartments() {
   const supabase = await createSupabaseServerClient();
   return unwrap(await supabase.from("departments").select("*").order("name_en"));
-}
-
-/** Active staff who can handle complaints. Only the super admin may read other profiles. */
-export async function listOfficers() {
-  const supabase = await createSupabaseServerClient();
-  const people = unwrap(
-    await supabase
-      .from("profiles")
-      .select("id, full_name, user_roles!inner(roles!inner(name))")
-      .eq("is_active", true)
-      .in("user_roles.roles.name", ["complaint_officer", "super_admin"])
-      .order("full_name"),
-  );
-  return people.map((person) => ({ id: person.id, name: person.full_name }));
 }

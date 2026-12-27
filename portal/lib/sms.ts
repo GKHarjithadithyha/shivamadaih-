@@ -142,8 +142,9 @@ export async function sendStatusSms(
   phone: string,
   reference: string,
   status: string,
+  label: string,
 ) {
-  const body = `Complaint ${reference} is now ${status.replace("_", " ")}.`;
+  const body = `Complaint ${reference} is now ${label}.`;
   if ("url" in env)
     return postWebhook(env, { phone, type: "status", reference, status, message: body });
   const response = await postTwilio(

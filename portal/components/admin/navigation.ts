@@ -11,7 +11,6 @@ export type NavigationIcon =
   | "upcoming"
   | "archive"
   | "media"
-  | "departments"
   | "staff"
   | "settings";
 
@@ -79,13 +78,6 @@ export const NAVIGATION: readonly NavigationItem[] = [
     permission: "media:manage",
     icon: "media",
     group: "Content",
-  },
-  {
-    href: "/admin/departments",
-    label: "Departments",
-    permission: "departments:manage",
-    icon: "departments",
-    group: "Administration",
   },
   {
     href: "/admin/staff",

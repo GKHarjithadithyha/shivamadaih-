@@ -316,6 +316,87 @@ describe("complaints", () => {
     });
   });
 
+  it("takes an unassigned complaint through every simplified step", async () => {
+    const c = await newComplaint(null);
+    const steps = ["under_review", "in_progress", "action_taken", "resolved"];
+    for (const step of steps) {
+      await admin("select update_complaint_status($1, $2, $3, $4)", [
+        c.id,
+        step,
+        `en ${step}`,
+        `kn ${step}`,
+      ]);
+    }
+    expect(
+      await one(
+        `select status, assigned_to, department_id, resolved_at is not null as resolved
+         from complaints where id = $1`,
+        [c.id],
+      ),
+    ).toEqual({ status: "resolved", assigned_to: null, department_id: null, resolved: true });
+
+    const [citizen] = await as<{ view: { status: string; timeline: Record<string, string>[] } }>(
+      "service_role",
+      "select get_complaint_for_citizen($1, '9000000000') as view",
+      [c.complaint_number],
+    );
+    expect(citizen!.view.status).toBe("resolved");
+    expect(citizen!.view.timeline.every((entry) => entry.at)).toBe(true);
+    // Every step ran in its own transaction, so the times are in order.
+    expect(
+      citizen!.view.timeline.map(({ status, remarks, remarks_kn }) => [
+        status,
+        remarks,
+        remarks_kn,
+      ]),
+    ).toEqual([
+      ["received", null, null],
+      ...steps.map((step) => [step, `en ${step}`, `kn ${step}`]),
+    ]);
+    expect(
+      await one(
+        `select count(*)::int as n from audit_logs
+         where entity_id = $1 and action = 'complaint.status_changed' and actor_id = $2`,
+        [c.id, ADMIN],
+      ),
+    ).toEqual({ n: 4 });
+    for (const run of [officer, editor]) {
+      await expect(run("select update_complaint_status($1, 'reopened')", [c.id])).rejects.toThrow(
+        /Not authorised/,
+      );
+    }
+  });
+
+  it("keeps older statuses and lets them continue into the simplified steps", async () => {
+    const paths = {
+      forwarded: ["forwarded"],
+      acknowledged: ["forwarded", "acknowledged"],
+      assigned: ["assigned"],
+      reopened: ["resolved", "reopened"],
+    };
+    const [department] = await admin<{ id: string }>(
+      "insert into departments (name_en) values ('Synthetic department') returning id",
+    );
+    for (const [status, path] of Object.entries(paths)) {
+      const c = await newComplaint();
+      await admin("select assign_complaint($1, $2, $3)", [c.id, department!.id, OFFICER]);
+      for (const step of ["under_review", ...path, "in_progress", "action_taken", "resolved"]) {
+        await officer("select update_complaint_status($1, $2)", [c.id, step]);
+      }
+      const history = await officer<{ new_status: string }>(
+        "select new_status from complaint_history where complaint_id = $1",
+        [c.id],
+      );
+      expect(history.map((entry) => entry.new_status)).toContain(status);
+      expect(await one("select status, assigned_to from complaints where id = $1", [c.id])).toEqual(
+        { status: "resolved", assigned_to: OFFICER },
+      );
+    }
+    await db.query("update complaints set department_id = null where department_id = $1", [
+      department!.id,
+    ]);
+  });
+
   it("isolates assigned cases, notes and evidence", async () => {
     const c = await newComplaint();
     await officer("insert into complaint_notes (complaint_id, note) values ($1, 'internal')", [

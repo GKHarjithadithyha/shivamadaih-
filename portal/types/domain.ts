@@ -36,6 +36,7 @@ export type ComplaintStatus =
   | "acknowledged"
   | "assigned"
   | "in_progress"
+  | "action_taken"
   | "resolved"
   | "closed"
   | "reopened";

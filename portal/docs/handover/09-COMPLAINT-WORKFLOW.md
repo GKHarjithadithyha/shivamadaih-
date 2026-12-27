@@ -25,19 +25,22 @@ The token has **no time expiry** while the signature and record remain valid. Th
 
 ## Staff handling
 
-Open Complaints and check the reference. Move to review. Set priority, department and officer. Only Super Admin chooses another officer. Officers keep themselves assigned. Forwarding needs a department. Assigned needs a department or officer. Add internal notes separately from public remarks. Write public remarks in English and Kannada (up to 2,000 characters each). Save the external reference, resolution notes and private resolution photos before marking resolved.
+Open Complaints and check the reference. Move it through Received, Under Review, Action Initiated, Action Taken and Resolved. No department or officer is needed. Super Admin handles every complaint. A complaint officer sees only cases already assigned to them, and the panel no longer has a screen that assigns cases. Set category and priority under Case details. Write public remarks in English and Kannada (up to 2,000 characters each). Save the external reference, resolution notes and private resolution photos before marking resolved.
 
-| Current status | Allowed next statuses                                       |
-| -------------- | ----------------------------------------------------------- |
-| received       | under_review                                                |
-| under_review   | forwarded, assigned, in_progress, resolved, closed          |
-| forwarded      | acknowledged, assigned, in_progress, resolved, under_review |
-| acknowledged   | assigned, in_progress, resolved                             |
-| assigned       | in_progress, forwarded, resolved                            |
-| in_progress    | assigned, forwarded, resolved                               |
-| resolved       | closed, reopened                                            |
-| closed         | reopened                                                    |
-| reopened       | under_review, forwarded, assigned, in_progress, resolved    |
+| Current status | Allowed next statuses                                                     |
+| -------------- | ------------------------------------------------------------------------- |
+| received       | under_review                                                              |
+| under_review   | forwarded, assigned, in_progress, action_taken, resolved, closed          |
+| forwarded      | acknowledged, assigned, in_progress, action_taken, resolved, under_review |
+| acknowledged   | assigned, in_progress, action_taken, resolved                             |
+| assigned       | in_progress, action_taken, forwarded, resolved                            |
+| in_progress    | assigned, forwarded, action_taken, resolved                               |
+| action_taken   | resolved                                                                  |
+| resolved       | closed, reopened                                                          |
+| closed         | reopened                                                                  |
+| reopened       | under_review, forwarded, assigned, in_progress, action_taken, resolved    |
+
+Action Initiated is stored as `in_progress`. The statuses `forwarded`, `acknowledged` and `assigned` come from the earlier workflow. Older complaints keep them and can move to any later step, but the panel never offers them. Earlier internal notes and assignments stay in the database and are not shown.
 
 Closing directly from review uses the spam or duplicate form with a reason. A duplicate needs the original reference. Citizen reopening excludes both special closures. Public stories require a resolved case, separate sanitised copy and approval before publication. Changing story attachments revokes approval.
 

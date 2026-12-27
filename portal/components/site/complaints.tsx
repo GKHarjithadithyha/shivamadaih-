@@ -23,6 +23,7 @@ import {
 import Image from "next/image";
 import { type FormEvent, useEffect, useState, useSyncExternalStore } from "react";
 
+import { COMPLAINT_STATUS_LABELS } from "@/constants/complaints";
 import { MAX_IMAGE_UPLOAD_BYTES } from "@/constants/media";
 import { type NamedOption, pick, type SiteData } from "@/modules/site/types";
 import type { ComplaintStatus } from "@/types/domain";
@@ -44,18 +45,6 @@ const ICONS: Record<string, LucideIcon> = {
   education: GraduationCap,
   government_schemes: Landmark,
   traffic: TrafficCone,
-};
-
-const STATUS: Record<ComplaintStatus, [en: string, kn: string]> = {
-  received: ["Received", "ಸ್ವೀಕರಿಸಲಾಗಿದೆ"],
-  under_review: ["Under Review", "ಪರಿಶೀಲನೆಯಲ್ಲಿದೆ"],
-  forwarded: ["Forwarded", "ರವಾನಿಸಲಾಗಿದೆ"],
-  acknowledged: ["Acknowledged", "ಸ್ವೀಕೃತಿ ದೃಢಪಟ್ಟಿದೆ"],
-  assigned: ["Officer Assigned", "ಅಧಿಕಾರಿ ನಿಯೋಜನೆ"],
-  in_progress: ["Action in Progress", "ಕ್ರಮ ಪ್ರಗತಿಯಲ್ಲಿದೆ"],
-  resolved: ["Resolved", "ಪರಿಹರಿಸಲಾಗಿದೆ"],
-  closed: ["Closed", "ಮುಕ್ತಾಯ"],
-  reopened: ["Reopened", "ಮರು ತೆರೆಯಲಾಗಿದೆ"],
 };
 
 const MOBILE = "[6-9][0-9]{9}";
@@ -911,7 +900,8 @@ function MyComplaints({
             className="link"
             onClick={() => show(item.reference)}
           >
-            {item.reference} · {pick(item.category, kn)} · {STATUS[item.status][kn ? 1 : 0]}
+            {item.reference} · {pick(item.category, kn)} ·{" "}
+            {COMPLAINT_STATUS_LABELS[item.status][kn ? 1 : 0]}
           </button>
         ))
       )}
@@ -921,7 +911,7 @@ function MyComplaints({
 
 function Timeline({ complaint, kn }: { complaint: TrackedComplaint; kn: boolean }) {
   const t = (en: string, knText: string) => (kn ? knText : en);
-  const status = (value: ComplaintStatus) => STATUS[value][kn ? 1 : 0];
+  const status = (value: ComplaintStatus) => COMPLAINT_STATUS_LABELS[value][kn ? 1 : 0];
   return (
     <>
       <p>
@@ -931,11 +921,12 @@ function Timeline({ complaint, kn }: { complaint: TrackedComplaint; kn: boolean 
       <strong>
         {t("Current status", "ಪ್ರಸ್ತುತ ಸ್ಥಿತಿ")} · {status(complaint.status)}
       </strong>
-      {complaint.department && (
+      {(complaint.department || complaint.externalReference) && (
         <p>
-          {t("Department", "ಇಲಾಖೆ")}: {pick(complaint.department, kn)}
+          {complaint.department && `${t("Department", "ಇಲಾಖೆ")}: ${pick(complaint.department, kn)}`}
+          {complaint.department && complaint.externalReference && " · "}
           {complaint.externalReference &&
-            ` · ${t("Department ref.", "ಇಲಾಖೆ ಸಂಖ್ಯೆ")} ${complaint.externalReference}`}
+            `${t("Department ref.", "ಇಲಾಖೆ ಸಂಖ್ಯೆ")} ${complaint.externalReference}`}
         </p>
       )}
       <ol className="timeline">

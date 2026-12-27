@@ -5,6 +5,7 @@ import { unwrap } from "@/lib/supabase/db-error";
 import { withApiHandler } from "@/lib/utils/api-response";
 import { AuthorizationError } from "@/lib/utils/errors";
 import { csvCell } from "@/modules/complaints/csv";
+import { statusLabel } from "@/modules/complaints/workflow";
 const columns = [
   "complaint_number",
   "category",
@@ -31,7 +32,10 @@ export const GET = withApiHandler(async (request) => {
         .order("complaint_number")
         .range(offset, offset + 499),
     );
-    for (const row of rows) lines.push(columns.map((key) => csvCell(row[key])).join(","));
+    for (const row of rows) {
+      const cells = { ...row, status: statusLabel(row.status) };
+      lines.push(columns.map((key) => csvCell(cells[key])).join(","));
+    }
     if (rows.length < 500) break;
   }
   return new Response("\uFEFF" + lines.join("\r\n") + "\r\n", {

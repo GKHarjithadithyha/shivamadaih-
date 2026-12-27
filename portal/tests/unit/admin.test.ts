@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import { safeAdminPath } from "@/lib/auth/redirect";
 import { containsAny } from "@/lib/supabase/search";
 import { postInputSchema, type PostInput } from "@/modules/cms/schema";
-import { nextStatuses, TRANSITIONS } from "@/modules/complaints/workflow";
+import { COMPLAINT_STATUSES } from "@/constants";
+import { nextStatuses, statusLabel, TRANSITIONS } from "@/modules/complaints/workflow";
 import { siteSettingsSchema, socialLinkSchema } from "@/modules/settings/schema";
 
 const ID = "00000000-0000-4000-8000-00000000000a";
@@ -40,7 +41,10 @@ describe("containsAny", () => {
 
 describe("complaint workflow", () => {
   it("offers exactly the transitions the database enforces", () => {
-    const sql = fs.readFileSync("supabase/migrations/20261223000300_complaints.sql", "utf8");
+    const sql = fs.readFileSync(
+      "supabase/migrations/20261227000100_action_taken_status.sql",
+      "utf8",
+    );
     const inDatabase = Object.fromEntries(
       [...sql.matchAll(/when '(\w+)'\s+then array\[([^\]]+)\]/g)].map((match) => [
         match[1],
@@ -50,11 +54,25 @@ describe("complaint workflow", () => {
     expect(TRANSITIONS).toEqual(inDatabase);
   });
 
-  it("hides steps that need a department, an officer or a closing reason", () => {
-    const base = { status: "under_review", department_id: null, assigned_to: null };
-    expect(nextStatuses(base)).toEqual(["in_progress", "resolved"]);
-    expect(nextStatuses({ ...base, department_id: ID })).toContain("forwarded");
-    expect(nextStatuses({ ...base, assigned_to: ID })).toContain("assigned");
+  it("offers only the simplified steps, and every older status leads into them", () => {
+    expect(nextStatuses("received")).toEqual(["under_review"]);
+    expect(nextStatuses("under_review")).toEqual(["in_progress", "action_taken", "resolved"]);
+    expect(nextStatuses("in_progress")).toEqual(["action_taken", "resolved"]);
+    expect(nextStatuses("action_taken")).toEqual(["resolved"]);
+    for (const status of ["forwarded", "acknowledged", "assigned", "reopened"] as const) {
+      expect(nextStatuses(status), status).toContain("in_progress");
+    }
+    const offered = COMPLAINT_STATUSES.flatMap(nextStatuses);
+    for (const old of ["forwarded", "acknowledged", "assigned"]) expect(offered).not.toContain(old);
+  });
+
+  it("names the steps as staff and citizens know them", () => {
+    expect(["under_review", "in_progress", "action_taken", "urgent"].map(statusLabel)).toEqual([
+      "Under Review",
+      "Action Initiated",
+      "Action Taken",
+      "Urgent",
+    ]);
   });
 });
 
