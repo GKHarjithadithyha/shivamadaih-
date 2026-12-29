@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Construction, FilePenLine, SearchCheck } from "lucide-react";
+import { ArrowRight, FilePenLine, MapPin, SearchCheck } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 
@@ -41,50 +41,57 @@ export function PageView({ page, loaded }: { page: number; loaded: SiteData }) {
   }
   return (
     <>
-      <div className="mast">
-        <HeroVideo />
-        {/* One transparent cut-out for every screen; the film plays behind it. */}
-        <Image
-          className="leader"
-          src={leaders}
-          alt={t(`${org} with other leaders`, `ಇತರ ನಾಯಕರೊಂದಿಗೆ ${org}`)}
-          sizes="(max-width: 700px) 100vw, 48vw"
-          loading="eager"
-          fetchPriority="high"
-        />
-        <div className="wrap">
-          <div className="intro">
-            {/* On phones this block sits in the sky of the artwork. */}
-            <div className="introHead">
-              <h1>
-                <span className="max-[700px]:hidden">
-                  {(hero && pick(hero.heading, kn)) || org}
-                </span>
-                <span className="min-[701px]:hidden">{org}</span>
-              </h1>
-              <p className="heroBio">
-                {t("In public service since 2000.", "2000ರಿಂದ ಸಾರ್ವಜನಿಕ ಸೇವೆಯಲ್ಲಿ.")}
-                <br />
-                {t("Former Zilla Panchayat member.", "ಮಾಜಿ ಜಿಲ್ಲಾ ಪಂಚಾಯಿತಿ ಸದಸ್ಯರು.")}
-              </p>
-              <p className="heroWard">{t("kengeri kotte ward no-20", "ಕೆಂಗೇರಿ ಕೋಟೆ ವಾರ್ಡ್ ಸಂಖ್ಯೆ-20")}</p>
-            </div>
-            <div className="actions">
-              <a className="btn" href="#works">
-                <Construction size={18} />
+      <div className="homeHero">
+        <div className="wrap homeHeroGrid">
+          <div className="homeHeroText">
+            <p className="homeWard">
+              <MapPin size={16} aria-hidden />
+              {t("Kengeri Kotte Ward No. 20", "ಕೆಂಗೇರಿ ಕೋಟೆ ವಾರ್ಡ್ ಸಂಖ್ಯೆ-20")}
+            </p>
+            <h1>{(hero && pick(hero.heading, kn)) || org}</h1>
+            <p className="homeBio">
+              {t("In public service since 2000.", "2000ರಿಂದ ಸಾರ್ವಜನಿಕ ಸೇವೆಯಲ್ಲಿ.")}
+              <br />
+              {t("Former Zilla Panchayat member.", "ಮಾಜಿ ಜಿಲ್ಲಾ ಪಂಚಾಯಿತಿ ಸದಸ್ಯರು.")}
+            </p>
+            <div className="homeHeroActions">
+              <a className="homeButton" href="#works">
                 {(hero && pick(hero.primaryLabel, kn)) || t("Explore Our Work", "ನಮ್ಮ ಕಾರ್ಯಗಳು")}
-                <ArrowRight size={18} />
+                <ArrowRight size={18} aria-hidden />
               </a>
-              <SiteLink className="btn outlineBtn" href={`${pageHref(PAGE.complaints, kn)}#submit`}>
-                <FilePenLine size={18} />
+              <SiteLink
+                className="homeButton homeButtonOutline"
+                href={`${pageHref(PAGE.complaints, kn)}#submit`}
+              >
+                <FilePenLine size={18} aria-hidden />
                 {(hero && pick(hero.secondaryLabel, kn)) || t("Raise a Complaint", "ದೂರು ಸಲ್ಲಿಸಿ")}
               </SiteLink>
             </div>
-            <SiteLink className="link" href={`${pageHref(PAGE.complaints, kn)}#track`}>
-              <SearchCheck />
-              <span className="max-[700px]:hidden">{t("Track My Complaint", "ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ")}</span>
-              <span className="min-[701px]:hidden">{t("Track Complaint", "ದೂರಿನ ಸ್ಥಿತಿ")}</span>
+            <SiteLink className="homeTextLink" href={`${pageHref(PAGE.complaints, kn)}#track`}>
+              <SearchCheck size={18} aria-hidden />
+              {t("Track My Complaint", "ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ")}
             </SiteLink>
+          </div>
+          <div className="homePortrait">
+            <div className="homePortraitFrame">
+              <HeroVideo />
+              <Image
+                className="homePortraitImage"
+                src="/mla-963.webp"
+                alt={org}
+                fill
+                sizes="(max-width: 740px) 92vw, (max-width: 1300px) 43vw, 530px"
+                loading="eager"
+                fetchPriority="high"
+              />
+            </div>
+            <div className="homeGroupPhoto">
+              <Image
+                src={leaders}
+                alt={t(`${org} with other leaders`, `ಇತರ ನಾಯಕರೊಂದಿಗೆ ${org}`)}
+                sizes="(max-width: 740px) 104px, 144px"
+              />
+            </div>
           </div>
         </div>
       </div>

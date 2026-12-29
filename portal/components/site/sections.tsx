@@ -5,7 +5,7 @@ import Image from "next/image";
 import type { ComponentProps } from "react";
 
 import type { SiteEvent } from "@/modules/site/events";
-import { COLLECTION_PAGES, PAGE, pageHref, pageName } from "@/modules/site/pages";
+import { PAGE, pageHref, pageName } from "@/modules/site/pages";
 import { pick, type SiteData, type SitePost, type SitePublication } from "@/modules/site/types";
 
 import { About } from "./about";
@@ -15,10 +15,16 @@ import { Complaints } from "./complaints";
 import { ContactForm } from "./contact-form";
 import { EditorialGallery } from "./editorial-gallery";
 import { EventCards } from "./event-cards";
-import { Gallery, PhotoGrid, PhotoStrip, Showcase } from "./gallery";
+import { FeaturedEntries, Gallery, PhotoGrid, PhotoStrip, Showcase } from "./gallery";
 import { NewsList } from "./news";
 import { SiteLink } from "./site-link";
 import { SocialLinks } from "./social-links";
+
+const WORKS_MOSAIC = [
+  "/gallery/work-07.webp",
+  "/gallery/work-03.webp",
+  "/gallery/work-06.webp",
+] as const;
 
 export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; page: number }) {
   const t = (en: string, knText: string) => (kn ? knText : en);
@@ -35,21 +41,9 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
     photos: album.photos,
     isStory: false,
   }));
-  // Albums filed under a section show there: sliding strips on the home page, a grid on the
-  // section page itself. Bundled albums carry no heading of their own.
   const bundled = new Set(data.albums.filter((album) => album.curated).map((album) => album.id));
-  const strips = (target: number) =>
-    albums
-      .filter((album) => album.page === target && album.photos.length > 0)
-      .map((album) => {
-        const heading = !bundled.has(album.id);
-        return page === PAGE.home ? (
-          <PhotoStrip key={album.id} album={album} kn={kn} heading={heading} />
-        ) : (
-          <PhotoGrid key={album.id} post={album} kn={kn} heading={heading} />
-        );
-      });
-  // On phones the home page shows these sections' albums as one framed slideshow each.
+  const homeAlbums = (target: number) =>
+    albums.filter((album) => album.page === target && album.photos.length > 0);
   type ShowcaseText = Pick<
     ComponentProps<typeof Showcase>,
     "about" | "more" | "look" | "empty" | "captions"
@@ -107,13 +101,10 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
       more: t("View All Projects", "ಎಲ್ಲಾ ಯೋಜನೆಗಳನ್ನು ನೋಡಿ"),
       look: "plan",
       // There are no bundled photographs of projects. Others may still be published, not featured.
-      empty: t(
-        "There are no featured projects at the moment.",
-        "ಸದ್ಯಕ್ಕೆ ಯಾವುದೇ ವಿಶೇಷ ಯೋಜನೆಗಳಿಲ್ಲ.",
-      ),
+      empty: t("There are no featured projects at the moment.", "ಸದ್ಯಕ್ಕೆ ಯಾವುದೇ ವಿಶೇಷ ಯೋಜನೆಗಳಿಲ್ಲ."),
     },
   };
-  // What the office published and featured in these sections: the first slides of each slideshow.
+  // Published entries selected by the office for its homepage showcases.
   const featured: Record<number, SiteEvent[] | undefined> = {
     [PAGE.works]: data.featuredWorks,
     [PAGE.inaugurations]: data.featuredEvents,
@@ -252,61 +243,98 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
     case PAGE.home:
       return (
         <>
+          <section className="homeServices" id="complaints">
+            <div className="wrap">
+              <CitizenServices kn={kn} href={href(PAGE.complaints)} />
+              {stories.length > 0 && <Collection posts={stories} kn={kn} home />}
+            </div>
+          </section>
           <div className="wrap">
-            {COLLECTION_PAGES.map((target) => {
-              const slides = albums.filter((album) => album.page === target && album.photos.length);
-              // Featured entries come ahead of the photographs. Wider screens then show the
-              // slideshow too, because a drifting strip cannot show what an event is.
+            {[PAGE.works, PAGE.inaugurations, PAGE.meetings, PAGE.upcoming].map((target) => {
+              const slides = homeAlbums(target);
               const events = featured[target] ?? [];
-              const live = events.length > 0;
-              const text = showcases[target];
-              const showcase = slides.length || live || text?.empty ? text : undefined;
+              const text = showcases[target]!;
+              const title = text.title ?? pageName(target, kn);
+              const path = pageHref(target, false).slice(1);
               return (
-                <section key={target} id={pageHref(target, false).slice(1)}>
-                  <div className={showcase ? "max-[700px]:hidden" : undefined}>
-                    <div className="sectionHead">
-                      <h2>{pageName(target, kn)}</h2>
-                      <SiteLink className="link" href={href(target)}>
-                        {t("View all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ")} <ArrowRight />
-                      </SiteLink>
-                    </div>
-                    {!live && strips(target)}
-                    {!live && slides.length === 0 && text?.empty && (
-                      <p className="empty">{text.empty}</p>
-                    )}
-                  </div>
-                  {showcase && (
-                    <div className={live ? undefined : "min-[701px]:hidden"}>
-                      <Showcase
-                        {...showcase}
-                        albums={slides}
-                        events={events}
-                        untitled={bundled}
-                        title={showcase.title ?? pageName(target, kn)}
-                        href={href(target)}
-                        kn={kn}
-                      />
-                    </div>
+                <section
+                  key={target}
+                  id={path}
+                  className="homeSection"
+                  aria-labelledby={`${path}-heading`}
+                >
+                  {target === PAGE.works && <div className="worksBackdrop" aria-hidden="true" />}
+                  {target === PAGE.inaugurations && slides.length + events.length > 0 ? (
+                    <Showcase
+                      {...text}
+                      albums={slides}
+                      events={events}
+                      untitled={bundled}
+                      title={title}
+                      titleId={`${path}-heading`}
+                      href={href(target)}
+                      kn={kn}
+                    />
+                  ) : (
+                    <>
+                      <div className="homeSectionHead">
+                        <div>
+                          <h2 id={`${path}-heading`}>{title}</h2>
+                          <p>{text.about}</p>
+                        </div>
+                        <SiteLink className="homeTextLink" href={href(target)}>
+                          {text.more} <ArrowRight size={18} aria-hidden />
+                        </SiteLink>
+                      </div>
+                      <FeaturedEntries events={events} kn={kn} />
+                      {slides.map((album) => (
+                        <div className="homeAlbum" key={album.id}>
+                          {target === PAGE.meetings && album.photos.length > 1 ? (
+                            <PhotoStrip
+                              album={album}
+                              kn={kn}
+                              heading={!bundled.has(album.id)}
+                              captions={text.captions}
+                            />
+                          ) : (
+                            <PhotoGrid
+                              post={album}
+                              kn={kn}
+                              heading={!bundled.has(album.id)}
+                              preview
+                              preferredPhotos={
+                                target === PAGE.works && bundled.has(album.id)
+                                  ? WORKS_MOSAIC
+                                  : undefined
+                              }
+                            />
+                          )}
+                        </div>
+                      ))}
+                      {slides.length === 0 && events.length === 0 && text.empty && (
+                        <p className="homeEmpty">{text.empty}</p>
+                      )}
+                    </>
                   )}
                 </section>
               );
             })}
             {data.news.length > 0 && (
-              <section id="news">
-                <div className="sectionHead">
+              <section id="news" className="homeSection">
+                <div className="homeSectionHead">
                   <h2>{pageName(PAGE.news, kn)}</h2>
-                  <SiteLink className="link" href={href(PAGE.news)}>
-                    {t("View all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ")} <ArrowRight />
+                  <SiteLink className="homeTextLink" href={href(PAGE.news)}>
+                    {t("View all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ")} <ArrowRight size={18} aria-hidden />
                   </SiteLink>
                 </div>
                 <NewsList items={data.news} kn={kn} home />
               </section>
             )}
-            <section id="complaints">
-              <CitizenServices kn={kn} href={href(PAGE.complaints)} />
-              {stories.length > 0 && <Collection posts={stories} kn={kn} home />}
-            </section>
-            {publication && <section id="publication">{publicationCard(publication)}</section>}
+            {publication && (
+              <section id="publication" className="homeSection">
+                {publicationCard(publication)}
+              </section>
+            )}
           </div>
           {/* Runs straight into the footer, which lists the office's contact details. */}
           <section className="closing">

@@ -217,40 +217,68 @@ export function PhotoGrid({
   post,
   kn,
   heading = false,
+  preview = false,
+  preferredPhotos = [],
 }: {
   post: SitePost;
   kn: boolean;
   heading?: boolean;
+  preview?: boolean;
+  preferredPhotos?: readonly string[];
 }) {
   const [view, setView] = useState<View>();
+  const count = `${post.photos.length} ${kn ? "ಚಿತ್ರಗಳು" : post.photos.length === 1 ? "photo" : "photos"}`;
+  const photos = post.photos.map((photo, index) => ({ photo, index }));
+  const featured = preferredPhotos.flatMap(
+    (url) => photos.find(({ photo }) => photo.url === url) ?? [],
+  );
+  const shown = preview
+    ? [...featured, ...photos.filter((item) => !featured.includes(item))].slice(0, 3)
+    : photos;
   return (
     <>
-      <div className="mb-4 flex items-center gap-3 text-sm">
-        {heading && <strong>{pick(post.title, kn)}</strong>}
-        {post.photos.length} {kn ? "ಚಿತ್ರಗಳು" : post.photos.length === 1 ? "photo" : "photos"}
-      </div>
-      <div className="work-grid">
-        {post.photos.map((photo, index) => (
+      {(heading || !preview) && (
+        <div className="mb-4 flex items-center gap-3 text-sm">
+          {heading && <strong>{pick(post.title, kn)}</strong>}
+          {!preview && count}
+        </div>
+      )}
+      <div
+        className={preview ? "work-grid homePhotoGrid" : "work-grid"}
+        data-photos={preview ? shown.length : undefined}
+      >
+        {shown.map(({ photo, index }, position) => (
           <button key={photo.url} onClick={() => setView({ post, index })}>
             <Image
               className="thumb"
-              {...small(photo)}
+              {...(preview ? { src: photo.url } : small(photo))}
               alt={photoAlt(photo, post, index, kn)}
               width={photo.width}
               height={photo.height}
-              sizes="(max-width:600px) 48vw, (max-width:950px) 32vw, 20vw"
+              sizes={
+                preview
+                  ? position === 0
+                    ? "(max-width:480px) 92vw, (max-width:1350px) 57vw, 750px"
+                    : "(max-width:480px) 45vw, (max-width:1350px) 36vw, 490px"
+                  : "(max-width:600px) 48vw, (max-width:950px) 32vw, 20vw"
+              }
             />
             <Place photo={photo} kn={kn} />
           </button>
         ))}
       </div>
+      {preview && (
+        <button className="homeTextLink homeAlbumLink" onClick={() => setView({ post, index: -1 })}>
+          {kn ? "ಚಿತ್ರಸಂಪುಟ ನೋಡಿ" : "View album"} ({count}) <ArrowRight size={16} aria-hidden />
+        </button>
+      )}
       {view && (
         <Viewer
           view={{ ...view, post }}
           kn={kn}
           onView={setView}
           onClose={() => setView(undefined)}
-          hasOverview={false}
+          hasOverview={preview}
         />
       )}
     </>
@@ -265,10 +293,12 @@ export function PhotoStrip({
   album,
   kn,
   heading = true,
+  captions,
 }: {
   album: SitePost;
   kn: boolean;
   heading?: boolean;
+  captions?: Record<string, [string, string]>;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const hold = useRef(0);
@@ -372,6 +402,9 @@ export function PhotoStrip({
           sizes="(max-width:600px) 82vw, (max-width:950px) 40vw, 25vw"
         />
         <Place photo={photo} kn={kn} />
+        {captions?.[photo.url] && (
+          <span className="homeMeetingCaption">{captions[photo.url]![kn ? 1 : 0]}</span>
+        )}
       </button>
     ));
 
@@ -430,12 +463,14 @@ export function PhotoStrip({
  * `keys` names the slides in order. When the list changes while the page is open, the slide that
  * was on show stays on show, if it is still there.
  */
+function slideOffset(track: HTMLDivElement, index: number) {
+  return (track.children[index] as HTMLElement | undefined)?.offsetLeft ?? 0;
+}
+
 function useSlideshow(count: number, paused = false, keys?: readonly string[]) {
   const frame = useRef<HTMLDivElement>(null);
   const track = useRef<HTMLDivElement>(null);
   const [current, setCurrent] = useState(0);
-  const [near, setNear] = useState(false);
-  const [arrived, setArrived] = useState(false);
   const [seen, setSeen] = useState(false);
   const [held, setHeld] = useState(false);
   const [reading, setReading] = useState(false);
@@ -458,7 +493,7 @@ function useSlideshow(count: number, paused = false, keys?: readonly string[]) {
     const index = after.indexOf(before[current] ?? "");
     const target = index >= 0 ? index : Math.min(current, Math.max(after.length - 1, 0));
     const el = track.current;
-    if (el?.clientWidth) el.scrollLeft = target * el.clientWidth;
+    if (el) el.scrollLeft = slideOffset(el, target);
     setCurrent(target);
   }, [signature, current]);
 
@@ -476,21 +511,11 @@ function useSlideshow(count: number, paused = false, keys?: readonly string[]) {
       },
       { threshold: 0.4 },
     );
-    const ahead = new IntersectionObserver(
-      ([entry]) => {
-        if (entry?.isIntersecting) setNear(true);
-      },
-      { rootMargin: "400px" },
-    );
-    if (frame.current) {
-      observer.observe(frame.current);
-      ahead.observe(frame.current);
-    }
+    if (frame.current) observer.observe(frame.current);
     motion.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     return () => {
       observer.disconnect();
-      ahead.disconnect();
       motion.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
     };
@@ -498,7 +523,7 @@ function useSlideshow(count: number, paused = false, keys?: readonly string[]) {
 
   function show(index: number) {
     const el = track.current;
-    el?.scrollTo({ left: index * el.clientWidth, behavior: reduced ? "instant" : "smooth" });
+    el?.scrollTo({ left: slideOffset(el, index), behavior: reduced ? "instant" : "smooth" });
   }
 
   useEffect(() => {
@@ -507,23 +532,28 @@ function useSlideshow(count: number, paused = false, keys?: readonly string[]) {
       const el = track.current;
       // Keyboard users keep the slide they are on. The slide after the last is a copy of the first.
       if (el && !frame.current?.querySelector(":focus-visible"))
-        el.scrollTo({ left: (current + 1) * el.clientWidth, behavior: "smooth" });
+        el.scrollTo({ left: slideOffset(el, current + 1), behavior: "smooth" });
     }, 3000);
     return () => clearTimeout(timer);
   }, [playing, current]);
 
-  /** The photograph on show first. Once it is there and on screen, the ones beside it. */
-  function loads(position: number) {
-    const distance = Math.abs((position % count) - current);
-    return near && Math.min(distance, count - distance) <= (seen && arrived ? 1 : 0);
-  }
-
   function onScroll() {
     const el = track.current;
-    if (!el?.clientWidth) return;
-    // Arrived on the copy: jump to the identical real first slide.
-    if (el.scrollLeft >= count * el.clientWidth - 1) el.scrollLeft = 0;
-    setCurrent(Math.round(el.scrollLeft / el.clientWidth) % count);
+    if (!el || !count) return;
+    if (count > 1 && el.scrollLeft >= slideOffset(el, count) - 1) {
+      el.scrollLeft = 0;
+      setCurrent(0);
+      return;
+    }
+    let nearest = 0;
+    for (let index = 1; index < count; index++) {
+      if (
+        Math.abs(slideOffset(el, index) - el.scrollLeft) <
+        Math.abs(slideOffset(el, nearest) - el.scrollLeft)
+      )
+        nearest = index;
+    }
+    setCurrent(nearest);
   }
 
   const step = (direction: number) => show((current + direction + count) % count);
@@ -532,8 +562,6 @@ function useSlideshow(count: number, paused = false, keys?: readonly string[]) {
     frame,
     track,
     current,
-    loads,
-    onArrival: () => setArrived(true),
     reduced,
     stopped,
     toggle: () => setStopped(!stopped),
@@ -553,7 +581,8 @@ function useSlideshow(count: number, paused = false, keys?: readonly string[]) {
       onBlur: () => setReading(false),
       onKeyDown: (event: KeyboardEvent) => {
         const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
-        if (!direction || paused || count < 2 || event.altKey || event.ctrlKey || event.metaKey) return;
+        if (!direction || paused || count < 2 || event.altKey || event.ctrlKey || event.metaKey)
+          return;
         event.preventDefault();
         step(direction);
       },
@@ -655,15 +684,54 @@ function EventInfo({ event, kn }: { event: SiteEvent; kn: boolean }) {
   );
 }
 
+/** Featured entries show their details alongside the cover and its photo viewer. */
+export function FeaturedEntries({ events, kn }: { events: SiteEvent[]; kn: boolean }) {
+  const [view, setView] = useState<View>();
+  if (!events.length) return null;
+  return (
+    <>
+      <div className="homeFeatured">
+        {events.map((event) => (
+          <article key={event.id}>
+            {event.cover && (
+              <button onClick={() => setView({ post: coverPost(event), index: 0 })}>
+                <Image
+                  {...small(event.cover)}
+                  alt={pick(event.cover.alt, kn) || pick(event.title, kn)}
+                  width={event.cover.width}
+                  height={event.cover.height}
+                  sizes="(max-width: 640px) 92vw, 330px"
+                />
+              </button>
+            )}
+            <div className="homeFeaturedCopy">
+              <EventInfo event={event} kn={kn} />
+            </div>
+          </article>
+        ))}
+      </div>
+      {view && (
+        <Viewer
+          view={view}
+          kn={kn}
+          onView={setView}
+          onClose={() => setView(undefined)}
+          hasOverview={false}
+        />
+      )}
+    </>
+  );
+}
+
 /**
  * A home page section's photographs and events as one framed slideshow: one slide at a time,
- * moved every three seconds. Native scroll snapping does the sliding and the swiping. Phones show
- * it for every section; wider screens only for a section with events (prd.css).
+ * moved every three seconds. Native scroll snapping handles both the controls and swiping.
  */
 export function Showcase({
   albums,
   untitled,
   title,
+  titleId,
   href,
   kn,
   about,
@@ -677,6 +745,7 @@ export function Showcase({
   /** Bundled albums, whose own name is not shown. */
   untitled: Set<string>;
   title: string;
+  titleId: string;
   href: string;
   kn: boolean;
   /** Short description under the photographs. */
@@ -698,23 +767,13 @@ export function Showcase({
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
   const slides = slideItems(events, albums).filter((slide) => !broken.has(slide.key));
   const count = slides.length;
-  const {
-    frame,
-    track,
-    current,
-    loads,
-    onArrival,
-    reduced,
-    stopped,
-    toggle,
-    step,
-    trackEvents,
-    frameEvents,
-  } = useSlideshow(
-    count,
-    !!view,
-    slides.map((slide) => slide.key),
-  );
+  const widest = Math.max(1, ...slides.map(({ photo }) => photo.width / photo.height));
+  const { frame, track, current, reduced, stopped, toggle, step, trackEvents, frameEvents } =
+    useSlideshow(
+      count,
+      !!view,
+      slides.map((slide) => slide.key),
+    );
   const onShow = slides[current];
   const event = onShow?.kind === "event" ? onShow.event : undefined;
   // With events, text under the photographs follows the slide. The text of an event stays in place,
@@ -731,34 +790,37 @@ export function Showcase({
       aria-label={title}
       {...frameEvents}
     >
-      <h2>{title}</h2>
+      <h2 id={titleId}>{title}</h2>
       {count === 0 && <p className="projectEmpty">{empty}</p>}
-      <div ref={track} className="showcaseTrack" {...trackEvents}>
+      <div
+        ref={track}
+        className="showcaseTrack"
+        style={{ "--widest-photo": widest } as React.CSSProperties}
+        {...trackEvents}
+      >
         {[...slides, ...slides.slice(0, count > 1 ? 1 : 0)].map((slide, position) => {
           const copy = position === count;
+          const ratio = slide.photo.width / slide.photo.height;
+          const style = { width: `min(100%, calc(var(--showcase-height) * ${ratio}))` };
           if (slide.kind === "event") {
             const alt = pick(slide.photo.alt, kn) || pick(slide.event.title, kn);
             return (
               <button
                 key={(copy ? "copy:" : "") + slide.key}
                 className="slide"
+                style={style}
                 aria-hidden={copy || undefined}
                 tabIndex={position === current ? 0 : -1}
                 onClick={() => setView({ post: coverPost(slide.event), index: 0 })}
               >
-                {loads(position) ? (
-                  <Image
-                    src={slide.photo.url}
-                    alt={alt}
-                    fill
-                    sizes="(max-width:700px) 90vw, (max-width:999px) 640px, 560px"
-                    loading="eager"
-                    onLoad={onArrival}
-                    onError={() => setBroken((old) => new Set(old).add(slide.key))}
-                  />
-                ) : (
-                  <span className="sr-only">{alt}</span>
-                )}
+                <Image
+                  src={slide.photo.url}
+                  alt={alt}
+                  fill
+                  sizes="(max-width: 740px) 92vw, (max-width: 1300px) 55vw, 690px"
+                  loading={position === 0 ? "eager" : "lazy"}
+                  onError={() => setBroken((old) => new Set(old).add(slide.key))}
+                />
               </button>
             );
           }
@@ -771,27 +833,18 @@ export function Showcase({
             <button
               key={(copy ? "copy:" : "") + photo.url}
               className="slide"
+              style={style}
               aria-hidden={copy || undefined}
               tabIndex={position === current ? 0 : -1}
               onClick={() => setView({ post: album, index })}
             >
-              {loads(position) ? (
-                <Image
-                  src={photo.url}
-                  alt={photoAlt(photo, album, index, kn)}
-                  fill
-                  // Without events the slideshow is for phones only: wider screens show the strip.
-                  sizes={
-                    live
-                      ? "(max-width:700px) 90vw, (max-width:999px) 640px, 560px"
-                      : "(max-width:700px) 90vw, 1px"
-                  }
-                  loading="eager"
-                  onLoad={onArrival}
-                />
-              ) : (
-                <span className="sr-only">{photoAlt(photo, album, index, kn)}</span>
-              )}
+              <Image
+                src={photo.url}
+                alt={photoAlt(photo, album, index, kn)}
+                fill
+                sizes="(max-width: 740px) 92vw, (max-width: 1300px) 55vw, 690px"
+                loading={position === 0 ? "eager" : "lazy"}
+              />
               {(name || place) && (
                 <span className="slideCaption">
                   {name && <strong>{name}</strong>}

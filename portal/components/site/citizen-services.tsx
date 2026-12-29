@@ -74,10 +74,10 @@ export function CitizenServices({ kn, href }: { kn: boolean; href: string }) {
 }
 
 /** Line drawing of the Vidhana Soudha, decoration only. */
-function Soudha() {
+export function Soudha({ className = "soudha" }: { className?: string }) {
   const columns = [30, 44, 58, 72, 148, 162, 176, 190];
   return (
-    <svg className="soudha" viewBox="0 0 220 130" aria-hidden focusable="false">
+    <svg className={className} viewBox="0 0 220 130" aria-hidden focusable="false">
       <path d="M2 128h216M10 128v-8h200v8M18 120V74h68M134 74h68v46M14 74h72M134 74h72M18 82h68M134 82h68" />
       {columns.map((x) => (
         <path key={x} d={`M${x - 4} 120V86M${x + 3} 120V86`} />
