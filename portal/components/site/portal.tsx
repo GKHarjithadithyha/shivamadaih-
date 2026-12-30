@@ -114,14 +114,14 @@ export function Portal({ loaded, children }: { loaded: SiteFrame; children: Reac
       setMore(false);
     };
     const outside = (event: Event) => {
-      const inside = menu ? "#main-nav, .hamb" : "header";
+      const inside = menu ? "#main-nav, .hamb" : ".island";
       if (!(event.target as HTMLElement).closest(inside)) dismiss();
     };
     const keyboard = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
-        if (home && more) {
+        if (more) {
           setMore(false);
-          document.querySelector<HTMLButtonElement>("#home-work-toggle")?.focus();
+          document.querySelector<HTMLButtonElement>("#work-toggle")?.focus();
           return;
         }
         dismiss();
@@ -139,7 +139,7 @@ export function Portal({ loaded, children }: { loaded: SiteFrame; children: Reac
       document.removeEventListener("pointerdown", outside);
       document.removeEventListener("keydown", keyboard);
     };
-  }, [home, menu, more]);
+  }, [menu, more]);
 
   // Before the browser can fetch "/" ahead of a tap: next.config.mjs reads this cookie there.
   useLayoutEffect(() => {
@@ -173,9 +173,8 @@ export function Portal({ loaded, children }: { loaded: SiteFrame; children: Reac
       <a className="sr-only focus:not-sr-only" href="#main">
         {t("Skip to content", "ವಿಷಯಕ್ಕೆ ಹೋಗಿ")}
       </a>
-      <header className={home ? "homeHeader" : undefined}>
-        <div className="stripe" />
-        <div className="wrap flex items-center justify-between gap-3">
+      <header className="siteHeader">
+        <div className="island">
           <SiteLink className="brand" href={pageHref(PAGE.home, kn)} onClick={close}>
             <Logo photo={site.logo} />
             <div>
@@ -192,21 +191,20 @@ export function Portal({ loaded, children }: { loaded: SiteFrame; children: Reac
             {nav(PAGE.about, <UserRound {...menuIcon} />)}
             <div className="relative">
               <button
-                id={home ? "home-work-toggle" : undefined}
-                className={COLLECTION_PAGES.includes(page) ? "selected" : ""}
+                id="work-toggle"
+                className={OUR_WORK.includes(page) ? "selected" : ""}
                 aria-expanded={more}
-                aria-controls={home && more ? "home-work-links" : undefined}
+                aria-controls="work-links"
                 onClick={() => setMore(!more)}
               >
                 <Briefcase {...menuIcon} />
                 {t("Our Work", "ನಮ್ಮ ಕಾರ್ಯಗಳು")}
-                <ChevronDown size={15} />
+                <ChevronDown size={15} aria-hidden />
               </button>
-              {more && (
-                <div id={home ? "home-work-links" : undefined} className="drop">
-                  {OUR_WORK.map((target) => nav(target))}
-                </div>
-              )}
+              {/* Stays in the page so that it can fade out; closed, nav.css takes it out of reach. */}
+              <div id="work-links" className="drop">
+                {OUR_WORK.map((target) => nav(target))}
+              </div>
             </div>
             {nav(PAGE.complaints, <MessageSquareText {...menuIcon} />)}
             {nav(PAGE.contact, <Phone {...menuIcon} />)}
@@ -220,11 +218,7 @@ export function Portal({ loaded, children }: { loaded: SiteFrame; children: Reac
               </div>
             )}
           </nav>
-          <div
-            className="switch"
-            role={home ? "group" : undefined}
-            aria-label={home ? t("Language", "ಭಾಷೆ") : undefined}
-          >
+          <div className="switch" role="group" aria-label={t("Language", "ಭಾಷೆ")}>
             <button
               className={kn ? "chosen" : ""}
               aria-pressed={kn}

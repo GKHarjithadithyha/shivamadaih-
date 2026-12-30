@@ -14,9 +14,11 @@ import {
 } from "lucide-react";
 import Image from "next/image";
 import {
+  type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
+  type Ref,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -30,7 +32,7 @@ import {
   type SiteEvent,
   slideItems,
 } from "@/modules/site/events";
-import { PAGE } from "@/modules/site/pages";
+import { PAGE, SITE_PATHS } from "@/modules/site/pages";
 import { pick, type SitePhoto, type SitePost } from "@/modules/site/types";
 
 import { rememberOrigin } from "./event-origin";
@@ -46,6 +48,17 @@ const FILTERS = [
 
 const categoryName = (page: number, kn: boolean) =>
   FILTERS.find(([id]) => id === page)?.[kn ? 2 : 1] ?? "";
+
+const allPhotos = (post: SitePost) => [...post.photos, ...(post.morePhotos ?? [])];
+
+/** "55 photos", with the number set apart for display. */
+export function PhotoCount({ count, kn }: { count: number; kn: boolean }) {
+  return (
+    <span className="photoCount">
+      <b>{count}</b> {kn ? "ಚಿತ್ರಗಳು" : count === 1 ? "photo" : "photos"}
+    </span>
+  );
+}
 
 /** Bundled photographs have a ready-made small copy; Next.js resizes uploaded ones. */
 export const small = (photo: SitePhoto) => ({
@@ -73,7 +86,139 @@ interface View {
   index: number;
 }
 
-/** Full-screen photographs with arrow keys, swipe and zoom. */
+interface MosaicRow {
+  start: number;
+  count: number;
+  /** One large photograph beside two stacked ones, on this side. */
+  lead?: "left" | "right";
+  /** Share of the row left empty, so a short last row does not stretch. */
+  fill: number;
+}
+
+/**
+ * Rows for wide screens, from the proportions (width / height) of the photographs in their order:
+ * a large one beside a stacked pair, then a quieter row, and so on. Where the next three do not suit
+ * a pair, a row of a few tall tiles takes its place.
+ */
+export function planRows(ratios: readonly number[]): MosaicRow[] {
+  const rows: MosaicRow[] = [];
+  const between = (value: number | undefined, min: number, max: number) =>
+    value !== undefined && value >= min && value <= max;
+  let side: "left" | "right" = "left";
+  for (let start = 0; start < ratios.length;) {
+    const feature = rows.length % 2 === 0;
+    const [a, b, c] = ratios.slice(start, start + 3);
+    const [large, ...pair] = side === "left" ? [a, b, c] : [c, a, b];
+    if (feature && between(large, 1.2, 1.8) && pair.every((ratio) => between(ratio, 1, 1.8))) {
+      rows.push({ start, count: 3, lead: side, fill: 0 });
+      side = side === "left" ? "right" : "left";
+      start += 3;
+      continue;
+    }
+    const target = feature ? 2.9 : 4.1;
+    let sum = ratios[start]!;
+    let count = 1;
+    for (; start + count < ratios.length; count++) {
+      const next = ratios[start + count]!;
+      if (sum + next / 2 > target) break;
+      sum += next;
+    }
+    const previous = rows.at(-1);
+    if (count === 1 && start + 1 === ratios.length && previous && !previous.lead) {
+      // A single photograph left over joins the row above.
+      previous.count += 1;
+    } else {
+      rows.push({ start, count, fill: sum < target * 0.5 ? target - sum : 0 });
+    }
+    start += count;
+  }
+  return rows;
+}
+
+/**
+ * Photographs in their own proportions and in the office's order. Wide screens follow `planRows`;
+ * phones, and `even` on every screen, get rows of about the same height.
+ */
+export function Mosaic({
+  post,
+  kn,
+  onOpen,
+  limit,
+  even = false,
+  ref,
+}: {
+  post: SitePost;
+  kn: boolean;
+  onOpen: (index: number) => void;
+  limit?: number;
+  even?: boolean;
+  ref?: Ref<HTMLDivElement>;
+}) {
+  const photos = post.photos.slice(0, limit);
+  // A very tall photograph is trimmed to 2:3, or its tile would be too thin to tap.
+  const ratios = photos.map((photo) => Math.max(2 / 3, photo.width / photo.height));
+  const ratio = (value: number) => ({ "--ratio": value }) as CSSProperties;
+
+  const tile = (index: number, large = false) => {
+    const photo = photos[index]!;
+    // The ready-made small copy is too small for a large tile, and too short for a panorama.
+    const full = large || photo.width > 2 * photo.height;
+    return (
+      <button
+        key={photo.url}
+        className="placeTile"
+        style={ratio(ratios[index]!)}
+        onClick={() => onOpen(index)}
+      >
+        <Image
+          {...(full ? { src: photo.url } : small(photo))}
+          alt={photoAlt(photo, post, index, kn)}
+          width={photo.width}
+          height={photo.height}
+          sizes={full ? "(max-width:700px) 92vw, 860px" : "(max-width:700px) 60vw, 440px"}
+        />
+        <Place photo={photo} kn={kn} />
+      </button>
+    );
+  };
+
+  const row = ({ start, count, lead, fill }: MosaicRow) => {
+    const indexes = Array.from({ length: count }, (_, i) => start + i);
+    if (!lead) {
+      const sum = indexes.reduce((total, index) => total + ratios[index]!, fill);
+      return (
+        <div key={start} className="mosaicRow">
+          {indexes.map((index) => tile(index, ratios[index]! / sum > 0.38))}
+          {fill > 0 && <span className="mosaicFill" style={ratio(fill)} />}
+        </div>
+      );
+    }
+    const large = lead === "left" ? start : start + 2;
+    const pair = indexes.filter((index) => index !== large);
+    const stack = (
+      <div
+        key="pair"
+        className="mosaicStack"
+        style={ratio(1 / pair.reduce((total, index) => total + 1 / ratios[index]!, 0))}
+      >
+        {pair.map((index) => tile(index))}
+      </div>
+    );
+    return (
+      <div key={start} className="mosaicRow">
+        {lead === "left" ? [tile(large, true), stack] : [stack, tile(large, true)]}
+      </div>
+    );
+  };
+
+  return (
+    <div ref={ref} className="editorialGrid">
+      {even ? photos.map((_, index) => tile(index)) : planRows(ratios).map(row)}
+    </div>
+  );
+}
+
+/** Full-screen photographs with arrow keys, swipe/** Full-screen photographs with arrow keys, swipe and zoom. */
 export function Viewer({
   view,
   kn,
@@ -94,8 +239,9 @@ export function Viewer({
   const touch = useRef<{ x: number; y: number } | null>(null);
   const [zoom, setZoom] = useState(false);
   const { post, index } = view;
-  const photo = post.photos[index];
-  const count = post.photos.length;
+  const photos = allPhotos(post);
+  const photo = photos[index];
+  const count = photos.length;
 
   useEffect(() => {
     dialog.current?.showModal();
@@ -193,20 +339,7 @@ export function Viewer({
           </button>
         </div>
       ) : (
-        <div className="cards">
-          {post.photos.map((item, i) => (
-            <button key={item.url} className="placeTile" onClick={() => show(i)}>
-              <Image
-                {...small(item)}
-                alt={photoAlt(item, post, i, kn)}
-                width={item.width}
-                height={item.height}
-                sizes="(max-width:700px) 48vw, 300px"
-              />
-              <Place photo={item} kn={kn} />
-            </button>
-          ))}
-        </div>
+        <Mosaic even post={{ ...post, photos }} kn={kn} onOpen={show} />
       )}
     </dialog>
   );
@@ -219,15 +352,22 @@ export function PhotoGrid({
   heading = false,
   preview = false,
   preferredPhotos = [],
+  captions,
+  albumLink = preview,
 }: {
   post: SitePost;
   kn: boolean;
   heading?: boolean;
   preview?: boolean;
   preferredPhotos?: readonly string[];
+  /** Words for a preview tile, by address: English, Kannada. The album's name without them. */
+  captions?: Record<string, [string, string]>;
+  /** The link under a preview that opens the whole album; its photographs open it either way. */
+  albumLink?: boolean;
 }) {
   const [view, setView] = useState<View>();
-  const count = `${post.photos.length} ${kn ? "ಚಿತ್ರಗಳು" : post.photos.length === 1 ? "photo" : "photos"}`;
+  const total = allPhotos(post).length;
+  const count = `${total} ${kn ? "ಚಿತ್ರಗಳು" : total === 1 ? "photo" : "photos"}`;
   const photos = post.photos.map((photo, index) => ({ photo, index }));
   const featured = preferredPhotos.flatMap(
     (url) => photos.find(({ photo }) => photo.url === url) ?? [],
@@ -264,10 +404,15 @@ export function PhotoGrid({
               }
             />
             <Place photo={photo} kn={kn} />
+            {preview && !pick(photo.location, kn) && (
+              <span className="homeTileCaption" aria-hidden={!captions?.[photo.url]}>
+                {captions?.[photo.url]?.[kn ? 1 : 0] ?? pick(post.title, kn)}
+              </span>
+            )}
           </button>
         ))}
       </div>
-      {preview && (
+      {albumLink && (
         <button className="homeTextLink homeAlbumLink" onClick={() => setView({ post, index: -1 })}>
           {kn ? "ಚಿತ್ರಸಂಪುಟ ನೋಡಿ" : "View album"} ({count}) <ArrowRight size={16} aria-hidden />
         </button>
@@ -412,9 +557,7 @@ export function PhotoStrip({
     <>
       <div className="mb-4 flex items-center gap-3 text-sm">
         {heading && <strong>{pick(album.title, kn)}</strong>}
-        <span>
-          {album.photos.length} {kn ? "ಚಿತ್ರಗಳು" : album.photos.length === 1 ? "photo" : "photos"}
-        </span>
+        <PhotoCount count={allPhotos(album).length} kn={kn} />
       </div>
       <div className="photoControls">
         <button aria-label={kn ? "ಹಿಂದಿನ ಚಿತ್ರ" : "Previous photo"} onClick={() => move(-1)}>
@@ -888,6 +1031,72 @@ export function Showcase({
   );
 }
 
+/**
+ * An album as one cover, with what the office recorded about it. The whole card opens it. Up to
+ * three of its photographs share the cover, set out by category.
+ */
+export function AlbumCard({
+  post,
+  kn,
+  onOpen,
+}: {
+  post: SitePost;
+  kn: boolean;
+  onOpen: () => void;
+}) {
+  const cover = post.photos.find((photo) => photo.url === post.coverUrl) ?? post.photos[0]!;
+  const frames = [cover, ...post.photos.filter((photo) => photo !== cover).slice(0, 2)];
+  const date = formatEventDate(post.eventDate ?? null, kn);
+  const place = post.location && pick(post.location, kn);
+  const about = pick(post.description, kn).replaceAll("**", "").slice(0, 145);
+  return (
+    <article className="albumCard" data-category={SITE_PATHS[post.page]}>
+      <button
+        className="albumCover"
+        aria-label={`${kn ? "ಚಿತ್ರಸಂಪುಟ ನೋಡಿ" : "View album"}: ${pick(post.title, kn)}`}
+        onClick={onOpen}
+      >
+        <span className="albumFrames" data-photos={frames.length}>
+          {frames.map((photo, index) => (
+            <span key={photo.url}>
+              <Image
+                {...(index ? small(photo) : { src: photo.url })}
+                alt=""
+                fill
+                sizes={index ? "(max-width:700px) 45vw, 400px" : "(max-width:700px) 80vw, 700px"}
+              />
+            </span>
+          ))}
+        </span>
+      </button>
+      {/* A bundled album is named after its category. */}
+      {post.title.en !== categoryName(post.page, false) && (
+        <small>{categoryName(post.page, kn)}</small>
+      )}
+      <h3>
+        <span>{pick(post.title, kn)}</span>
+      </h3>
+      {(date || place) && (
+        <p className="albumFacts">
+          {date && (
+            <span>
+              <CalendarDays size={15} aria-hidden />
+              <time dateTime={post.eventDate ?? undefined}>{date}</time>
+            </span>
+          )}
+          {place && (
+            <span>
+              <MapPin size={15} aria-hidden />
+              {place}
+            </span>
+          )}
+        </p>
+      )}
+      {about && <p>{about}</p>}
+    </article>
+  );
+}
+
 /** Published posts with photographs, one album each. */
 export function Gallery({ posts, kn }: { posts: SitePost[]; kn: boolean }) {
   const [category, setCategory] = useState(0);
@@ -902,10 +1111,11 @@ export function Gallery({ posts, kn }: { posts: SitePost[]; kn: boolean }) {
 
   return (
     <>
-      <div className="albumFilters">
+      <div className="albumFilters galleryFilters">
         {FILTERS.map(([id]) => (
           <button
             key={id}
+            data-category={id ? SITE_PATHS[id] : undefined}
             aria-pressed={category === id}
             className={category === id ? "btn" : "btn outlineBtn"}
             onClick={() => {
@@ -923,26 +1133,14 @@ export function Gallery({ posts, kn }: { posts: SitePost[]; kn: boolean }) {
           {t("No published entries match this selection.", "ಈ ಆಯ್ಕೆಗೆ ಯಾವುದೇ ಪ್ರಕಟಿತ ದಾಖಲೆಗಳಿಲ್ಲ.")}
         </p>
       )}
-      <div className="cards">
+      <div className="albumGrid">
         {albums.slice(0, limit).map((post) => (
-          <article key={post.id} className="box">
-            <button className="block w-full" onClick={() => setView({ post, index: -1 })}>
-              <Image
-                className="cover"
-                {...small(post.photos[0]!)}
-                alt={photoAlt(post.photos[0]!, post, 0, kn)}
-                width={post.photos[0]!.width}
-                height={post.photos[0]!.height}
-                sizes="(max-width:700px) 92vw, 420px"
-              />
-            </button>
-            <small>{categoryName(post.page, kn)}</small>
-            <h3>{pick(post.title, kn)}</h3>
-            <p>{pick(post.description, kn).replaceAll("**", "").slice(0, 145)}</p>
-            <button className="link" onClick={() => setView({ post, index: -1 })}>
-              {t("View album", "ಚಿತ್ರಸಂಪುಟ ನೋಡಿ")} ({post.photos.length}) <ArrowRight />
-            </button>
-          </article>
+          <AlbumCard
+            key={post.id}
+            post={post}
+            kn={kn}
+            onOpen={() => setView({ post, index: -1 })}
+          />
         ))}
       </div>
       {albums.length > limit && (

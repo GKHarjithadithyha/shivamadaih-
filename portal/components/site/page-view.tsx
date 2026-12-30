@@ -89,7 +89,8 @@ export function PageView({ page, loaded }: { page: number; loaded: SiteData }) {
               <Image
                 src={leaders}
                 alt={t(`${org} with other leaders`, `ಇತರ ನಾಯಕರೊಂದಿಗೆ ${org}`)}
-                sizes="(max-width: 740px) 104px, 144px"
+                sizes="(max-width: 740px) 104px, 460px"
+                loading="eager"
               />
             </div>
           </div>

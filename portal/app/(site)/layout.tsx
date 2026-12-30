@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import "@/components/site/style.css";
 import "@/components/site/prd.css";
 import "@/components/site/home.css";
+import "@/components/site/nav.css";
 
 import { SiteHtml } from "@/components/site/site-html";
 

@@ -52,6 +52,8 @@ export interface SiteEvent {
   featured: boolean;
   /** The cover the office chose, else its first photograph. Null: nothing to show. */
   cover: SitePhoto | null;
+  /** Kinds of work the office filed it under. */
+  tags?: BilingualText[];
 }
 
 /** One event with everything its own page shows. */
@@ -145,6 +147,9 @@ function read<Media>(row: EventRow<Media>, toPhoto: (media: Media | null) => Sit
       ]
     : [];
   const description = both(row.description_en, row.description_kn);
+  const tags = row.post_tags.flatMap((link) =>
+    link.tags ? [both(link.tags.name_en, link.tags.name_kn)] : [],
+  );
   const event: SiteEvent = {
     id: row.id,
     page,
@@ -157,10 +162,8 @@ function read<Media>(row: EventRow<Media>, toPhoto: (media: Media | null) => Sit
     publishedAt: row.published_at,
     featured: row.is_featured,
     cover: photos[0] ?? null,
+    tags,
   };
-  const tags = row.post_tags.flatMap((link) =>
-    link.tags ? [both(link.tags.name_en, link.tags.name_kn)] : [],
-  );
   return { event, description, photos, tags };
 }
 
@@ -183,7 +186,8 @@ export function mapEventPage<Media>(
   return { ...event, ...rest };
 }
 
-const time = ({ publishedAt }: Pick<SiteEvent, "publishedAt">) => Date.parse(publishedAt ?? "") || 0;
+const time = ({ publishedAt }: Pick<SiteEvent, "publishedAt">) =>
+  Date.parse(publishedAt ?? "") || 0;
 
 /** Newest publication first; the same publication time keeps one fixed order. */
 export const newestFirst = (a: SiteEvent, b: SiteEvent) =>

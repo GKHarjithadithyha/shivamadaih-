@@ -13,7 +13,7 @@ import { CitizenServices } from "./citizen-services";
 import { Collection, Rich } from "./collection";
 import { Complaints } from "./complaints";
 import { ContactForm } from "./contact-form";
-import { EditorialGallery } from "./editorial-gallery";
+import { EditorialGallery, GALLERIES } from "./editorial-gallery";
 import { EventCards } from "./event-cards";
 import { FeaturedEntries, Gallery, PhotoGrid, PhotoStrip, Showcase } from "./gallery";
 import { NewsList } from "./news";
@@ -39,10 +39,14 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
     description: album.description,
     tags: [],
     photos: album.photos,
+    // A bundled album stands for its whole category, so it opens with that page's photographs too.
+    morePhotos: album.curated ? GALLERIES[album.page ?? PAGE.gallery]?.photos : undefined,
+    coverUrl: album.coverUrl,
+    eventDate: album.eventDate,
     isStory: false,
   }));
   const bundled = new Set(data.albums.filter((album) => album.curated).map((album) => album.id));
-  const homeAlbums = (target: number) =>
+  const albumsOf = (target: number) =>
     albums.filter((album) => album.page === target && album.photos.length > 0);
   type ShowcaseText = Pick<
     ComponentProps<typeof Showcase>,
@@ -58,6 +62,11 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
         "ರಸ್ತೆ, ಚರಂಡಿ, ಕುಡಿಯುವ ನೀರು, ಬೀದಿದೀಪಗಳು ಹಾಗೂ ಸಾರ್ವಜನಿಕ ಮೂಲಸೌಕರ್ಯಗಳಿಗೆ ಸಂಬಂಧಿಸಿದ ಸ್ಥಳೀಯ ಅಭಿವೃದ್ಧಿ ಕಾರ್ಯಗಳ ಚಿತ್ರಣ ಇಲ್ಲಿದೆ.",
       ),
       more: t("View All Works", "ಎಲ್ಲಾ ಕಾರ್ಯಗಳನ್ನು ನೋಡಿ"),
+      captions: {
+        "/gallery/work-07.webp": ["Road Infrastructure", "ರಸ್ತೆ ಮೂಲಸೌಕರ್ಯ"],
+        "/gallery/work-03.webp": ["Civil Construction", "ಸಿವಿಲ್ ಕಾಮಗಾರಿ"],
+        "/gallery/work-06.webp": ["Utility Development", "ಮೂಲಸೌಲಭ್ಯ ಅಭಿವೃದ್ಧಿ"],
+      },
     },
     [PAGE.inaugurations]: {
       about: t(
@@ -251,7 +260,7 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
           </section>
           <div className="wrap">
             {[PAGE.works, PAGE.inaugurations, PAGE.meetings, PAGE.upcoming].map((target) => {
-              const slides = homeAlbums(target);
+              const slides = albumsOf(target);
               const events = featured[target] ?? [];
               const text = showcases[target]!;
               const title = text.title ?? pageName(target, kn);
@@ -282,9 +291,11 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                           <h2 id={`${path}-heading`}>{title}</h2>
                           <p>{text.about}</p>
                         </div>
-                        <SiteLink className="homeTextLink" href={href(target)}>
-                          {text.more} <ArrowRight size={18} aria-hidden />
-                        </SiteLink>
+                        {target !== PAGE.works && (
+                          <SiteLink className="homeTextLink" href={href(target)}>
+                            {text.more} <ArrowRight size={18} aria-hidden />
+                          </SiteLink>
+                        )}
                       </div>
                       <FeaturedEntries events={events} kn={kn} />
                       {slides.map((album) => (
@@ -302,6 +313,8 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                               kn={kn}
                               heading={!bundled.has(album.id)}
                               preview
+                              captions={text.captions}
+                              albumLink={target !== PAGE.works}
                               preferredPhotos={
                                 target === PAGE.works && bundled.has(album.id)
                                   ? WORKS_MOSAIC
@@ -311,6 +324,11 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                           )}
                         </div>
                       ))}
+                      {target === PAGE.works && (
+                        <SiteLink className="homeTextLink homeAlbumLink" href={href(target)}>
+                          {text.more} <ArrowRight size={16} aria-hidden />
+                        </SiteLink>
+                      )}
                       {slides.length === 0 && events.length === 0 && text.empty && (
                         <p className="homeEmpty">{text.empty}</p>
                       )}
@@ -376,7 +394,10 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
           kn={kn}
           page={page}
           about={showcases[page]!.about}
-          published={albums.filter((album) => album.page === page).flatMap((album) => album.photos)}
+          published={albumsOf(page)
+            .filter((album) => bundled.has(album.id))
+            .flatMap((album) => album.photos)}
+          albums={albumsOf(page).filter((album) => !bundled.has(album.id))}
           // What the office published comes first, as cards: the photographs follow.
           lead={
             page === PAGE.upcoming && data.events.length === 0 ? (

@@ -1,0 +1,427 @@
+/*
+ * The site's navigation: an ivory island that floats over every public page. The header keeps a
+ * fixed height in the page, so the island can tighten on scroll without moving anything below it.
+ */
+.siteHeader {
+  --nav-ink: #172839;
+  --nav-green: #14583c;
+  --nav-emerald: #0b6b4b;
+  --nav-tint: #0b6b4b14;
+  --nav-ivory: #fffaf0;
+  --nav-rule: #eadfca;
+  --nav-font: "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+  --tall: 64px;
+  --short: 56px;
+  --drop-in: 12px;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  height: calc(88px + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) max(16px, env(safe-area-inset-right)) 0
+    max(16px, env(safe-area-inset-left));
+  /* The page shows, and can be used, on either side of the island. */
+  pointer-events: none;
+}
+.siteHeader:lang(kn) {
+  --nav-font: "Nirmala UI", "Noto Sans Kannada", system-ui, sans-serif;
+}
+.island {
+  position: relative;
+  top: var(--drop-in);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(100%, 1120px);
+  height: var(--tall);
+  margin-inline: auto;
+  padding-inline: 18px 12px;
+  border: 1px solid var(--nav-rule);
+  border-radius: 18px;
+  background: #fffaf0f0;
+  box-shadow: 0 6px 22px #17283914;
+  color: var(--nav-ink);
+  font: 600 0.94rem/1.5 var(--nav-font);
+  pointer-events: auto;
+  backdrop-filter: blur(12px);
+}
+.island :is(a, button) {
+  min-height: 44px;
+}
+.island :is(a, button):focus-visible {
+  outline: 2px solid var(--nav-green);
+  outline-offset: 1px;
+  box-shadow: none;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  font:
+    700 1.16rem/1.25 Georgia,
+    var(--font-kn-serif),
+    serif;
+  letter-spacing: -0.01em;
+}
+.brand:lang(kn) {
+  line-height: 1.4;
+  letter-spacing: 0;
+}
+.brand > :is(img, span) {
+  flex: none;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.brand > span {
+  display: grid;
+  place-items: center;
+  border: 2px solid var(--green);
+  border-top-color: var(--saffron);
+  border-left-color: var(--saffron);
+  background: white;
+}
+.brand svg {
+  width: 21px;
+}
+.brand em {
+  display: block;
+  color: #51605e;
+  font: 500 0.76rem/1.4 var(--nav-font);
+  letter-spacing: 0;
+}
+.brand:hover {
+  color: var(--nav-green);
+}
+
+#main-nav :is(a, button) {
+  display: flex;
+  align-items: center;
+}
+#main-nav :is(a, button):hover,
+#main-nav button[aria-expanded="true"],
+#main-nav :is([aria-current], .selected) {
+  color: var(--nav-emerald);
+}
+#main-nav .drop {
+  display: none;
+}
+#main-nav [aria-expanded="true"] + .drop {
+  display: grid;
+}
+#main-nav button svg:last-child {
+  transition: transform 0.2s ease;
+}
+#main-nav button[aria-expanded="true"] svg:last-child {
+  transform: rotate(180deg);
+}
+
+.switch {
+  position: relative;
+  display: flex;
+  flex: none;
+  isolation: isolate;
+}
+/* The track and the chosen half are drawn smaller than the 44px that can be tapped. */
+.switch::before,
+.switch .chosen::before {
+  position: absolute;
+  inset: 4px 0;
+  z-index: -1;
+  border-radius: 99px;
+  background: #f0ecdf;
+  content: "";
+}
+.switch button {
+  position: relative;
+  min-width: 44px;
+  padding-inline: 13px;
+  border-radius: 99px;
+  color: #45524f;
+  font-size: 0.88rem;
+}
+.switch button:hover {
+  color: var(--nav-green);
+}
+.switch .chosen::before {
+  inset: 6px 2px;
+  background: var(--nav-green);
+}
+.switch .chosen,
+.switch .chosen:hover {
+  color: white;
+}
+.hamb {
+  display: none;
+  flex: none;
+  place-items: center;
+  width: 44px;
+  border-radius: 12px;
+}
+.hamb:hover {
+  color: var(--nav-green);
+}
+
+/* Icons and the book button belong to the folded menu only. */
+.menuIcon,
+.menuBook {
+  display: none;
+}
+@media (min-width: 1271px) {
+  #main-nav {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  #main-nav > a,
+  #main-nav > .relative > button {
+    position: relative;
+    gap: 5px;
+    padding-inline: 13px;
+    white-space: nowrap;
+  }
+  #main-nav > a[aria-current],
+  #main-nav > .relative > button.selected {
+    border-radius: 12px;
+    background: var(--nav-tint);
+  }
+  /* One line under the name pointed at; the open page has its tint instead. */
+  #main-nav > a:not([aria-current])::after,
+  #main-nav > .relative > button:not(.selected)::after {
+    position: absolute;
+    inset: auto 13px 6px;
+    height: 1.5px;
+    border-radius: 2px;
+    background: var(--nav-emerald);
+    content: "";
+    transform: scaleX(0);
+    transform-origin: 0 50%;
+    transition: transform 0.32s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  #main-nav > a:hover::after,
+  #main-nav > .relative > button:is(:hover, [aria-expanded="true"])::after {
+    transform: none;
+  }
+  #main-nav .drop {
+    position: absolute;
+    top: calc(100% + 14px);
+    left: 50%;
+    width: max-content;
+    min-width: 230px;
+    padding: 8px;
+    border: 1px solid var(--nav-rule);
+    border-radius: 14px;
+    background: var(--nav-ivory);
+    box-shadow: 0 14px 32px #1728391f;
+    translate: -50%;
+  }
+  #main-nav .drop a {
+    padding: 8px 14px;
+    border-radius: 9px;
+  }
+  #main-nav .drop a:is(:hover, [aria-current]) {
+    background: var(--nav-tint);
+  }
+}
+
+@media (max-width: 1270px) {
+  .island {
+    gap: 8px;
+    max-width: 860px;
+  }
+  .brand {
+    margin-right: auto;
+  }
+  .hamb {
+    display: grid;
+  }
+  #main-nav {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    width: min(100%, 270px);
+    max-height: calc(100dvh - 92px - env(safe-area-inset-top));
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 8px;
+    border: 1px solid var(--nav-rule);
+    border-radius: 16px;
+    background: var(--nav-ivory);
+    box-shadow: 0 14px 32px #17283926;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.18s ease,
+      transform 0.18s ease,
+      visibility 0.18s;
+  }
+  #main-nav.open {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  #main-nav :is(a, button) {
+    gap: 11px;
+    width: 100%;
+    padding: 8px 12px;
+    border-radius: 10px;
+    text-align: left;
+  }
+  #main-nav :is(a:hover, [aria-current], .selected, button[aria-expanded="true"]) {
+    background: var(--nav-tint);
+  }
+  #main-nav svg {
+    flex: none;
+  }
+  .menuIcon,
+  .menuBook {
+    display: block;
+  }
+  #main-nav button svg:last-child {
+    margin-left: auto;
+  }
+  #main-nav .drop {
+    margin: 2px 0 2px 20px;
+    padding-left: 8px;
+    border-left: 1px solid var(--nav-rule);
+  }
+  .menuBook {
+    margin-top: 6px;
+    padding-top: 8px;
+    border-top: 1px solid var(--nav-rule);
+  }
+  #main-nav .menuBook a {
+    justify-content: center;
+    background: var(--nav-green);
+    color: white;
+  }
+  html:has(#main-nav.open) {
+    overflow: hidden;
+  }
+}
+
+/* Phones: the name, language choice and menu only. 67px keeps the home hero where it was. */
+@media (max-width: 700px) {
+  .siteHeader {
+    --tall: 54px;
+    --short: 50px;
+    --drop-in: 7px;
+    height: calc(67px + env(safe-area-inset-top));
+    padding-inline: max(10px, env(safe-area-inset-left)) max(10px, env(safe-area-inset-right));
+  }
+  .island {
+    gap: 4px;
+    padding-inline: 14px 4px;
+    border-radius: 16px;
+  }
+  .brand > :is(img, span),
+  .brand em {
+    display: none;
+  }
+  .brand {
+    font-size: clamp(0.8rem, 4.2vw, 1.12rem);
+    white-space: nowrap;
+  }
+  .switch button {
+    padding-inline: 10px;
+    font-size: 0.82rem;
+  }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .siteHeader {
+    --tall: 50px;
+    --short: 48px;
+    --drop-in: 6px;
+    height: calc(62px + env(safe-area-inset-top));
+  }
+  .brand em {
+    display: none;
+  }
+}
+@media (max-width: 1050px) and (max-height: 480px) {
+  .siteHeader:has(+ main :is(input, textarea, select):focus) {
+    position: static;
+  }
+}
+
+/* Another page is on its way and takes longer than a moment. */
+body:has(.pending) .island::after {
+  position: absolute;
+  inset: auto 20px 0;
+  height: 2px;
+  border-radius: 2px;
+  background: var(--saffron);
+  content: "";
+  transform: scaleX(0.9);
+  transform-origin: left;
+}
+@keyframes pending {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes islandCompact {
+  from {
+    background: #fffaf0cc;
+  }
+  to {
+    top: 7px;
+    height: var(--short);
+    background: #fffaf0f5;
+    box-shadow: 0 8px 26px #1728391f;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  body:has(.pending) .island::after {
+    animation: pending 6s 0.15s cubic-bezier(0.1, 0.7, 0.3, 1) backwards;
+  }
+  #main-nav .drop {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  #main-nav [aria-expanded="true"] + .drop {
+    opacity: 1;
+    transform: none;
+    @starting-style {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+  /* The floating list also fades out; in the folded menu it would hold its place while it did. */
+  @media (min-width: 1271px) {
+    #main-nav .drop {
+      transition:
+        opacity 0.2s ease,
+        transform 0.24s cubic-bezier(0.2, 0.7, 0.2, 1),
+        display 0.24s allow-discrete;
+    }
+  }
+  /* Browsers without scroll timelines keep the full height. */
+  @supports (animation-timeline: scroll()) {
+    .island {
+      animation: islandCompact linear both;
+      animation-timeline: scroll(root block);
+      animation-range: 0 100px;
+    }
+  }
+}
+@media print {
+  .siteHeader {
+    position: static;
+  }
+  .island {
+    box-shadow: none;
+  }
+  .island :is(.hamb, .switch) {
+    display: none;
+  }
+}
