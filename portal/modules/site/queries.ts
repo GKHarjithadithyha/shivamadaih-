@@ -138,7 +138,7 @@ async function getPosts(storiesOnly: boolean): Promise<SitePost[]> {
     .from("posts")
     .select(
       `id, category, project_status, title_en, title_kn, description_en, description_kn,
-         cover_image_id,
+         location_en, location_kn, event_date, completion_date, cover_image_id,
          post_media!post_media_post_id_fkey(media_id, display_order, media(${MEDIA})),
          post_tags(tags(id, name_en, name_kn))`,
     );
@@ -171,6 +171,8 @@ async function getPosts(storiesOnly: boolean): Promise<SitePost[]> {
           a.display_order - b.display_order,
       )
       .flatMap(({ media }) => photo(media) ?? []),
+    eventDate: post.category === WORK_CATEGORY ? post.completion_date : post.event_date,
+    location: text(post.location_en, post.location_kn),
     isStory: storyIds.has(post.id),
   }));
   return storiesOnly ? mapped.filter((post) => post.isStory) : mapped;

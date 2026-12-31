@@ -1,6 +1,5 @@
 "use client";
 
-import { ImageOff } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
 
@@ -10,6 +9,7 @@ import { pick } from "@/modules/site/types";
 
 import { rememberOrigin } from "./event-origin";
 import { small } from "./gallery";
+import { NoPhoto } from "./icons";
 import { SiteLink } from "./site-link";
 
 interface More {
@@ -29,47 +29,45 @@ const loaded = new Map<string, More>();
 
 /** Words of each section, and the last part of the address of its further batches. */
 type Text = readonly [en: string, kn: string];
-const SECTIONS: Record<
-  EventSection,
-  { batches: string; heading: Text; more: Text; error: Text }
-> = {
-  [PAGE.inaugurations]: {
-    batches: "events",
-    heading: ["Latest events", "ಇತ್ತೀಚಿನ ಕಾರ್ಯಕ್ರಮಗಳು"],
-    more: ["Load more events", "ಇನ್ನಷ್ಟು ಕಾರ್ಯಕ್ರಮಗಳು"],
-    error: [
-      "Could not load more events. Please try again.",
-      "ಇನ್ನಷ್ಟು ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-    ],
-  },
-  [PAGE.works]: {
-    batches: "works",
-    heading: ["Latest works", "ಇತ್ತೀಚಿನ ಕಾಮಗಾರಿಗಳು"],
-    more: ["Load more works", "ಇನ್ನಷ್ಟು ಕಾಮಗಾರಿಗಳು"],
-    error: [
-      "Could not load more works. Please try again.",
-      "ಇನ್ನಷ್ಟು ಕಾಮಗಾರಿಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-    ],
-  },
-  [PAGE.meetings]: {
-    batches: "meetings",
-    heading: ["Latest meetings", "ಇತ್ತೀಚಿನ ಸಭೆಗಳು"],
-    more: ["Load more meetings", "ಇನ್ನಷ್ಟು ಸಭೆಗಳು"],
-    error: [
-      "Could not load more meetings. Please try again.",
-      "ಇನ್ನಷ್ಟು ಸಭೆಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-    ],
-  },
-  [PAGE.upcoming]: {
-    batches: "projects",
-    heading: ["Latest projects", "ಇತ್ತೀಚಿನ ಯೋಜನೆಗಳು"],
-    more: ["Load more projects", "ಇನ್ನಷ್ಟು ಯೋಜನೆಗಳು"],
-    error: [
-      "Could not load more projects. Please try again.",
-      "ಇನ್ನಷ್ಟು ಯೋಜನೆಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
-    ],
-  },
-};
+const SECTIONS: Record<EventSection, { batches: string; heading: Text; more: Text; error: Text }> =
+  {
+    [PAGE.inaugurations]: {
+      batches: "events",
+      heading: ["Latest events", "ಇತ್ತೀಚಿನ ಕಾರ್ಯಕ್ರಮಗಳು"],
+      more: ["Load more events", "ಇನ್ನಷ್ಟು ಕಾರ್ಯಕ್ರಮಗಳು"],
+      error: [
+        "Could not load more events. Please try again.",
+        "ಇನ್ನಷ್ಟು ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      ],
+    },
+    [PAGE.works]: {
+      batches: "works",
+      heading: ["Latest works", "ಇತ್ತೀಚಿನ ಕಾಮಗಾರಿಗಳು"],
+      more: ["Load more works", "ಇನ್ನಷ್ಟು ಕಾಮಗಾರಿಗಳು"],
+      error: [
+        "Could not load more works. Please try again.",
+        "ಇನ್ನಷ್ಟು ಕಾಮಗಾರಿಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      ],
+    },
+    [PAGE.meetings]: {
+      batches: "meetings",
+      heading: ["Latest meetings", "ಇತ್ತೀಚಿನ ಸಭೆಗಳು"],
+      more: ["Load more meetings", "ಇನ್ನಷ್ಟು ಸಭೆಗಳು"],
+      error: [
+        "Could not load more meetings. Please try again.",
+        "ಇನ್ನಷ್ಟು ಸಭೆಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      ],
+    },
+    [PAGE.upcoming]: {
+      batches: "projects",
+      heading: ["Latest projects", "ಇತ್ತೀಚಿನ ಯೋಜನೆಗಳು"],
+      more: ["Load more projects", "ಇನ್ನಷ್ಟು ಯೋಜನೆಗಳು"],
+      error: [
+        "Could not load more projects. Please try again.",
+        "ಇನ್ನಷ್ಟು ಯೋಜನೆಗಳನ್ನು ತರಲಾಗಲಿಲ್ಲ. ಮತ್ತೆ ಪ್ರಯತ್ನಿಸಿ.",
+      ],
+    },
+  };
 
 function Card({ event, kn }: { event: SiteEvent; kn: boolean }) {
   const [broken, setBroken] = useState(false);
@@ -94,7 +92,7 @@ function Card({ event, kn }: { event: SiteEvent; kn: boolean }) {
               onError={() => setBroken(true)}
             />
           ) : (
-            <ImageOff aria-hidden />
+            <NoPhoto aria-hidden />
           )}
         </span>
         {event.status && <span className="eventStatus">{pick(event.status, kn)}</span>}
@@ -132,6 +130,7 @@ export function EventCards({
   const [state, setState] = useState(() => loaded.get(head));
   const [busy, setBusy] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [kind, setKind] = useState("");
   const list = useRef<HTMLUListElement>(null);
   if (!events[0]) return null;
   const text = SECTIONS[events[0].page];
@@ -140,6 +139,15 @@ export function EventCards({
   const extra = state?.head === head ? state : undefined;
   const shown = [...events, ...(extra?.items ?? [])];
   const hasMore = extra ? extra.more : more;
+  // The kinds of work the office filed these entries under. One kind alone filters nothing.
+  const kinds = [
+    ...new Map(
+      shown.flatMap((event) => event.tags ?? []).map((tag) => [pick(tag, false), tag]),
+    ).values(),
+  ];
+  const visible = kind
+    ? shown.filter((event) => event.tags?.some((tag) => pick(tag, false) === kind))
+    : shown;
 
   async function loadMore() {
     setBusy(true);
@@ -161,7 +169,7 @@ export function EventCards({
       setState(added);
       // Keyboard users carry on from the first new card.
       requestAnimationFrame(() =>
-        list.current?.querySelectorAll("a")[shown.length]?.focus({ preventScroll: true }),
+        list.current?.querySelectorAll("a")[visible.length]?.focus({ preventScroll: true }),
       );
     } catch {
       setFailed(true);
@@ -173,8 +181,20 @@ export function EventCards({
   return (
     <section className="eventList" aria-labelledby="event-list-heading">
       <h2 id="event-list-heading">{t("heading")}</h2>
+      {kinds.length > 1 && (
+        <div className="albumFilters galleryFilters">
+          {[null, ...kinds].map((tag) => {
+            const id = tag ? pick(tag, false) : "";
+            return (
+              <button key={id} aria-pressed={kind === id} onClick={() => setKind(id)}>
+                {tag ? pick(tag, kn) : kn ? "ಎಲ್ಲವೂ" : "All"}
+              </button>
+            );
+          })}
+        </div>
+      )}
       <ul ref={list} className="eventGrid">
-        {shown.map((event) => (
+        {visible.map((event) => (
           <Card key={event.id} event={event} kn={kn} />
         ))}
       </ul>

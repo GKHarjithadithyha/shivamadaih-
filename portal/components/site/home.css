@@ -1,0 +1,1704 @@
+/* The public homepage has its own palette and layout. */
+:is(.publicHome, .homeFooter) {
+  --home-ink: var(--navy);
+  --home-muted: var(--muted);
+  --home-green: var(--green);
+  --home-deep: var(--pine);
+  --home-paper: #ffffff;
+  --home-sage: var(--sage);
+  --home-rule: var(--line);
+  --home-saffron: var(--saffron);
+  --home-font: "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+  --home-display: Georgia, "Times New Roman", serif;
+  --home-display-weight: 400;
+  --move: 360ms cubic-bezier(0.22, 0.7, 0.2, 1);
+  /* Links under a section and the arrows beside photographs; the dark green panel has its own. */
+  --control: var(--green);
+  --on-control: #fffefa;
+  color: var(--home-ink);
+  font-family: var(--home-font);
+}
+
+:lang(kn) :is(.publicHome, .homeFooter) {
+  --home-display: var(--font-kn-serif), "Nirmala UI", sans-serif;
+  --home-font: "Nirmala UI", "Noto Sans Kannada", var(--font-kn-serif), system-ui, sans-serif;
+  --home-display-weight: 700;
+}
+
+/* Desktop: everything on the page a tenth larger. Limits below that are in rem follow it. */
+@media screen and (min-width: 1200px) {
+  html:has(.publicHome) {
+    font-size: 110%;
+  }
+}
+
+:is(.publicHome, .homeFooter) .wrap {
+  width: min(max(90%, min(92%, 1240px)), 1760px);
+}
+
+.publicHome {
+  background: var(--home-paper);
+  overflow-wrap: anywhere;
+}
+
+.publicHome :is(h1, h2, h3, .citizen h2, .eventTitle) {
+  font-family: var(--home-display);
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+
+.publicHome:lang(kn) :is(h1, h2, h3, .citizen h2, .eventTitle) {
+  letter-spacing: normal;
+  line-height: 1.42;
+}
+
+.publicHome :is(a, button):focus-visible,
+.homeFooter a:focus-visible {
+  outline: 3px solid var(--home-saffron);
+  outline-offset: 4px;
+}
+
+.homeHero {
+  background: linear-gradient(135deg, #f4dfca 0%, #fffaf1 47%, #dce9dc 100%);
+  border-bottom: 1px solid var(--home-rule);
+}
+
+.homeHeroGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(24px, 4.6vw, 4.125rem);
+  padding-block: clamp(30px, 4.4vw, 4rem);
+}
+
+.homeWard {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  color: var(--home-green);
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.homeWard svg {
+  color: var(--home-saffron);
+  flex: none;
+}
+
+.publicHome .homeHero h1 {
+  margin: 13px 0 16px;
+  color: var(--home-ink);
+  font-size: clamp(2.5rem, 4.55vw, 4.35rem);
+  font-weight: var(--home-display-weight);
+  letter-spacing: -0.04em;
+  line-height: 1.09;
+  text-wrap: pretty;
+}
+
+/* The name in Latin letters. Libre Caslon Display has the one weight. */
+.publicHome:not(:lang(kn)) .homeHero h1 {
+  font-family: var(--font-name), var(--home-display);
+  font-size: clamp(2.9rem, 5.4vw, 5.2rem);
+  font-weight: 400;
+  letter-spacing: 0;
+}
+
+.publicHome:lang(kn) .homeHero h1 {
+  font-size: clamp(2.15rem, 4.1vw, 3.8rem);
+  letter-spacing: 0;
+  line-height: 1.3;
+}
+
+.homeBio {
+  margin: 0 0 20px;
+  color: var(--home-muted);
+  font-size: clamp(1rem, 1.35vw, 1.12rem);
+  line-height: 1.65;
+}
+
+.homeHeroActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.homeButton,
+.homeTextLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--home-green);
+  font-size: 0.91rem;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+:is(.homeButton, .homeTextLink) svg {
+  flex: none;
+}
+
+.homeButton {
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0.6875rem 1.125rem;
+  border: 1px solid var(--home-green);
+  border-radius: 7px;
+  background: var(--home-green);
+  color: white;
+  transition:
+    background-color var(--move),
+    color var(--move),
+    box-shadow var(--move);
+}
+
+.homeButton:hover {
+  background: var(--home-deep);
+  color: white;
+  box-shadow: 0 4px 12px #123e2e1a;
+}
+
+.homeButtonOutline {
+  border-color: #b3baad;
+  background: #fffdf7;
+  color: var(--home-green);
+}
+
+.homeButtonOutline:hover {
+  background: var(--home-sage);
+  color: var(--home-green);
+}
+
+.homeTextLink:hover {
+  color: var(--home-green);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.homeHeroText > .homeTextLink {
+  margin-top: 10px;
+}
+
+.homePortrait {
+  position: relative;
+  width: min(100%, 32.5rem);
+  justify-self: center;
+}
+
+.homePortraitFrame {
+  position: relative;
+  isolation: isolate;
+  aspect-ratio: 1.27;
+  overflow: hidden;
+  border: 1px solid #d4d0c4;
+  border-radius: 40% 40% 12px 12px / 35% 35% 12px 12px;
+  background: linear-gradient(145deg, #f7f7ef, #deeae1);
+}
+
+.homePortraitFrame .flagsFilm {
+  z-index: -2;
+  opacity: 0.075;
+  mix-blend-mode: multiply;
+  background: none;
+}
+
+.homePortraitFrame .homePortraitImage {
+  object-fit: contain;
+  object-position: 46% bottom;
+}
+
+.homeGroupPhoto {
+  position: absolute;
+  right: 12px;
+  bottom: 12px;
+  width: clamp(70px, 8.1vw, 108px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 3px 4px 0;
+  border: 2px solid #fffdf7;
+  border-radius: 8px;
+  background: #edf1ea;
+  box-shadow: 0 2px 6px #262d271f;
+}
+
+.homeGroupPhoto img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: bottom;
+}
+
+.publicHome .homeServices {
+  padding-block: clamp(24px, 3.2vw, 2.625rem);
+  border: 0;
+  background: #fffefa;
+}
+
+.publicHome .citizen {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.8fr);
+  gap: 1rem 2rem;
+  padding: clamp(18px, 3vw, 2.125rem);
+  border: 1px solid var(--home-rule);
+  border-radius: 14px;
+  background: #eff5f0;
+  color: var(--home-ink);
+}
+
+.publicHome .citizen .soudha {
+  inset: auto auto -25px -12px;
+  width: 170px;
+  opacity: 0.234;
+  stroke: #8a8d7b;
+}
+
+.publicHome .citizenEyebrow {
+  width: fit-content;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  color: #8d492a;
+  text-transform: none;
+  letter-spacing: 0.025em;
+}
+
+.publicHome .citizenEyebrow::before {
+  background: var(--home-saffron);
+}
+
+.publicHome .citizen h2 {
+  max-width: none;
+  margin: 7px 0 10px;
+  color: var(--home-ink);
+  font-size: clamp(1.65rem, 2.6vw, 2.4rem);
+  font-weight: var(--home-display-weight);
+  text-wrap: pretty;
+}
+
+.publicHome .citizenHead p {
+  margin: 0;
+  color: var(--home-muted);
+}
+
+.publicHome .citizenCards {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin: 0;
+}
+
+.publicHome .serviceCard {
+  min-height: 7rem;
+  grid-template-columns: 36px minmax(0, 1fr) 20px;
+  grid-template-rows: auto 1fr;
+  align-content: start;
+  align-items: start;
+  column-gap: 10px;
+  padding: 0.9375rem;
+  border: 1px solid var(--home-rule);
+  border-radius: 9px;
+  background: #fffefa;
+  color: var(--home-green);
+  box-shadow: none;
+  transition:
+    background-color var(--move),
+    border-color var(--move),
+    box-shadow var(--move);
+}
+
+.publicHome .serviceCard.raise {
+  border-color: #c0cbbd;
+  background: #e5f0e9;
+}
+
+.publicHome .serviceCard.raise::before,
+.publicHome .serviceCard.raise::after {
+  content: none;
+}
+
+.publicHome .serviceCard strong,
+.publicHome .serviceCard > span:not(.serviceIcon) {
+  color: inherit;
+}
+
+.publicHome .serviceCard strong {
+  font: 650 1rem/1.4 var(--home-font);
+  text-wrap: pretty;
+}
+
+.publicHome .serviceCard > span:not(.serviceIcon) {
+  margin-top: 4px;
+  color: var(--home-muted);
+}
+
+.publicHome .serviceCard:is(:hover, :focus-visible) {
+  transform: none;
+  border-color: #6c9982;
+  background: #eef6f0;
+  box-shadow: 0 6px 16px #14583c18;
+}
+
+.publicHome .serviceCard :is(.serviceIcon, .serviceArrow) {
+  color: var(--home-green);
+}
+
+.publicHome .serviceCard .serviceIcon {
+  width: 36px;
+  height: 36px;
+  place-items: start;
+  background: none;
+}
+
+.publicHome .serviceCard .serviceArrow {
+  width: 20px;
+  height: 24px;
+  background: none;
+}
+
+/* The way of a complaint, on one line as wide as its words. */
+.serviceFlow {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 18px;
+  width: fit-content;
+  padding: 12px 20px;
+  border: 1px solid #d3e0d7;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--home-green);
+  font: 400 0.92rem/1.4 var(--home-font);
+}
+
+.serviceFlow p {
+  margin: 0;
+}
+
+.serviceFlow ol {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.serviceFlow li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.serviceFlow svg {
+  flex: none;
+}
+
+.serviceFlow .flowArrow {
+  margin-left: 6px;
+  opacity: 0.5;
+}
+
+@media (max-width: 480px) {
+  .serviceFlow {
+    padding: 10px 12px;
+  }
+
+  .serviceFlow ol {
+    column-gap: 8px;
+    font-size: 0.82rem;
+  }
+
+  .serviceFlow li {
+    gap: 5px;
+  }
+
+  .serviceFlow li > svg:first-child {
+    width: 22px;
+    height: 22px;
+  }
+
+  .serviceFlow .flowArrow {
+    margin-left: 3px;
+  }
+}
+
+/* Keeps the three steps on one row at 360px. */
+@media (max-width: 380px) {
+  .serviceFlow ol {
+    column-gap: 4px;
+  }
+
+  .serviceFlow li {
+    gap: 4px;
+  }
+
+  .serviceFlow li > svg:first-child {
+    width: 20px;
+    height: 20px;
+  }
+
+  .serviceFlow .flowArrow {
+    margin-left: 0;
+  }
+}
+
+.publicHome .homeSection {
+  padding-block: clamp(29px, 4.4vw, 3.6875rem);
+  border-color: var(--home-rule);
+}
+
+.publicHome:has(.worksBackdrop) {
+  overflow-x: clip;
+}
+
+.publicHome #works {
+  position: relative;
+  isolation: isolate;
+}
+
+.worksBackdrop {
+  position: absolute;
+  z-index: -1;
+  inset-block: 0;
+  left: 50%;
+  width: 100vw;
+  transform: translateX(-50%);
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(#fbf9f6, #fff 88%);
+  mask-image: linear-gradient(to bottom, transparent, black 6%, black 84%, transparent);
+}
+
+.worksBackdrop::before {
+  position: absolute;
+  inset: 0 -24px 0 0;
+  background: url("/images/completed-works-bg.png") right top / 100% auto no-repeat;
+  mask-image:
+    linear-gradient(to right, transparent, black 20%),
+    linear-gradient(to bottom, black 72%, transparent);
+  mask-size:
+    100% 100%,
+    100% calc((100vw + 24px) / 3);
+  mask-repeat: no-repeat;
+  mask-composite: intersect;
+  content: "";
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .publicHome #works .homePhotoGrid img {
+    transition: clip-path 520ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  .publicHome #works .homePhotoGrid span {
+    transition:
+      opacity 280ms ease,
+      transform 420ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  .publicHome #works .homePhotoGrid span::before {
+    transition: scale 520ms 90ms cubic-bezier(0.3, 0.7, 0.2, 1);
+  }
+
+  @supports (animation-timeline: view()) {
+    .publicHome #works {
+      view-timeline-name: --works-backdrop;
+    }
+
+    .worksBackdrop::before {
+      animation: worksParallax linear both;
+      animation-timeline: --works-backdrop;
+      animation-range: cover 0% cover 100%;
+    }
+
+    @keyframes worksParallax {
+      from {
+        transform: translateX(0) scale(1.1);
+      }
+      to {
+        transform: translateX(-24px) scale(1);
+      }
+    }
+  }
+}
+
+@media print {
+  .worksBackdrop {
+    display: none;
+  }
+}
+
+.homeSectionHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 8px 20px;
+  margin-bottom: 1.125rem;
+}
+
+.publicHome :is(.homeSectionHead, .showcase, .closing) h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.85rem, 3.6vw, 3.3rem);
+  font-weight: var(--home-display-weight);
+  line-height: 1.12;
+}
+
+.publicHome .homeSectionHead p {
+  max-width: 64ch;
+  margin: 0;
+  color: var(--home-muted);
+}
+
+.homeAlbum + .homeAlbum {
+  margin-top: 24px;
+}
+
+.publicHome .homePhotoGrid {
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  grid-auto-rows: clamp(116px, 14.8vw, 290px);
+  gap: 10px;
+}
+
+.publicHome .homePhotoGrid > button {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  aspect-ratio: auto;
+  border-radius: 8px;
+  background: var(--home-sage);
+}
+
+.publicHome .homePhotoGrid > button:first-child {
+  grid-row: span 2;
+}
+
+.publicHome .homePhotoGrid[data-photos="1"] > button {
+  grid-column: 1 / -1;
+}
+
+.publicHome .homePhotoGrid[data-photos="2"] > button:first-child {
+  grid-row: auto;
+}
+
+.publicHome .homePhotoGrid .thumb {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: none;
+  object-fit: cover;
+  object-position: center 55%;
+}
+
+.homeTileCaption {
+  display: none;
+}
+
+/*
+ * Pointing at a completed work draws its photograph in to a mounted print: the mask leaves a paper
+ * border, and the caption stands on it, clear of the picture.
+ */
+@media (hover: hover) {
+  .publicHome #works .homePhotoGrid > button {
+    background: #f6ede1;
+  }
+
+  .publicHome #works .homePhotoGrid img {
+    clip-path: inset(0 round 8px);
+    transform: none;
+  }
+
+  .publicHome #works .homePhotoGrid button:is(:hover, :focus-visible) img {
+    clip-path: inset(10px 10px 42px round 3px);
+  }
+
+  .publicHome #works .homePhotoGrid span {
+    position: absolute;
+    inset: auto 14px 0;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 42px;
+    padding: 0;
+    overflow: hidden;
+    background: none;
+    color: var(--home-ink);
+    font: 400 0.95rem/1.3 var(--home-display);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateY(8px);
+  }
+
+  .publicHome #works .homePhotoGrid span::before {
+    flex: none;
+    width: 26px;
+    height: 2px;
+    background: var(--home-saffron);
+    scale: 0 1;
+    transform-origin: left;
+    content: "";
+  }
+
+  .publicHome #works .homePhotoGrid button:is(:hover, :focus-visible) span {
+    opacity: 1;
+    transform: none;
+  }
+
+  .publicHome #works .homePhotoGrid button:is(:hover, :focus-visible) span::before {
+    scale: 1;
+  }
+}
+
+/* The link under a section's content. */
+.publicHome .viewAll {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: fit-content;
+  min-height: 44px;
+  color: var(--control);
+  font-size: 0.91rem;
+  font-weight: 600;
+  line-height: 1.45;
+  text-align: left;
+  text-decoration: none;
+}
+
+.homeSection > .viewAll,
+.homeAlbum > .viewAll {
+  margin-top: 10px;
+}
+
+.viewAllLabel {
+  padding-block: 3px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat;
+  transition: background-size var(--move);
+}
+
+.viewAllArrow {
+  position: relative;
+  flex: none;
+  overflow: hidden;
+  width: 30px;
+  height: 30px;
+  border: 1px solid color-mix(in srgb, var(--control) 45%, transparent);
+  border-radius: 50%;
+  transition: border-color var(--move);
+}
+
+.viewAllArrow svg {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  transition: transform var(--move);
+}
+
+/* The one that comes in waits on the left. */
+.viewAllArrow svg:first-child {
+  transform: translateX(-30px);
+}
+
+.viewAll:is(:focus-visible, :active) .viewAllLabel {
+  background-size: 100% 1px;
+}
+
+.viewAll:is(:focus-visible, :active) .viewAllArrow {
+  border-color: var(--control);
+}
+
+/* Previous and next, under the photographs on the right. The fill grows out of the middle line. */
+.stripFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  margin-top: 14px;
+}
+
+.sliderControls {
+  display: flex;
+  flex: none;
+  overflow: hidden;
+  margin-left: auto;
+  border: 1px solid color-mix(in srgb, var(--control) 40%, transparent);
+  border-radius: 999px;
+}
+
+.publicHome .sliderControls button {
+  position: relative;
+  z-index: 0;
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 44px;
+  color: var(--control);
+  transition: color var(--move);
+}
+
+.sliderControls button + button {
+  border-left: 1px solid color-mix(in srgb, var(--control) 40%, transparent);
+}
+
+.sliderControls button::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: var(--control);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--move);
+}
+
+.sliderControls button + button::before {
+  transform-origin: left;
+}
+
+.sliderControls svg {
+  transition: transform var(--move);
+}
+
+.publicHome .sliderControls button:active {
+  color: var(--on-control);
+}
+
+.sliderControls button:active::before {
+  transform: none;
+}
+
+.publicHome .sliderControls button:focus-visible {
+  outline: 2px solid var(--control);
+  outline-offset: -5px;
+  border-radius: 999px;
+  box-shadow: none;
+}
+
+.publicHome #inaugurations .viewAll:focus-visible {
+  outline-color: var(--control);
+  box-shadow: none;
+}
+
+@media (hover: hover) {
+  .viewAll:hover .viewAllLabel {
+    background-size: 100% 1px;
+  }
+
+  .viewAll:hover .viewAllArrow {
+    border-color: var(--control);
+  }
+
+  .publicHome .sliderControls button:hover {
+    color: var(--on-control);
+  }
+
+  .sliderControls button:hover::before {
+    transform: none;
+  }
+
+  .publicHome .sliderControls button:hover:focus-visible {
+    outline-color: var(--on-control);
+  }
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .viewAll:hover .viewAllArrow svg:first-child {
+    transform: none;
+  }
+
+  .viewAll:hover .viewAllArrow svg:last-child {
+    transform: translateX(30px);
+  }
+
+  .sliderControls button:first-child:hover svg {
+    transform: translateX(-4px);
+  }
+
+  .sliderControls button:last-child:hover svg {
+    transform: translateX(4px);
+  }
+}
+
+@media (max-width: 740px) {
+  .publicHome .sliderControls button {
+    width: 46px;
+  }
+
+  .publicHome #inaugurations .viewAll:lang(kn) {
+    gap: 8px;
+    font-size: 0.84rem;
+  }
+}
+
+.homeFeatured {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 295px), 1fr));
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.homeFeatured article {
+  overflow: hidden;
+  border: 1px solid var(--home-rule);
+  border-radius: 14px;
+  background: #fffefa;
+}
+
+.homeFeatured article > button {
+  display: block;
+  width: 100%;
+}
+
+.homeFeatured img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+
+.homeFeaturedCopy {
+  --live-link: var(--home-green);
+  --live-strong: var(--home-ink);
+  padding: 16px;
+}
+
+.homeFeaturedCopy :is(.eventMeta, .eventTitle, .eventSummary) {
+  display: block;
+  height: auto;
+  min-height: 0;
+  overflow: visible;
+  margin-bottom: 6px;
+}
+
+.homeFeaturedCopy .eventMeta span + span {
+  margin-left: 10px;
+}
+
+.publicHome #inaugurations .showcase {
+  --live-ink: #e3eee7;
+  --live-strong: #fffefa;
+  --live-link: #f3c99c;
+  --live-rule: #ffffff48;
+  --control: var(--live-link);
+  --on-control: #103a2c;
+  display: grid;
+  grid-template: none / minmax(0, 1fr) auto;
+  gap: 8px 16px;
+  max-width: none;
+  margin: 0;
+  padding: clamp(16px, 3vw, 2.125rem);
+  border: 0;
+  outline: 0;
+  border-radius: 12px;
+  background: #103a2c;
+  color: var(--live-strong);
+}
+
+/* Title, photographs and text one under the other; the last row is "View all" and the arrows. */
+.publicHome #inaugurations .showcase > * {
+  grid-area: auto / 1 / auto / -1;
+}
+
+.publicHome #inaugurations .showcase > h2 {
+  display: block;
+  margin: 0 0 8px;
+  padding: 0;
+  border: 0;
+  color: inherit;
+  text-align: left;
+}
+
+.publicHome #inaugurations .showcase > :is(p, .slideInfo) {
+  max-width: 68ch;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  color: var(--live-ink);
+  text-align: left;
+}
+
+.publicHome #inaugurations .showcase > .viewAll {
+  grid-area: 4 / 1;
+  align-self: center;
+}
+
+.publicHome #inaugurations .showcase > .sliderControls {
+  grid-area: 4 / 2;
+  align-self: center;
+}
+
+/* The ribbon runs from edge to edge of the green panel. Its frames may rise out of it, not run past
+   its sides; the space above and below is for the one that comes forward. */
+.publicHome #inaugurations .showcaseTrack {
+  position: relative;
+  z-index: 1;
+  container-type: inline-size;
+  display: block;
+  min-width: 0;
+  margin: -12px calc(-1 * clamp(16px, 3vw, 2.125rem)) 0;
+  padding-block: 2.125rem 1.625rem;
+  overflow: clip visible;
+  touch-action: pan-y;
+}
+
+/* The photograph on show is in the middle, after three repeated ones. */
+.publicHome #inaugurations .ribbon {
+  --frame: calc(clamp(160px, 19vw, 15.75rem) * 4 / 3);
+  --gap: clamp(14px, 1.8vw, 1.625rem);
+  --pitch: calc(var(--frame) + var(--gap));
+  display: flex;
+  gap: var(--gap);
+  margin-left: calc(50cqw - var(--frame) / 2);
+  will-change: transform;
+}
+
+.publicHome #inaugurations .ribbon:has(.slide:nth-child(2)) {
+  margin-left: calc(50cqw - var(--frame) / 2 - 3 * var(--pitch));
+}
+
+.publicHome #inaugurations .slide {
+  position: relative;
+  flex: 0 0 var(--frame);
+  aspect-ratio: 4 / 3;
+  overflow: visible;
+  background: none;
+}
+
+.publicHome #inaugurations .slide:focus-visible {
+  outline: 0;
+}
+
+.publicHome #inaugurations .ribbonFrame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #0d3025;
+  box-shadow: 0 8px 20px -8px #0000006b;
+}
+
+.publicHome #inaugurations .slide:focus-visible .ribbonFrame {
+  outline: 3px solid var(--live-link);
+  outline-offset: 3px;
+}
+
+.publicHome #inaugurations .slide img {
+  object-fit: cover;
+}
+
+.publicHome #inaugurations .slideCaption {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  max-width: calc(100% - 16px);
+  padding: 6px 10px;
+  border: 0;
+  border-radius: 6px;
+  background: #fffefa;
+  color: var(--home-ink);
+}
+
+.publicHome #meetings .photoStrip button {
+  display: grid;
+  align-content: start;
+  overflow: hidden;
+  border: 1px solid var(--home-rule);
+  border-radius: 12px;
+  background: #fffefa;
+  text-align: left;
+}
+
+.publicHome #meetings .photoStrip .thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+
+.homeMeetingCaption {
+  padding: 9px 12px;
+  color: var(--home-green);
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.publicHome #upcoming {
+  padding-block: clamp(24px, 3.5vw, 43px);
+}
+
+.publicHome #upcoming .homeSectionHead {
+  padding-inline-start: 13px;
+  margin-bottom: 10px;
+  border-inline-start: 2px solid var(--home-green);
+}
+
+.homeEmpty {
+  margin: 0;
+  padding: 9px 13px;
+  border: 1px solid var(--home-rule);
+  border-radius: 6px;
+  background: #f2f5f5;
+  color: var(--home-muted);
+  font-size: 0.9rem;
+}
+
+.publicHome .closing {
+  --contact-emerald: #173d32;
+  --contact-gold: #b18b48;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  margin-top: 0;
+  padding-block: clamp(25px, 3.7vw, 53px);
+  border-radius: 0;
+  background: #f1eee4;
+  color: var(--contact-emerald);
+}
+
+.publicHome .closing::before {
+  position: absolute;
+  z-index: -1;
+  inset-block: -12px;
+  inset-inline-end: -12px;
+  aspect-ratio: 3;
+  background: url("/images/contact-background.png") right center / auto 100% no-repeat;
+  mask-image: linear-gradient(to right, transparent, black 28%);
+  pointer-events: none;
+  content: "";
+}
+
+.publicHome .closing .wrap {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+}
+
+.publicHome .closing h2::before {
+  display: block;
+  width: 36px;
+  height: 2px;
+  margin-bottom: 8px;
+  background: var(--contact-gold);
+  content: "";
+}
+
+.publicHome .closing p {
+  grid-column: 1;
+  max-width: 52ch;
+  margin: 0;
+  color: var(--contact-emerald);
+}
+
+.publicHome .closing h2,
+.publicHome .closingMap {
+  color: var(--contact-emerald);
+}
+
+.publicHome .closing .wrap > div {
+  grid-column: 1;
+  margin-top: 10px;
+}
+
+.publicHome .closingAction {
+  background: var(--contact-emerald);
+  color: white;
+}
+
+footer.homeFooter {
+  background: #172839;
+  color: #f2f6ef;
+  font-size: 0.84375rem;
+}
+
+.homeFooter .wrap {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.65fr);
+  gap: 10px 32px;
+  padding-block: 30px 12px;
+}
+
+.homeFooter .footerName {
+  grid-column: 1;
+  width: fit-content;
+  font: var(--home-display-weight) 1.28rem/1.45 var(--home-display);
+}
+
+.homeFooter address {
+  grid-column: 1;
+  display: grid;
+  gap: 2px;
+  overflow-wrap: anywhere;
+  color: #d0dfd1;
+}
+
+.homeFooter .footerNav {
+  grid-area: 1 / 2 / span 3;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-self: start;
+  gap: 4px 12px;
+  margin: 0;
+}
+
+.homeFooter .footerCredit {
+  grid-column: 1 / -1;
+  margin-top: 10px;
+  color: #d0dfd1;
+}
+
+@media (max-width: 900px) {
+  .publicHome .citizen {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .serviceFlow {
+    grid-column: 1;
+  }
+
+  .publicHome .citizen .soudha {
+    inset: 4px 10px auto auto;
+    width: 110px;
+  }
+}
+
+/* Desktop hero: the film fills the banner and the leaders' cut-out stands in its lower right corner. */
+@media screen and (min-width: 741px) {
+  .homeHero {
+    --hero-pad: clamp(30px, 4.4vw, 4rem);
+    /* The space beside .wrap; the same sum as its width. */
+    --gutter: calc((100cqw - min(max(90cqw, min(92cqw, 1240px)), 1760px)) / 2);
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    container-type: inline-size;
+  }
+
+  /* A pool of light behind the words over a wash that clears to the right, so the film keeps its own
+     colours there. Both follow the words, which start at the edge of .wrap. */
+  .homeHero::before {
+    --words: var(--gutter);
+    --words-width: min(46cqw, 30rem);
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background:
+      radial-gradient(
+        ellipse calc(1.15 * var(--words-width)) 75% at calc(var(--words) + 0.4 * var(--words-width))
+          50%,
+        rgb(255 250 241 / 72%),
+        rgb(255 250 241 / 66%) 45%,
+        rgb(255 250 241 / 0%)
+      ),
+      linear-gradient(
+        90deg,
+        rgb(255 250 241 / 66%),
+        rgb(255 250 241 / 56%) calc(var(--words) + 0.7 * var(--words-width)),
+        rgb(255 250 241 / 16%) calc(var(--words) + var(--words-width) + 16cqw),
+        rgb(255 250 241 / 8%)
+      );
+    content: "";
+  }
+
+  /* No box or transform here, so the film is sized by .homeHero. */
+  .publicHome .homeHero .homePortrait {
+    position: static;
+    place-self: end;
+    aspect-ratio: 1.2;
+    animation: none;
+  }
+
+  .homePortraitFrame {
+    display: contents;
+  }
+
+  .homePortraitFrame .homePortraitImage {
+    display: none;
+  }
+
+  .homePortraitFrame .flagsFilm {
+    opacity: 1;
+    mix-blend-mode: normal;
+    background: url(../../assets/hero/flags.webp) center / cover;
+  }
+
+  .homeGroupPhoto {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    overflow: visible;
+    padding: 0;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+
+  /* The top 26% of the cut-out's canvas is empty. Its right side is where the photo ends, unevenly
+     over the last 6%, so that much goes past the edge of the banner, which then does the cropping. */
+  .homeGroupPhoto img {
+    position: absolute;
+    bottom: calc(-1.3 * var(--hero-pad));
+    right: calc(-1px - var(--gutter));
+    translate: 6.2%;
+    width: auto;
+    max-width: none;
+    height: calc((100% + 1.86 * var(--hero-pad)) / 0.74);
+  }
+}
+
+@media (min-width: 741px) and (max-width: 950px) {
+  .homeHeroGrid {
+    gap: 24px;
+  }
+
+  .homeHeroActions .homeButton {
+    padding-inline: 11px;
+  }
+}
+
+@media (max-width: 740px) {
+  .homeHeroGrid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 20px;
+    padding-block: 25px 24px;
+  }
+
+  .publicHome .homeHero h1 {
+    margin-block: 11px 14px;
+  }
+
+  .homeBio {
+    margin-bottom: 18px;
+  }
+
+  .homePortrait {
+    width: min(100%, 440px);
+    justify-self: center;
+  }
+
+  .homePortraitFrame .flagsFilm {
+    height: 100%;
+    object-position: center 30%;
+    background: url(../../assets/hero/flags-mobile.webp) center 30% / cover;
+    opacity: 0.57;
+    mix-blend-mode: normal;
+    filter: saturate(1.3);
+  }
+
+  .homeGroupPhoto {
+    right: 8px;
+    bottom: 8px;
+    width: clamp(64px, 19vw, 86px);
+  }
+
+  .publicHome #inaugurations .showcase {
+    gap: 6px 10px;
+  }
+
+  .publicHome #inaugurations .showcase > h2 {
+    align-self: start;
+  }
+
+  .publicHome .closing .wrap,
+  .homeFooter .wrap {
+    display: block;
+  }
+
+  .publicHome .closing .wrap > div {
+    margin-top: 9px;
+  }
+
+  .publicHome .closing .wrap {
+    padding-bottom: clamp(48px, 12vw, 88px);
+  }
+
+  .publicHome .closing::before {
+    top: auto;
+    bottom: -12px;
+    height: 108px;
+  }
+
+  .homeFooter .footerNav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-block: 14px;
+  }
+}
+
+@media (max-width: 480px) {
+  .homeHeroActions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
+
+  .homeHeroActions .homeButton {
+    width: 100%;
+    padding-inline: 8px;
+    gap: 6px;
+    font-size: 0.85rem;
+  }
+
+  .publicHome .citizenCards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .publicHome .serviceCard {
+    min-height: 84px;
+  }
+
+  .publicHome .homePhotoGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-auto-rows: auto;
+  }
+
+  .publicHome .homePhotoGrid > button {
+    aspect-ratio: 1.65;
+  }
+
+  .publicHome .homePhotoGrid > button:first-child {
+    grid-column: 1 / -1;
+    grid-row: auto;
+  }
+
+  .publicHome .homePhotoGrid[data-photos="2"] > button:nth-child(2) {
+    grid-column: 1 / -1;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  .homeHero :is(.homeHeroText h1, .homeHeroActions, .homePortrait) {
+    animation: homeHeroIn 440ms cubic-bezier(0.2, 0.65, 0.35, 1) both;
+  }
+
+  .homeHero .homePortrait {
+    animation-delay: 60ms;
+  }
+
+  @media (min-width: 741px) {
+    .homeHero .homeGroupPhoto {
+      animation: homeHeroIn 440ms 60ms cubic-bezier(0.2, 0.65, 0.35, 1) both;
+    }
+  }
+
+  .homeHero .homeHeroActions {
+    animation-delay: 110ms;
+  }
+
+  @keyframes homeHeroIn {
+    from {
+      opacity: 0.76;
+      transform: translateY(7px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  .publicHome .homePhotoGrid button:hover img {
+    transform: scale(1.025);
+  }
+
+  /* Every frame floats at its own pace and from its own moment. */
+  .publicHome #inaugurations .ribbonFrame {
+    animation: ribbonFloat calc(3.4s + mod(var(--phase), 3) * 0.55s) calc(var(--phase) * -1.9s)
+      ease-in-out infinite alternate;
+    transition:
+      transform 650ms cubic-bezier(0.22, 0.7, 0.2, 1),
+      box-shadow 650ms ease-out;
+  }
+
+  .publicHome #inaugurations .ribbon:not([data-drifting]) .ribbonFrame {
+    animation-play-state: paused;
+  }
+
+  .publicHome #inaugurations .slide {
+    transition: z-index 650ms linear;
+  }
+
+  .publicHome #inaugurations .slide:focus-visible {
+    z-index: 9;
+  }
+
+  .publicHome #inaugurations .slide:focus-visible .ribbonFrame {
+    transform: translateY(-10px) scale(1.19);
+    box-shadow: 0 30px 44px -14px #000000a6;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .publicHome #inaugurations .slide:hover {
+      z-index: 9;
+      transition-duration: 0s;
+    }
+
+    .publicHome #inaugurations .slide:hover .ribbonFrame {
+      transform: translate(var(--nudge, 0), -10px) scale(1.19);
+      box-shadow: 0 30px 44px -14px #000000a6;
+    }
+  }
+
+  @keyframes ribbonFloat {
+    from {
+      translate: 0 3.5px;
+      rotate: -0.5deg;
+    }
+    to {
+      translate: 0 -3.5px;
+      rotate: 0.5deg;
+    }
+  }
+
+  @supports (animation-timeline: view()) {
+    .publicHome .closing {
+      view-timeline-name: --home-contact;
+    }
+
+    .publicHome .closing::before {
+      animation: homeContactParallax linear both;
+      animation-timeline: --home-contact;
+      animation-range: cover 0% cover 100%;
+    }
+
+    .publicHome :is(.homeSection:not(#works) .homeSectionHead h2, .citizenHead h2) {
+      animation: homeEnter linear;
+      animation-timeline: view();
+      animation-range: entry 0% entry 65%;
+    }
+
+    .publicHome :is(.homeSection:not(#works) .homePhotoGrid, .photoStrip) {
+      view-timeline-name: --home-photos;
+    }
+
+    .publicHome :is(.homePhotoGrid, .photoStrip) > button {
+      animation: homeEnter linear both;
+      animation-timeline: --home-photos;
+      animation-range: entry 0% entry 32%;
+    }
+
+    .publicHome :is(.homePhotoGrid, .photoStrip) > button:nth-child(3n + 2) {
+      animation-range: entry 6% entry 43%;
+    }
+
+    .publicHome :is(.homePhotoGrid, .photoStrip) > button:nth-child(3n) {
+      animation-range: entry 12% entry 54%;
+    }
+
+    @keyframes homeContactParallax {
+      from {
+        transform: translate(8px, 12px);
+      }
+      to {
+        transform: translate(-8px, 0);
+      }
+    }
+
+    @keyframes homeEnter {
+      from {
+        transform: translateY(7px);
+      }
+      to {
+        transform: translateY(0);
+      }
+    }
+  }
+}
+
+@media print {
+  .publicHome .closing::before {
+    display: none;
+  }
+
+  :is(.publicHome, .homeFooter),
+  .publicHome :is(.citizen, .closing, .showcase) {
+    background: white;
+    color: #222;
+  }
+
+  :is(.publicHome, .homeFooter) * {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .publicHome :is(.homeHeroGrid, .citizen, .homePhotoGrid, .showcase, .closing .wrap) {
+    break-inside: avoid;
+  }
+
+  .publicHome :is(.homeSectionHead, .homeSection h2) {
+    break-after: avoid;
+  }
+
+  .publicHome :is(.homeHeroGrid, .homeServices, .homeSection, #upcoming, .closing) {
+    padding-block: 16px;
+    opacity: 1;
+    transform: none;
+  }
+
+  .publicHome .homeHeroGrid {
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+    gap: 18px;
+  }
+
+  .publicHome .homePhotoGrid {
+    grid-auto-rows: 100px;
+  }
+
+  .publicHome #inaugurations .showcase {
+    --live-ink: #222;
+    --live-strong: #222;
+    --live-link: #222;
+    background: white;
+    color: #222;
+    box-shadow: none;
+  }
+
+  .publicHome #inaugurations .showcaseTrack {
+    clip-path: none !important;
+  }
+
+  .publicHome #inaugurations .ribbon {
+    display: block;
+    width: var(--frame);
+    margin-left: 0;
+    transform: none !important;
+  }
+
+  .publicHome #inaugurations .slide {
+    display: block;
+  }
+
+  .publicHome #inaugurations :is(.slide:not([tabindex="0"]), .sliderControls),
+  .publicHome :is(.sliderControls, .flagsFilm) {
+    display: none;
+  }
+
+  .publicHome #meetings .photoStrip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    overflow: visible;
+  }
+
+  .publicHome #meetings .photoStrip button:nth-child(n + 4) {
+    display: none;
+  }
+
+  footer.homeFooter,
+  .homeFooter :is(a, address, .footerCredit, .footerCredit a),
+  .publicHome :is(.homeButton, .closingAction) {
+    background: white;
+    color: #222;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html:has(.publicHome) {
+    scroll-behavior: auto;
+  }
+
+  .publicHome *,
+  .homeFooter * {
+    transition: none !important;
+    animation: none !important;
+    scroll-behavior: auto !important;
+  }
+
+  .publicHome .serviceCard:is(:hover, :focus-visible) {
+    transform: none;
+  }
+}
+
+/*
+ * English type: Rethink Sans for section headings, Source Sans 3 for everything else, set a little
+ * larger because its letters are small. The name in the hero keeps its own font; Kannada its own.
+ */
+.publicHome:not(:lang(kn)) {
+  --home-font: var(--public-text);
+  --home-display: var(--public-heading);
+  --home-display-weight: 500;
+}
+
+.publicHome:not(:lang(kn)) :is(h2, h3, .eventTitle) {
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.publicHome:not(:lang(kn)) :is(.homeSectionHead, .showcase, .closing) h2 {
+  font-size: clamp(1.75rem, 3.3vw, 3rem);
+  line-height: 1.15;
+}
+
+.publicHome:not(:lang(kn)) .citizen h2 {
+  font-size: clamp(1.6rem, 2.45vw, 2.2rem);
+  line-height: 1.2;
+}
+
+.publicHome:not(:lang(kn)) .homeWard {
+  font-size: 0.92rem;
+}
+
+.publicHome:not(:lang(kn)) .homeBio {
+  font-size: clamp(1.06rem, 1.42vw, 1.2rem);
+}
+
+.publicHome:not(:lang(kn)) :is(.homeButton, .homeTextLink, .viewAll) {
+  font-size: 0.97rem;
+}
+
+.publicHome:not(:lang(kn)) .citizenEyebrow {
+  font-size: 0.86rem;
+  font-weight: 600;
+}
+
+.publicHome:not(:lang(kn)) .citizenHead p {
+  font-size: 1rem;
+}
+
+.publicHome:not(:lang(kn)) .serviceCard strong {
+  font-size: 1.07rem;
+  font-weight: 600;
+}
+
+.publicHome:not(:lang(kn)) .serviceCard > span:not(.serviceIcon) {
+  font-size: 0.92rem;
+}
+
+.publicHome:not(:lang(kn)) .serviceFlow {
+  font-size: 0.98rem;
+}
+
+.publicHome:not(:lang(kn)) :is(.homeSectionHead, .showcase, .closing) p {
+  font-size: 1.06rem;
+  line-height: 1.6;
+}
+
+.publicHome:not(:lang(kn)) #works .homePhotoGrid span {
+  font-family: var(--home-font);
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+.publicHome:not(:lang(kn)) .photoPlace {
+  font-weight: 400;
+}
+
+.publicHome:not(:lang(kn)) .homeMeetingCaption {
+  font-size: 0.89rem;
+}
+
+.publicHome:not(:lang(kn)) .homeEmpty {
+  font-size: 0.95rem;
+}
+
+.publicHome:not(:lang(kn)) :is(.closingAction, .photoCount b) {
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .publicHome:not(:lang(kn)) .homeHeroActions .homeButton {
+    font-size: 0.9rem;
+  }
+
+  .publicHome:not(:lang(kn)) .serviceFlow ol {
+    font-size: 0.87rem;
+  }
+}

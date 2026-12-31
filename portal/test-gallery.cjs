@@ -59,7 +59,7 @@ async function check(){
        assert.equal(await page.locator('.editorialMore').count(),0,path)
      }
      await page.goto(base+'/gallery',{waitUntil:'networkidle'})
-     assert.equal(await page.locator('.cards article').count(),3,'gallery')
+     assert.equal(await page.locator('.albumGrid article').count(),3,'gallery')
      console.log(width,'bilingual homepage, viewer, listings and gallery passed')
      await page.close()
    }

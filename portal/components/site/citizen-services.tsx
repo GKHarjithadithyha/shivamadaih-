@@ -1,22 +1,13 @@
-import {
-  ArrowRight,
-  BellRing,
-  ChevronRight,
-  FilePenLine,
-  Search,
-  SearchCheck,
-  Send,
-} from "lucide-react";
-
+import { Alerts, ArrowRight, CaseStatus, Progress, Report, Submission } from "./icons";
 import { SiteLink } from "./site-link";
 
 /** Home page entry to the complaint form and complaint tracking. */
 export function CitizenServices({ kn, href }: { kn: boolean; href: string }) {
   const t = (en: string, knText: string) => (kn ? knText : en);
   const steps = [
-    [Send, t("Submit", "ಸಲ್ಲಿಸಿ")],
-    [Search, t("Track", "ಪರಿಶೀಲಿಸಿ")],
-    [BellRing, t("Get updates", "ಮಾಹಿತಿ ಪಡೆಯಿರಿ")],
+    [Submission, t("Submit", "ಸಲ್ಲಿಸಿ")],
+    [Progress, t("Track", "ಪರಿಶೀಲಿಸಿ")],
+    [Alerts, t("Get updates", "ಮಾಹಿತಿ ಪಡೆಯಿರಿ")],
   ] as const;
 
   return (
@@ -35,7 +26,7 @@ export function CitizenServices({ kn, href }: { kn: boolean; href: string }) {
       <div className="citizenCards">
         <SiteLink className="serviceCard raise" href={`${href}#submit`}>
           <span className="serviceIcon">
-            <FilePenLine size={22} aria-hidden />
+            <Report size={28} aria-hidden />
           </span>
           <strong>{t("Raise a Complaint", "ದೂರು ಸಲ್ಲಿಸಿ")}</strong>
           <span>
@@ -50,34 +41,36 @@ export function CitizenServices({ kn, href }: { kn: boolean; href: string }) {
         </SiteLink>
         <SiteLink className="serviceCard track" href={`${href}#track`}>
           <span className="serviceIcon">
-            <SearchCheck size={22} aria-hidden />
+            <CaseStatus size={28} aria-hidden />
           </span>
           <strong>{t("Track My Complaint", "ದೂರಿನ ಸ್ಥಿತಿ ಪರಿಶೀಲಿಸಿ")}</strong>
           <span>{t("Check your complaint status.", "ನಿಮ್ಮ ದೂರಿನ ಪ್ರಸ್ತುತ ಸ್ಥಿತಿಯನ್ನು ತಿಳಿಯಿರಿ.")}</span>
           <i className="serviceArrow" aria-hidden>
-            <ChevronRight size={20} />
+            <ArrowRight size={20} />
           </i>
         </SiteLink>
       </div>
-      <ol className="serviceSteps">
-        {steps.map(([Icon, label]) => (
-          <li key={label}>
-            <span>
-              <Icon size={16} aria-hidden />
-            </span>
-            {label}
-          </li>
-        ))}
-      </ol>
+      <div className="serviceFlow">
+        <p>{t("How it works:", "ಕಾರ್ಯವಿಧಾನ:")}</p>
+        <ol>
+          {steps.map(([Icon, label], index) => (
+            <li key={label}>
+              <Icon size={26} />
+              {label}
+              {index < steps.length - 1 && <ArrowRight className="flowArrow" size={16} />}
+            </li>
+          ))}
+        </ol>
+      </div>
     </div>
   );
 }
 
 /** Line drawing of the Vidhana Soudha, decoration only. */
-function Soudha() {
+export function Soudha({ className = "soudha" }: { className?: string }) {
   const columns = [30, 44, 58, 72, 148, 162, 176, 190];
   return (
-    <svg className="soudha" viewBox="0 0 220 130" aria-hidden focusable="false">
+    <svg className={className} viewBox="0 0 220 130" aria-hidden focusable="false">
       <path d="M2 128h216M10 128v-8h200v8M18 120V74h68M134 74h68v46M14 74h72M134 74h72M18 82h68M134 82h68" />
       {columns.map((x) => (
         <path key={x} d={`M${x - 4} 120V86M${x + 3} 120V86`} />

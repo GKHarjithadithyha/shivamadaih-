@@ -1,11 +1,6 @@
-import { existsSync, readFileSync, statSync } from "node:fs";
-import path from "node:path";
-
-import sharp from "sharp";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { watchPage } from "@/components/site/latest";
-import { TILES } from "@/components/site/editorial-gallery";
 import { locate, PAGE, pageHref, SITE_PATHS } from "@/modules/site/pages";
 import nextConfig from "@/next.config.mjs";
 
@@ -163,25 +158,4 @@ describe("watchPage", () => {
     expect(fetchMock).toHaveBeenCalledTimes(2);
     expect(fetchMock.mock.calls[0]).toEqual(["/api/v1/site/3", { cache: "no-cache" }]);
   });
-});
-
-describe("panorama tiles", () => {
-  const file = (url: string) => path.join(process.cwd(), "public", url);
-
-  it.each(Object.entries(TILES))(
-    "%s has a smaller 600 px tile cut to its grid frame",
-    async (photo, tile) => {
-      expect(tile && existsSync(file(tile))).toBe(true);
-      const [big, small] = await Promise.all([
-        sharp(file(photo)).metadata(),
-        sharp(readFileSync(file(tile!))).metadata(),
-      ]);
-      expect(small.format).toBe("webp");
-      expect(small.width).toBe(600);
-      // Square frames for functions, 4:3 for public meetings (editorialGridLandscape).
-      expect([1, 4 / 3]).toContain(small.width! / small.height!);
-      expect(big.width! / big.height!).toBeGreaterThan(2);
-      expect(statSync(file(tile!)).size).toBeLessThan(statSync(file(photo)).size);
-    },
-  );
 });

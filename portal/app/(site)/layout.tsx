@@ -1,9 +1,18 @@
 import type { Viewport } from "next";
-import { Noto_Serif_Kannada } from "next/font/google";
+import {
+  Libre_Caslon_Display,
+  Michroma,
+  Noto_Serif_Kannada,
+  Rethink_Sans,
+  Source_Sans_3,
+} from "next/font/google";
+import Script from "next/script";
 import type { ReactNode } from "react";
 
 import "@/components/site/style.css";
 import "@/components/site/prd.css";
+import "@/components/site/home.css";
+import "@/components/site/nav.css";
 
 import { SiteHtml } from "@/components/site/site-html";
 
@@ -12,6 +21,34 @@ const kannadaSerif = Noto_Serif_Kannada({
   subsets: ["kannada"],
   weight: ["700", "900"],
   variable: "--font-kn-serif",
+  preload: false,
+});
+
+// Only the name in the footer credit: the open font closest to the lettering of the Florix logo.
+const creditFont = Michroma({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-credit",
+  preload: false,
+});
+
+// Only the name in the home hero.
+const nameFont = Libre_Caslon_Display({
+  subsets: ["latin"],
+  weight: "400",
+  variable: "--font-name",
+  preload: false,
+});
+
+// English public pages: section headings, and all other text.
+const headingFont = Rethink_Sans({
+  subsets: ["latin"],
+  variable: "--font-heading",
+  preload: false,
+});
+const textFont = Source_Sans_3({
+  subsets: ["latin"],
+  variable: "--font-text",
   preload: false,
 });
 
@@ -30,8 +67,14 @@ const FORWARD_AUTH_LINK = `(function(){var l=location,h=new URLSearchParams(l.ha
 
 export default function SiteLayout({ children }: { children: ReactNode }) {
   return (
-    <SiteHtml className={kannadaSerif.variable}>
-      <script dangerouslySetInnerHTML={{ __html: FORWARD_AUTH_LINK }} />
+    <SiteHtml
+      className={[kannadaSerif, creditFont, nameFont, headingFont, textFont]
+        .map((font) => font.variable)
+        .join(" ")}
+    >
+      <Script id="forward-auth-link" strategy="beforeInteractive">
+        {FORWARD_AUTH_LINK}
+      </Script>
       {children}
     </SiteHtml>
   );

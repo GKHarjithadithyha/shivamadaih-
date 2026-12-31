@@ -22,6 +22,13 @@ export interface SitePost {
   description: BilingualText;
   tags: { id: string; name: BilingualText }[];
   photos: SitePhoto[];
+  /** The rest of its collection: counted and opened with the album, but not laid out on the page. */
+  morePhotos?: SitePhoto[];
+  /** Address of the cover the office chose; the first photograph without one. */
+  coverUrl?: string | null;
+  /** Day of the event or of the completion of a work, and its place, when recorded. */
+  eventDate?: string | null;
+  location?: BilingualText;
   isStory: boolean;
 }
 

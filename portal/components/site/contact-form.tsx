@@ -1,11 +1,11 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import { type FormEvent, useState } from "react";
 
 import { pick, type SiteData } from "@/modules/site/types";
 
 import { callApi, problemOf, problemText, type Problem } from "./api";
+import { ArrowRight } from "./icons";
 
 /** The short form on the contact page. It registers a complaint like the full form does. */
 export function ContactForm({

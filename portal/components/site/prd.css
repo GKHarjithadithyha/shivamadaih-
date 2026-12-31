@@ -9,16 +9,9 @@
   width: fit-content;
   margin-top: 18px;
 }
-.switch button {
-  border-radius: 50px;
-  padding: 7px 14px;
-  min-height: 44px;
-}
 button,
 summary,
-.link,
-.hamb,
-.switch button {
+.link {
   min-height: 44px;
   min-width: 44px;
 }
@@ -38,16 +31,6 @@ select {
 }
 textarea {
   min-height: 130px;
-}
-nav .drop {
-  top: 48px;
-  min-width: 260px;
-}
-nav .drop a {
-  padding: 7px 0;
-}
-header .switch {
-  flex-shrink: 0;
 }
 main h1,
 main h2,
@@ -92,7 +75,7 @@ footer a {
   display: block;
   width: 64px;
   height: 4px;
-  background: linear-gradient(90deg, #138808 50%, #f93 50%);
+  background: linear-gradient(90deg, var(--green) 50%, var(--saffron) 50%);
   margin-bottom: 18px;
 }
 .portfolio,
@@ -126,7 +109,7 @@ footer a {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #08670a;
+  color: var(--green);
   font-weight: 600;
   margin-top: 10px;
 }
@@ -139,7 +122,7 @@ footer a {
 .rich {
   white-space: pre-line;
   overflow-wrap: anywhere;
-  color: #3e495f;
+  color: var(--muted);
   line-height: 1.75;
 }
 .rich p,
@@ -158,7 +141,7 @@ footer a {
 }
 .toolbar.filters button[aria-pressed="true"] {
   color: white;
-  background: #126611;
+  background: var(--green);
 }
 .viewer.single {
   grid-template-columns: 1fr;
@@ -179,7 +162,7 @@ footer a {
   align-items: center;
   gap: 14px;
   padding: 18px;
-  border: 1px solid #cfd9e0;
+  border: 1px solid var(--line);
   border-radius: 13px;
   text-align: left;
   font-weight: 600;
@@ -187,12 +170,12 @@ footer a {
 .issueGrid button:hover,
 .office aside button.active,
 .picks button:hover {
-  background: #edf6ea;
-  color: #085709;
+  background: var(--sage);
+  color: var(--pine);
 }
 .issueGrid svg {
   flex-shrink: 0;
-  color: #137610;
+  color: var(--green);
 }
 .error {
   color: #982619;
@@ -213,11 +196,11 @@ footer a {
   top: 6px;
   width: 13px;
   height: 13px;
-  background: #147511;
+  background: var(--green);
   border-radius: 50%;
 }
 .timeline li:last-child {
-  background: #edf6ea;
+  background: var(--sage);
   padding: 12px;
 }
 .office {
@@ -281,16 +264,12 @@ article,
 .office .toolbar > * {
   min-width: 0;
 }
-.legacynav {
-  display: none;
-}
 html:lang(kn) .intro h1 {
   font-size: clamp(2.8rem, 4.9vw, 5.7rem);
 }
 html:lang(kn) h1,
 html:lang(kn) h2,
-html:lang(kn) h3,
-html:lang(kn) .brand {
+html:lang(kn) h3 {
   letter-spacing: 0;
   line-height: 1.45;
 }
@@ -322,10 +301,6 @@ html:lang(kn) .brand {
   }
 }
 @media (max-width: 700px) {
-  .switch button {
-    padding: 4px 8px;
-    font-size: 0.8rem;
-  }
   .intro h1 {
     font-size: clamp(2.6rem, 12vw, 4.5rem);
   }
@@ -360,14 +335,6 @@ html:lang(kn) .brand {
   .savebar > * {
     width: 100%;
   }
-  .brand {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-  header > .wrap {
-    width: 96%;
-    gap: 4px;
-  }
   .office .box,
   .case .box {
     padding: 14px;
@@ -382,9 +349,6 @@ html:lang(kn) .brand {
   .sectionHead {
     gap: 2px;
     margin: 0 0 14px;
-  }
-  .switch {
-    gap: 0;
   }
   .picks {
     grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -405,29 +369,6 @@ html:lang(kn) .brand {
     padding-bottom: env(safe-area-inset-bottom);
   }
 }
-@media (max-width: 430px) {
-  header .brand span {
-    display: none;
-  }
-  .brand em {
-    font-size: 0.7rem;
-  }
-  .brand {
-    font-size: 0.88rem;
-  }
-  .hamb {
-    display: grid;
-    place-items: center;
-  }
-}
-@media (max-width: 359px) {
-  .brand em {
-    display: none;
-  }
-  header .switch button {
-    padding: 3px 6px;
-  }
-}
 .intro h1 {
   font-size: clamp(3rem, 5.6vw, 7rem);
   letter-spacing: -0.045em;
@@ -436,7 +377,7 @@ html:lang(kn) .brand {
   content: "";
   display: block;
   width: 105px;
-  background: linear-gradient(90deg, #138808 42%, #ff9933 42%);
+  background: linear-gradient(90deg, var(--green) 42%, var(--saffron) 42%);
   height: 4px;
   margin: 0 0 25px;
 }
@@ -489,122 +430,6 @@ html:has(dialog[open]) {
   overflow-wrap: anywhere;
 }
 /* Icons and the book button belong to the phone menu only. */
-.menuIcon,
-.menuBook {
-  display: none;
-}
-@media (max-width: 1270px) {
-  header {
-    padding-top: env(safe-area-inset-top);
-  }
-  header > .wrap {
-    position: relative;
-    padding-inline: env(safe-area-inset-left) env(safe-area-inset-right);
-  }
-  header #main-nav {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 2px;
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    left: auto;
-    width: 220px;
-    max-height: calc(100dvh - 92px - env(safe-area-inset-top));
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 6px;
-    background: white;
-    border: 1px solid #e7e9f0;
-    border-radius: 12px;
-    box-shadow: 0 12px 28px #17255426;
-    font-size: 14px;
-    font-weight: 500;
-    transform-origin: top right;
-    opacity: 0;
-    visibility: hidden;
-    transform: translateY(-6px) scale(0.97);
-    transition:
-      opacity 180ms ease,
-      transform 180ms ease,
-      visibility 180ms;
-  }
-  header #main-nav.open {
-    opacity: 1;
-    visibility: visible;
-    transform: none;
-  }
-  header #main-nav a,
-  header #main-nav button {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    width: 100%;
-    min-height: 44px;
-    padding: 8px 10px;
-    border-radius: 8px;
-    box-shadow: none;
-    color: var(--navy);
-    text-align: left;
-  }
-  header #main-nav a[aria-current],
-  header #main-nav button.selected,
-  header #main-nav button[aria-expanded="true"] {
-    background: #ecf5ea;
-    color: #096c08;
-  }
-  header #main-nav svg {
-    flex: none;
-  }
-  header #main-nav .menuIcon {
-    display: block;
-  }
-  header #main-nav button svg:last-child {
-    margin-left: auto;
-    transition: transform 180ms ease;
-  }
-  header #main-nav button[aria-expanded="true"] svg:last-child {
-    transform: rotate(180deg);
-  }
-  header #main-nav .drop {
-    position: static;
-    gap: 0;
-    min-width: 0;
-    margin: 2px 0 2px 18px;
-    padding: 0 0 0 8px;
-    border-left: 2px solid #c6d8ca;
-    border-radius: 0;
-    box-shadow: none;
-  }
-  header #main-nav .menuBook {
-    display: block;
-    margin-top: 4px;
-    padding-top: 8px;
-    border-top: 1px solid #e6eae9;
-  }
-  header #main-nav .menuBook a {
-    justify-content: center;
-    gap: 8px;
-    background: #0f5132;
-    color: white;
-    font-size: 13px;
-    font-weight: 600;
-    text-align: center;
-  }
-  html:has(nav.open) {
-    overflow: hidden;
-  }
-  header .hamb {
-    display: grid;
-    place-items: center;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  header #main-nav {
-    transition: none !important;
-  }
-}
 @media (pointer: coarse) {
   a,
   button,
@@ -685,9 +510,6 @@ html:has(dialog[open]) {
     height: min(95vw, 58svh);
     width: 132%;
     left: -32%;
-  }
-  .switch button {
-    min-width: 50px;
   }
   .post span,
   .post strong,
@@ -833,12 +655,6 @@ html:has(dialog[open]) {
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
-  header > .wrap {
-    min-height: 56px;
-  }
-  header #main-nav {
-    max-height: calc(100dvh - 70px - env(safe-area-inset-top));
-  }
   .intro {
     padding: 22px 0;
   }
@@ -873,32 +689,7 @@ html:has(dialog[open]) {
     grid-column: 3;
   }
 }
-@media (max-width: 1050px) and (max-height: 480px) {
-  header:has(+ main :is(input, textarea, select):focus) {
-    position: static;
-  }
-}
 /* Another page is on its way and takes longer than a moment. */
-body:has(.pending) header::after {
-  content: "";
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 3px;
-  background: var(--saffron);
-  transform: scaleX(0.9);
-  transform-origin: left;
-  animation: pending 6s 0.15s cubic-bezier(0.1, 0.7, 0.3, 1) backwards;
-}
-@keyframes pending {
-  from {
-    transform: scaleX(0);
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  body:has(.pending) header::after {
-    animation: none;
-  }
-}
 @media (prefers-reduced-motion: reduce) {
   * {
     scroll-behavior: auto !important;
@@ -949,29 +740,6 @@ body:has(.pending) header::after {
 }
 .mast .intro .outlineBtn {
   background: white;
-}
-header nav > a.officeEntry:last-child {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  border: 1px solid #c6d8ca;
-  background: #f1f8ee;
-  color: #105b1a;
-  padding: 10px 14px;
-  white-space: nowrap;
-  border-radius: 24px;
-}
-@media (min-width: 1271px) and (max-width: 1410px) {
-  header nav {
-    gap: 14px;
-    font-size: 0.87rem;
-  }
-}
-@media (max-width: 1270px) {
-  header nav.open > a.officeEntry:last-child {
-    margin-top: 10px;
-    border-radius: 9px;
-  }
 }
 @media (min-width: 701px) and (max-width: 1050px), (min-width: 701px) and (max-height: 520px) {
   .intro {
@@ -1144,7 +912,7 @@ html:lang(kn) .mast .intro h1 {
   }
   .showcase {
     border: 1px solid var(--navy);
-    outline: 1px solid #c9cdda;
+    outline: 1px solid var(--line);
     outline-offset: 3px;
     background: white;
     padding: 12px 12px 6px;
@@ -1181,7 +949,7 @@ html:lang(kn) .mast .intro h1 {
     object-fit: contain;
   }
   .showcase .slide:focus-visible {
-    outline: 3px solid #172554;
+    outline: 3px solid var(--navy);
     outline-offset: -3px;
   }
   .slideCaption {
@@ -1205,16 +973,12 @@ html:lang(kn) .mast .intro h1 {
   .slideCaption .photoPlace {
     font-size: 0.78rem;
   }
-  .showcaseControls {
-    display: flex;
-    align-items: center;
-  }
   .showcaseProgress {
     flex: 1;
     height: 2px;
     margin-right: 8px;
     overflow: hidden;
-    background: #dfe2ea;
+    background: var(--line);
   }
   .showcaseProgress i {
     display: block;
@@ -1222,18 +986,11 @@ html:lang(kn) .mast .intro h1 {
     background: var(--navy);
     transition: transform 0.3s ease-out;
   }
-  .showcaseControls button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    color: var(--navy);
-  }
   .showcase p {
     margin: 0;
     padding-top: 10px;
-    border-top: 1px solid #e2e4ec;
-    color: #454e60;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
     font-size: 0.92rem;
     line-height: 1.65;
   }
@@ -1242,7 +999,7 @@ html:lang(kn) .mast .intro h1 {
     align-items: center;
     gap: 6px;
     min-height: 44px;
-    color: #075f08;
+    color: var(--green);
     font-size: 0.85rem;
     font-weight: 700;
     text-underline-offset: 4px;
@@ -1267,25 +1024,25 @@ html:lang(kn) .mast .intro h1 {
 /* Public events: the same spread as an evening programme, on navy. */
 @media (max-width: 700px) {
   .showcase.night {
-    border-color: #172554;
-    outline-color: #d9a441;
-    background: #172554;
+    border-color: var(--navy);
+    outline-color: var(--brass);
+    background: var(--navy);
   }
   .night h2 {
     text-align: center;
     color: white;
-    border-bottom-color: #d9a441;
+    border-bottom-color: var(--brass);
   }
   .showcase.night .slide {
     aspect-ratio: 4 / 3;
-    background: #0d1736;
+    background: var(--navy);
   }
   .showcase.night .slide:focus-visible {
     outline-color: white;
   }
   .night .slideCaption {
     background: #fbf7ee;
-    border-top-color: #d9a441;
+    border-top-color: var(--brass);
   }
   .night .showcaseProgress {
     background: #ffffff38;
@@ -1293,12 +1050,9 @@ html:lang(kn) .mast .intro h1 {
   .night .showcaseProgress i {
     background: #e8b65a;
   }
-  .night .showcaseControls button {
-    color: white;
-  }
   .showcase.night p {
     border-top-color: #ffffff2e;
-    color: #dfe3f1;
+    color: #e3eee7;
     text-align: center;
   }
   .showcase.night .link {
@@ -1315,7 +1069,7 @@ html:lang(kn) .mast .intro h1 {
 /* Upcoming projects: the same frame as a plan sheet. */
 @media (max-width: 700px) {
   .showcase.plan {
-    outline-color: #d9a441;
+    outline-color: var(--brass);
     background: #fbf7ee;
   }
   .showcase p.projectEmpty {
@@ -1333,7 +1087,7 @@ html:lang(kn) .mast .intro h1 {
   border: 1px solid #eadfca;
   border-radius: 18px;
   background: #fbf7ee;
-  color: #454e60;
+  color: var(--muted);
 }
 .soudha {
   position: absolute;
@@ -1352,7 +1106,7 @@ html:lang(kn) .mast .intro h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #0f5132;
+  color: var(--green);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -1361,7 +1115,7 @@ html:lang(kn) .mast .intro h1 {
   content: "";
   width: 20px;
   height: 2px;
-  background: #d9a441;
+  background: var(--brass);
 }
 .citizen h2 {
   max-width: 14ch;
@@ -1399,7 +1153,7 @@ html:lang(kn) .mast .intro h1 {
   transform: scale(0.98);
 }
 .serviceCard:focus-visible {
-  outline: 3px solid #d9a441;
+  outline: 3px solid var(--brass);
   outline-offset: 2px;
 }
 .serviceCard strong {
@@ -1434,7 +1188,7 @@ html:lang(kn) .mast .intro h1 {
 }
 .serviceCard.raise {
   padding-block: 18px;
-  background: #0f4a2c;
+  background: var(--green);
   color: white;
 }
 /* Two thin rings in the corner of the green card. */
@@ -1462,59 +1216,19 @@ html:lang(kn) .mast .intro h1 {
 }
 .raise .serviceArrow {
   background: #f2c772;
-  color: #0f4a2c;
+  color: var(--green);
 }
 .serviceCard.track {
-  border: 1.5px solid #0f4a2c;
+  border: 1.5px solid var(--green);
   background: white;
   color: var(--navy);
 }
 .track .serviceIcon {
-  background: #e8f1ea;
-  color: #0f4a2c;
+  background: var(--sage);
+  color: var(--green);
 }
 .track .serviceArrow {
-  color: #0f4a2c;
-}
-.serviceSteps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 14px 0 0;
-  padding: 12px 0 0;
-  border-top: 1px solid #eadfca;
-  list-style: none;
-  color: var(--navy);
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-align: center;
-}
-.serviceSteps li {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 5px;
-  line-height: 1.35;
-}
-.serviceSteps li span {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid #d9c9a3;
-  border-radius: 50%;
-  background: white;
-  color: #0f4a2c;
-}
-/* The arrow between one step and the next. */
-.serviceSteps li + li::before {
-  content: "→";
-  position: absolute;
-  top: 5px;
-  left: -8px;
-  width: 16px;
-  color: #a8852f;
-  font-weight: 400;
+  color: var(--green);
 }
 @media (min-width: 701px) {
   .citizen {
@@ -1557,7 +1271,7 @@ html:lang(kn) .mast .intro h1 {
 .closing p {
   max-width: 40ch;
   margin: 0 0 16px;
-  color: #c9d0e8;
+  color: #d0dfd1;
   font-size: 0.95rem;
   line-height: 1.6;
 }
@@ -1584,7 +1298,7 @@ html:lang(kn) .mast .intro h1 {
   color: var(--navy);
 }
 .closing :is(a):focus-visible {
-  outline: 3px solid #ff9933;
+  outline: 3px solid var(--saffron);
   outline-offset: 3px;
 }
 footer.siteFooter {
@@ -1616,7 +1330,7 @@ footer.siteFooter {
   display: flex;
   flex-wrap: wrap;
   column-gap: 16px;
-  color: #c9d0e8;
+  color: #d0dfd1;
   font-style: normal;
   line-height: 1.5;
 }
@@ -1638,7 +1352,7 @@ footer.siteFooter {
 .footerCredit {
   border-top: 1px solid #ffffff26;
   padding-top: 6px;
-  color: #c9d0e8;
+  color: #d0dfd1;
   font-size: 13px;
 }
 .footerCredit p {
@@ -1654,10 +1368,98 @@ footer.siteFooter {
 .siteFooter .footerCredit a {
   color: #ffda8d;
 }
-.siteFooter .footerCredit p:last-child a {
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+/* Maker's signature: mark, divider, two lines of text. */
+.siteFooter .footerCredit .madeBy {
+  gap: 21px;
+  min-height: 44px;
+  margin-block: 6px;
+  text-decoration: none;
+}
+/* No heavier than the print rule in home.css, which has to win on paper. */
+.footerCredit a.madeBy {
+  color: #f2eddf;
+}
+.siteFooter .madeBy:focus-visible {
+  box-shadow: none;
+}
+.madeBy img {
+  width: auto;
+  height: 36.7px;
+}
+.madeBy > span {
+  position: relative;
+  display: grid;
+  gap: 2.3px;
+}
+.madeBy span span {
+  font-size: 9.9px;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  opacity: 0.8;
+}
+.madeBy strong {
+  /* Michroma is very wide: 9.9px fills the line above. */
+  font:
+    400 9.9px/16.5px var(--font-credit),
+    Arial,
+    sans-serif;
+  /* The font has one weight: this takes it towards the logo's. More would close the small letters. */
+  -webkit-text-stroke: 0.02em;
+  white-space: nowrap;
+}
+@media (min-resolution: 2dppx) {
+  .madeBy strong {
+    -webkit-text-stroke-width: 0.04em;
+  }
+}
+.madeBy:is(:hover, :focus-visible) strong {
+  color: white;
+}
+/* The divider sinks to its foot, then runs on from there as a stroke under the name. */
+.madeBy > span::before,
+.madeBy > span::after {
+  position: absolute;
+  left: -11px;
+  background: currentcolor;
+  content: "";
+}
+.madeBy > span::before {
+  inset-block: 3px;
+  width: 1px;
+  opacity: 0.5;
+  transform-origin: bottom;
+}
+.madeBy > span::after {
+  bottom: -3px;
+  width: 30px;
+  height: 1px;
+  background: #c4d1dc;
+  transform: translateX(0) scaleX(0);
+  transform-origin: left;
+}
+.madeBy:is(:hover, :focus-visible) > span::before {
+  transform: translateY(6px) scaleY(0);
+}
+.madeBy:is(:hover, :focus-visible) > span::after {
+  transform: translateX(11px) scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .madeBy strong {
+    transition: color 0.35s ease;
+  }
+  /* The part that moves second waits for the first, in both directions. */
+  .madeBy > span::before {
+    transition: transform 0.24s ease-out 0.2s;
+  }
+  .madeBy > span::after {
+    transition: transform 0.24s ease-in;
+  }
+  .madeBy:is(:hover, :focus-visible) > span::before {
+    transition: transform 0.24s ease-in;
+  }
+  .madeBy:is(:hover, :focus-visible) > span::after {
+    transition: transform 0.32s ease-out 0.2s;
+  }
 }
 @media (min-width: 701px) {
   .closing {
@@ -1669,6 +1471,7 @@ footer.siteFooter {
   .footerCredit {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
   }
 }
@@ -1702,7 +1505,7 @@ footer.siteFooter {
 }
 .bioRole {
   margin: 6px 0 18px;
-  color: #0f5132;
+  color: var(--green);
   font-size: 0.9rem;
   font-weight: 700;
   line-height: 1.6;
@@ -1728,7 +1531,7 @@ footer.siteFooter {
   text-wrap: balance;
 }
 .bio .rich {
-  color: #33405c;
+  color: var(--muted);
   font-size: 1rem;
   line-height: 1.75;
 }
@@ -1761,7 +1564,7 @@ footer.siteFooter {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #b08a2e;
+  background: var(--brass);
 }
 .journey li:not(:last-child)::after {
   content: "";
@@ -1780,7 +1583,7 @@ footer.siteFooter {
   font-size: 1rem;
 }
 .journey span {
-  color: #4a5470;
+  color: var(--muted);
   font-size: 0.92rem;
 }
 .bio section.bioWork {
@@ -1793,7 +1596,7 @@ footer.siteFooter {
   gap: 12px;
   min-height: 48px;
   border-bottom: 1px solid #e8ddc4;
-  color: #0f5132;
+  color: var(--green);
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.5;
@@ -1850,31 +1653,10 @@ footer.siteFooter {
   aspect-ratio: 4 / 3;
   min-width: 0;
 }
-.photoControls {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-  margin: -51px 0 10px;
-}
-.photoControls button {
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 9px;
-  border-radius: 50%;
-  border: 1px solid #bad3bb;
-  background: white;
-  color: #096c08;
-  font-size: 14px;
-}
-.photoControls button:hover {
-  background: #eef8ee;
-}
 :is(.photoStrip, .work-grid) button:focus-visible {
   outline: 3px solid white;
   outline-offset: -6px;
-  box-shadow: 0 0 0 3px #172554;
+  box-shadow: 0 0 0 3px var(--navy);
 }
 .work-grid button,
 .placeTile {
@@ -1907,26 +1689,16 @@ footer.siteFooter {
     flex-basis: 40%;
   }
 }
-@media (max-width: 700px) {
-  .photoControls {
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-}
 @media (max-width: 600px) {
   .photoStrip button {
     flex-basis: 82%;
   }
 }
 
-.photoControls button,
 .viewerTools button,
 .filters button {
   min-width: 44px;
   min-height: 44px;
-}
-.photoControls {
-  margin-top: -51px;
 }
 .case input,
 .case textarea,
@@ -1935,31 +1707,29 @@ footer.siteFooter {
   scroll-margin-block: 120px;
 }
 .case .timeline li:first-child {
-  border-inline-start: 3px solid #138808;
+  border-inline-start: 3px solid var(--green);
   padding-inline-start: 12px;
 }
 
 /* Public UI review — keep the existing section layout and theme. */
-header .brand,
-nav a,
 .contactBlock a {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
 }
 :where(header, main, footer) :is(button, a, summary, input, select, textarea):focus-visible {
-  outline: 3px solid #172554;
+  outline: 3px solid var(--navy);
   outline-offset: 3px;
   box-shadow: 0 0 0 3px white;
 }
 :is(.photoStrip, .work-grid) button:focus-visible {
   outline: 3px solid white;
   outline-offset: -6px;
-  box-shadow: 0 0 0 3px #172554;
+  box-shadow: 0 0 0 3px var(--navy);
 }
 :is(.mast, footer, dialog) :is(a, button):focus-visible {
-  outline-color: #ff9933;
-  box-shadow: 0 0 0 3px #172554;
+  outline-color: var(--saffron);
+  box-shadow: 0 0 0 3px var(--navy);
 }
 .work-grid button,
 .cards button:has(img.thumb) {
@@ -1973,11 +1743,6 @@ img:is(.thumb, .cover):not([src]) {
   background: linear-gradient(transparent, rgba(9, 22, 45, 0.8) 60%, rgba(9, 22, 45, 0.94));
   font-weight: 600;
   padding: 42px 14px 13px;
-}
-.photoControls button {
-  border-radius: 50%;
-  background: white;
-  border-color: #bad3bb;
 }
 .sectionHead .link {
   white-space: nowrap;
@@ -2004,10 +1769,6 @@ main :is(.rich, .empty, .timeline) {
   .sectionHead .link {
     margin-left: auto;
   }
-  .photoControls {
-    gap: 10px;
-    margin-bottom: 14px;
-  }
   .case .box {
     padding-bottom: max(20px, env(safe-area-inset-bottom));
   }
@@ -2022,69 +1783,6 @@ main :is(.rich, .empty, .timeline) {
   :root {
     scroll-padding-top: calc(80px + env(safe-area-inset-top));
   }
-  header .stripe,
-  header .brand > :not(div),
-  header .brand em {
-    display: none;
-  }
-  header {
-    background: white;
-    border-bottom: 1px solid #e7e9f0;
-  }
-  header > .wrap {
-    width: min(91%, 600px);
-    min-height: 64px;
-    gap: 10px;
-  }
-  header .brand,
-  html:lang(kn) header .brand {
-    margin-right: auto;
-    color: var(--navy);
-    font:
-      700 1.2rem/1.45 Georgia,
-      var(--font-kn-serif),
-      serif;
-    letter-spacing: 0;
-    text-transform: none;
-    white-space: nowrap;
-  }
-  header .switch {
-    margin: 0;
-    padding: 0;
-    background: none;
-  }
-  header .switch button {
-    min-width: 0;
-    padding: 0 8px;
-    border-radius: 0;
-    background: none;
-    color: #5b6275;
-    font-size: 0.85rem;
-    font-weight: 500;
-  }
-  header .switch button + button {
-    border-left: 1px solid #c9cdda;
-  }
-  header .switch button.chosen {
-    border-color: #c9cdda;
-    background: none;
-    color: var(--navy);
-    font-weight: 700;
-    text-decoration: underline 2px;
-    text-underline-offset: 6px;
-  }
-  header .hamb {
-    margin-right: -10px;
-    border: 0;
-    background: none;
-    color: var(--navy);
-  }
-}
-@media (max-width: 359px) {
-  header .brand,
-  html:lang(kn) header .brand {
-    font-size: 1rem;
-  }
 }
 
 /* Editorial gallery pages: the home section's heading and rule over an even grid. */
@@ -2092,14 +1790,61 @@ main :is(.rich, .empty, .timeline) {
   padding-top: 36px;
   padding-bottom: 56px;
 }
+/* Each category takes its colours from its homepage section: `--cat` is its ink on a light page. */
+[data-category] {
+  --cat: var(--navy);
+  --cat-tint: var(--sage);
+}
+[data-category="works"] {
+  --cat: var(--gold);
+  --cat-tint: #f6ede1;
+}
+[data-category="inaugurations"] {
+  --cat: var(--pine);
+}
+[data-category="meetings"] {
+  --cat: var(--green);
+}
+/* As on the homepage, the heading of Completed Works is navy and only its accent is warm. */
+[data-category="works"] .editorialHead {
+  --cat: var(--navy);
+  --cat-count: var(--gold);
+}
+/* The heading band of Functions & Inaugurations is the homepage's dark green panel. */
+[data-category="inaugurations"] .editorialHead {
+  --cat: #fffefa;
+  --cat-tint: #103a2c;
+  --cat-copy: #e3eee7;
+  --cat-count: #f3c99c;
+}
+.albumTitle {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 24px;
+  width: 100%;
+}
+.albumTitle .photoCount {
+  flex: none;
+  color: var(--cat-count, var(--cat, var(--muted)));
+  font-size: 0.88rem;
+  white-space: nowrap;
+}
+.editorialHead .photoCount b {
+  font:
+    400 1em/1 Georgia,
+    serif;
+  font-size: clamp(2.2rem, 5vw, 3.6rem);
+}
 .editorialHead {
-  margin-bottom: 20px;
+  margin-bottom: 36px;
+  padding: clamp(20px, 3.4vw, 44px);
+  border-radius: 4px;
+  background: var(--cat-tint);
 }
 .inner .editorialHead h1 {
   margin: 0;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--navy);
-  color: var(--navy);
+  color: var(--cat);
   font:
     700 clamp(1.6rem, 6vw, 2.4rem)/1.35 Georgia,
     var(--font-kn-serif),
@@ -2112,32 +1857,345 @@ main :is(.rich, .empty, .timeline) {
 .editorialHead p {
   max-width: 68ch;
   margin: 12px 0 0;
-  color: #454e60;
+  color: var(--cat-copy, var(--muted));
   line-height: 1.65;
 }
+/*
+ * Rows of equal height: every tile grows in step with its photograph's proportions, so nothing is
+ * cropped and the order is kept. The spacer stops the last row from stretching.
+ */
 .editorialGrid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  --row: clamp(150px, 19vw, 250px);
+  display: flex;
+  flex-wrap: wrap;
   gap: 12px;
 }
-.editorialGrid button {
-  aspect-ratio: 1;
-  overflow: hidden;
-  border-radius: 6px;
-  background: #eef0f4;
+.editorialGrid::after {
+  flex: 999 0 0;
+  content: "";
 }
-.editorialGridLandscape button {
-  aspect-ratio: 4 / 3;
+.editorialGrid button {
+  flex: var(--ratio) 1 calc(var(--ratio) * var(--row));
+  min-width: 0;
+  aspect-ratio: var(--ratio);
+  padding: 0;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--sage);
+}
+.mosaicRow,
+.mosaicStack {
+  display: contents;
+}
+@media (min-width: 701px) {
+  .mosaicRow,
+  .mosaicStack {
+    display: flex;
+    gap: 12px;
+  }
+  .mosaicRow {
+    flex: 0 0 100%;
+  }
+  .mosaicStack {
+    flex-direction: column;
+  }
+  .editorialGrid .mosaicRow > * {
+    flex: var(--ratio) 1 0;
+    min-width: 0;
+  }
+  .editorialGrid .mosaicStack > button {
+    flex: 1 1 auto;
+    width: 100%;
+  }
 }
 .editorialGrid img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  transition: transform 0.25s;
+  object-position: 50% 20%;
 }
-.editorialGrid button:focus-visible {
+:is(.editorialGrid button, .albumCover):focus-visible {
   outline: 3px solid var(--navy);
   outline-offset: 2px;
+}
+dialog .editorialGrid button {
+  background: #ffffff14;
+}
+dialog .editorialGrid button:focus-visible {
+  outline-color: var(--saffron);
+}
+
+/* Gallery page: filters as quiet tabs over album covers. */
+.inner:has(> .albumGrid) > h1 {
+  font-family: Georgia, var(--font-kn-serif), serif;
+}
+.galleryFilters {
+  display: flex;
+  gap: 0 26px;
+  border-bottom: 1px solid var(--line);
+}
+.galleryFilters button,
+.galleryFilters button:hover {
+  min-height: 46px;
+  margin-bottom: -1px;
+  padding: 8px 0;
+  border: 0;
+  border-bottom: 3px solid transparent;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.galleryFilters button:hover {
+  border-color: #d9b98c;
+  color: var(--navy);
+}
+.galleryFilters button[aria-pressed="true"] {
+  border-color: var(--cat, var(--saffron));
+  color: var(--navy);
+}
+.albumGrid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 36px 28px;
+}
+.albumGrid:has(> :nth-child(2):last-child) {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.albumCard {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.albumCover {
+  /* Not positioned: the ::after below then covers the whole card, so its title opens it too. */
+  display: grid;
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  padding: 0;
+}
+.albumCover::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+}
+/* One rectangle, ruled into two or three photographs; each category divides it its own way. */
+.albumFrames {
+  display: grid;
+  gap: 6px;
+}
+.albumFrames > span {
+  position: relative;
+  overflow: hidden;
+  background: var(--sage);
+}
+.albumFrames img {
+  object-fit: cover;
+  object-position: 50% 35%;
+}
+/* Works and any other album: the view on the left, details in a column on the right. */
+.albumFrames:not([data-photos="1"]) {
+  grid-template-columns: 2fr 1fr;
+}
+.albumFrames[data-photos="3"] {
+  grid-template-rows: 1fr 1fr;
+}
+.albumFrames[data-photos="3"] > :first-child {
+  grid-row: 1 / -1;
+}
+/* Inaugurations: the occasion across the top, two photographs below it. */
+[data-category="inaugurations"] .albumFrames[data-photos="3"] {
+  grid-template: 1.7fr 1fr / 1fr 1fr;
+}
+[data-category="inaugurations"] .albumFrames[data-photos="3"] > :first-child {
+  grid-area: 1 / 1 / auto / -1;
+}
+[data-category="inaugurations"] .albumFrames > :first-child img {
+  object-position: 50% 62%;
+}
+/* Meetings: the column on the left, the gathering on the right. */
+[data-category="meetings"] .albumFrames[data-photos="3"] {
+  grid-template-columns: 1fr 2fr;
+}
+[data-category="meetings"] .albumFrames[data-photos="3"] > :first-child {
+  grid-column: 2;
+}
+/* Pointed at, each photograph is mounted: a fine white border draws in from its edges. */
+.albumFrames > span::after {
+  position: absolute;
+  inset: 0;
+  border: 1px solid #fff;
+  content: "";
+  opacity: 0;
+}
+.editorial .albumCard small {
+  display: none;
+}
+.albumCard small {
+  margin-top: 14px;
+  color: var(--cat);
+}
+/* Pointed at, the title takes the category's ink and an underline. */
+.albumCard h3 {
+  width: 100%;
+  margin: 18px 0 0;
+  color: var(--navy);
+  font:
+    400 1.5rem/1.35 Georgia,
+    var(--font-kn-serif),
+    serif;
+}
+/* Out of the flow, so the line moves nothing; the title must not take the pointer off the cover. */
+.albumCard h3 span {
+  position: relative;
+  display: inline-block;
+  pointer-events: none;
+}
+.albumCard h3 span::after {
+  position: absolute;
+  inset: auto 0 -5px;
+  height: 2px;
+  background: var(--cat);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+}
+.albumCard p {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+.albumFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 16px;
+}
+.albumFacts span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.albumFacts svg {
+  flex: none;
+}
+/* The first of three or more leads the page, as tall as the two beside it. */
+.albumCard:first-child:nth-last-child(n + 3) {
+  grid-area: span 2 / span 2;
+}
+.albumCard:first-child:nth-last-child(n + 3) .albumCover {
+  flex: 1;
+  aspect-ratio: auto;
+}
+.albumCard:first-child:nth-last-child(n + 3) h3 {
+  font-size: 2rem;
+  /* The height of a 1.5rem title, so the covers beside it end on the same line. */
+  line-height: 2.025rem;
+}
+.albumCard:only-child {
+  grid-column: 1 / -1;
+}
+.albumCard:only-child .albumCover {
+  aspect-ratio: 21 / 9;
+}
+
+/*
+ * Pointing at a photograph leaves it untouched and quiets the ones around it; its place, when
+ * recorded, fades in.
+ */
+@media (hover: hover) {
+  .editorialGrid .photoPlace {
+    opacity: 0;
+  }
+  .editorialGrid button:is(:hover, :focus-visible) .photoPlace {
+    opacity: 1;
+  }
+  .editorialGrid:has(button:hover) button:not(:hover) img {
+    opacity: 0.62;
+    filter: saturate(0.55);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .editorialGrid :is(img, .photoPlace) {
+    transition:
+      opacity 0.45s ease,
+      filter 0.45s ease;
+  }
+  .albumCard h3 {
+    transition: color 0.4s ease;
+  }
+  .albumCard h3 span,
+  .albumCard h3 span::after {
+    transition: transform 0.6s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .albumFrames > span::after {
+    transition:
+      inset 0.6s cubic-bezier(0.2, 0.7, 0.2, 1),
+      opacity 0.4s ease;
+  }
+  .albumFrames img {
+    transition: transform 0.9s cubic-bezier(0.2, 0.7, 0.2, 1);
+  }
+  .albumCover:focus-visible img {
+    transform: scale(1.02);
+  }
+  .albumCard:has(.albumCover:is(:focus-visible, :active)) h3 span {
+    transform: translateX(6px);
+  }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .albumCard:has(.albumCover:hover) h3 span {
+    transform: translateX(6px);
+  }
+  .albumCover:hover img {
+    transform: scale(1.02);
+  }
+}
+.albumCover:focus-visible .albumFrames > span::after {
+  inset: 10px;
+  opacity: 1;
+}
+.albumCard:has(.albumCover:is(:focus-visible, :active)) h3 {
+  color: var(--cat);
+}
+.albumCard:has(.albumCover:is(:focus-visible, :active)) h3 span::after {
+  transform: none;
+}
+@media (hover: hover) {
+  .albumCover:hover .albumFrames > span::after {
+    inset: 10px;
+    opacity: 1;
+  }
+  .albumCard:has(.albumCover:hover) h3 {
+    color: var(--cat);
+  }
+  .albumCard:has(.albumCover:hover) h3 span::after {
+    transform: none;
+  }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    :is(.editorialGrid button, .albumCard) {
+      animation: photoEnter linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 45%;
+    }
+    :is(.editorialGrid button, .albumCard):nth-child(3n + 2) {
+      animation-range: entry 10% entry 60%;
+    }
+    :is(.editorialGrid button, .albumCard):nth-child(3n) {
+      animation-range: entry 20% entry 75%;
+    }
+    @keyframes photoEnter {
+      from {
+        opacity: 0.15;
+        transform: translateY(20px);
+      }
+    }
+  }
 }
 .btn.editorialMore {
   display: flex;
@@ -2145,14 +2203,16 @@ main :is(.rich, .empty, .timeline) {
   min-height: 46px;
   margin: 24px auto 0;
 }
-@media (hover: hover) {
-  .editorialGrid button:hover img {
-    transform: scale(1.04);
-  }
-}
 @media (max-width: 950px) {
-  .editorialGrid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+  .albumGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .albumCard:first-child:nth-last-child(n + 3) {
+    grid-area: auto / 1 / auto / -1;
+  }
+  .albumCard:first-child:nth-last-child(n + 3) .albumCover {
+    flex: none;
+    aspect-ratio: 16 / 9;
   }
 }
 @media (max-width: 700px) {
@@ -2160,9 +2220,36 @@ main :is(.rich, .empty, .timeline) {
     padding-top: 22px;
     padding-bottom: 40px;
   }
+  /* Two landscape photographs, or one with a portrait, fit side by side. */
   .editorialGrid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    --row: 31vw;
     gap: 8px;
+  }
+  .editorialGrid .photoPlace {
+    padding: 28px 8px 8px;
+    font-size: 0.75rem;
+  }
+  .galleryFilters {
+    display: flex;
+    gap: 0 20px;
+  }
+  .editorialHead {
+    margin-bottom: 26px;
+  }
+  .editorialHead .albumTitle {
+    flex-wrap: wrap;
+  }
+  .albumGrid,
+  .albumGrid:has(> :nth-child(2):last-child) {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 28px;
+  }
+  .albumCard:first-child:nth-last-child(n + 3) h3 {
+    font-size: 1.5rem;
+  }
+  .albumCard .albumCover,
+  .albumCard:is(:only-child, :first-child:nth-last-child(n + 3)) .albumCover {
+    aspect-ratio: 4 / 3;
   }
 }
 
@@ -2172,18 +2259,18 @@ main :is(.rich, .empty, .timeline) {
  * phones the frame is the one above; wider screens get the same frame, at the width of the content.
  */
 .showcase.live {
-  --live-ink: #454e60;
+  --live-ink: var(--muted);
   --live-strong: var(--navy);
-  --live-rule: #e2e4ec;
-  --live-link: #075f08;
+  --live-rule: var(--line);
+  --live-link: var(--green);
   --live-slide: #f3f1ec;
 }
 .showcase.live.night {
-  --live-ink: #dfe3f1;
+  --live-ink: #e3eee7;
   --live-strong: #fff;
   --live-rule: #ffffff2e;
   --live-link: #f2c772;
-  --live-slide: #0d1736;
+  --live-slide: var(--navy);
 }
 .showcase.live.plan {
   --live-rule: #eadfca;
@@ -2222,7 +2309,7 @@ main :is(.rich, .empty, .timeline) {
   max-width: 88%;
   padding: 8px 12px;
   background: #fbf7ee;
-  border-top: 2px solid #d9a441;
+  border-top: 2px solid var(--brass);
   color: var(--navy);
   text-align: left;
 }
@@ -2232,10 +2319,6 @@ main :is(.rich, .empty, .timeline) {
     700 0.95rem/1.4 Georgia,
     var(--font-kn-serif),
     serif;
-}
-.showcase.live .showcaseControls {
-  display: flex;
-  align-items: center;
 }
 .showcase.live .showcaseProgress {
   flex: 1;
@@ -2249,13 +2332,6 @@ main :is(.rich, .empty, .timeline) {
   height: 100%;
   background: var(--live-link);
   transition: transform 0.3s ease-out;
-}
-.showcase.live .showcaseControls button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--live-strong);
 }
 /* Both texts share one cell, so the cell is as tall as the taller one and the other stays hidden. */
 .slideInfo {
@@ -2316,10 +2392,10 @@ main :is(.rich, .empty, .timeline) {
   flex-shrink: 0;
   align-self: center;
   padding: 0 8px;
-  border: 1px solid #d9a441;
+  border: 1px solid var(--brass);
   border-radius: 999px;
   background: #fff8e6;
-  color: #6b4300;
+  color: var(--gold);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.4;
@@ -2334,7 +2410,7 @@ main :is(.rich, .empty, .timeline) {
 }
 .eventTags {
   margin: 0 0 12px;
-  color: #075f08;
+  color: var(--green);
   font-size: 0.85rem;
   font-weight: 700;
 }
@@ -2391,17 +2467,17 @@ main :is(.rich, .empty, .timeline) {
     margin-inline: auto;
     padding: 18px 18px 6px;
     border: 1px solid var(--navy);
-    outline: 1px solid #c9cdda;
+    outline: 1px solid var(--line);
     outline-offset: 3px;
     background: white;
   }
   .showcase.live.night {
-    border-color: #172554;
-    outline-color: #d9a441;
-    background: #172554;
+    border-color: var(--navy);
+    outline-color: var(--brass);
+    background: var(--navy);
   }
   .showcase.live.plan {
-    outline-color: #d9a441;
+    outline-color: var(--brass);
     background: #fbf7ee;
   }
   /* The section's own heading and its "View all" link are above the frame. */
@@ -2421,9 +2497,6 @@ main :is(.rich, .empty, .timeline) {
   }
   .showcase.live .showcaseTrack {
     grid-area: 1 / 1;
-  }
-  .showcase.live .showcaseControls {
-    grid-area: 2 / 1;
   }
   .showcase.live .slideInfo {
     grid-area: 1 / 2 / 4;
@@ -2490,8 +2563,8 @@ main :is(.rich, .empty, .timeline) {
   place-items: center;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #eef0f4;
-  color: #8a93a6;
+  background: var(--sage);
+  color: var(--muted);
 }
 .eventThumb img {
   object-fit: cover;
@@ -2516,7 +2589,7 @@ main :is(.rich, .empty, .timeline) {
   flex-direction: column;
   gap: 2px;
   margin: 4px 10px 12px;
-  color: #566074;
+  color: var(--muted);
   font-size: 0.78rem;
   line-height: 1.5;
 }
@@ -2532,9 +2605,6 @@ main :is(.rich, .empty, .timeline) {
 @media (hover: hover) {
   .eventCard:hover {
     border-color: var(--navy);
-  }
-  .eventCard:hover .eventThumb img {
-    transform: scale(1.04);
   }
 }
 .eventError {
@@ -2582,7 +2652,7 @@ main :is(.rich, .empty, .timeline) {
   width: 100%;
   overflow: hidden;
   border-radius: 8px;
-  background: #0d1736;
+  background: var(--navy);
 }
 .eventCover img {
   display: block;
@@ -2607,7 +2677,7 @@ main :is(.rich, .empty, .timeline) {
   flex-wrap: wrap;
   gap: 6px 18px;
   margin: 0 0 16px;
-  color: #454e60;
+  color: var(--muted);
   font-size: 0.95rem;
 }
 .eventWhen span {
@@ -2625,7 +2695,7 @@ main :is(.rich, .empty, .timeline) {
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 6px;
-  background: #eef0f4;
+  background: var(--sage);
 }
 .eventPhoto img {
   width: 100%;
@@ -2648,4 +2718,46 @@ main :is(.rich, .empty, .timeline) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
+}
+
+/* Internal pages keep their own responsive sizes and Kannada type. */
+.publicPage:lang(en),
+.siteFooter:not(.homeFooter):lang(en) {
+  font-family: var(--public-text);
+}
+
+.publicPage:lang(en) :is(h1, h2, h3, .eventTitle, .post strong, .journey strong),
+.siteFooter:not(.homeFooter):lang(en) .footerName {
+  font-family: var(--public-heading);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.publicPage:lang(en) :is(.serviceCard strong, .slideCaption strong, .photoCount b) {
+  font-family: var(--public-text);
+  font-weight: 600;
+}
+
+.publicPage :is(.btn, .link) {
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.publicPage .outlineBtn {
+  border-color: #b3baad;
+  background: #fffdf7;
+}
+
+.publicPage .outlineBtn:hover {
+  background: var(--sage);
+  color: var(--green);
+}
+
+.publicPage .link {
+  color: var(--green);
+  text-underline-offset: 0.2em;
+}
+
+.publicPage .link:hover {
+  color: var(--pine);
 }
