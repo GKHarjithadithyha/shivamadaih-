@@ -80,7 +80,15 @@ function PageLink({
 }
 
 /** Header, menu and footer. They stay in place while the page between them changes. */
-export function Portal({ loaded, children }: { loaded: SiteFrame; children: ReactNode }) {
+export function Portal({
+  loaded,
+  year,
+  children,
+}: {
+  loaded: SiteFrame;
+  year: string;
+  children: ReactNode;
+}) {
   const pathname = usePathname();
   const { page, kn, event } = locate(pathname);
   const home = pathname === "/" || pathname === "/kn" || pathname === "/auto";
@@ -260,7 +268,7 @@ export function Portal({ loaded, children }: { loaded: SiteFrame; children: Reac
         {children}
       </main>
       <footer className={home ? "siteFooter homeFooter" : "siteFooter"} inert={menu}>
-        <FooterContent site={site} page={page} kn={kn} />
+        <FooterContent site={site} page={page} kn={kn} year={year} />
       </footer>
     </SetFrame>
   );
@@ -271,10 +279,12 @@ const FooterContent = memo(function FooterContent({
   site,
   page,
   kn,
+  year,
 }: {
   site: SiteFrame;
   page: number;
   kn: boolean;
+  year: string;
 }) {
   const t = (en: string, knText: string) => (kn ? knText : en);
   const org = pick(site.name, kn);
@@ -306,7 +316,7 @@ const FooterContent = memo(function FooterContent({
         <p>
           {nav(PAGE.privacy)}
           <span>
-            © {new Date().getFullYear()} {org}
+            © {year} {org}
           </span>
         </p>
         <p>

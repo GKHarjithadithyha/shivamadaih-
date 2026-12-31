@@ -6,6 +6,7 @@ import {
   Rethink_Sans,
   Source_Sans_3,
 } from "next/font/google";
+import Script from "next/script";
 import type { ReactNode } from "react";
 
 import "@/components/site/style.css";
@@ -71,7 +72,9 @@ export default function SiteLayout({ children }: { children: ReactNode }) {
         .map((font) => font.variable)
         .join(" ")}
     >
-      <script dangerouslySetInnerHTML={{ __html: FORWARD_AUTH_LINK }} />
+      <Script id="forward-auth-link" strategy="beforeInteractive">
+        {FORWARD_AUTH_LINK}
+      </Script>
       {children}
     </SiteHtml>
   );
