@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight, FilePenLine, MapPin, SearchCheck } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 
@@ -11,6 +10,7 @@ import { pick, type SiteData } from "@/modules/site/types";
 
 import { GALLERIES } from "./editorial-gallery";
 import { HeroVideo } from "./hero-video";
+import { ArrowRight, CaseStatus, MapPin, Report } from "./icons";
 import { useLatest } from "./latest";
 import { PageSections } from "./sections";
 import { SiteLink } from "./site-link";
@@ -63,12 +63,12 @@ export function PageView({ page, loaded }: { page: number; loaded: SiteData }) {
                 className="homeButton homeButtonOutline"
                 href={`${pageHref(PAGE.complaints, kn)}#submit`}
               >
-                <FilePenLine size={18} aria-hidden />
+                <Report size={18} aria-hidden />
                 {(hero && pick(hero.secondaryLabel, kn)) || t("Raise a Complaint", "ದೂರು ಸಲ್ಲಿಸಿ")}
               </SiteLink>
             </div>
             <SiteLink className="homeTextLink" href={`${pageHref(PAGE.complaints, kn)}#track`}>
-              <SearchCheck size={18} aria-hidden />
+              <CaseStatus size={18} aria-hidden />
               {t("Track My Complaint", "ನನ್ನ ದೂರಿನ ಸ್ಥಿತಿ")}
             </SiteLink>
           </div>
@@ -89,7 +89,8 @@ export function PageView({ page, loaded }: { page: number; loaded: SiteData }) {
               <Image
                 src={leaders}
                 alt={t(`${org} with other leaders`, `ಇತರ ನಾಯಕರೊಂದಿಗೆ ${org}`)}
-                sizes="(max-width: 740px) 104px, 460px"
+                // Wider than it is shown on a desktop, so that the faces come from the full-size photo.
+                sizes="(max-width: 740px) 104px, 996px"
                 loading="eager"
               />
             </div>

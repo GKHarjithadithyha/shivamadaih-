@@ -1,18 +1,5 @@
 "use client";
 
-import {
-  BookOpen,
-  Briefcase,
-  ChevronDown,
-  Download,
-  House,
-  Landmark,
-  Menu,
-  MessageSquareText,
-  Phone,
-  UserRound,
-  X,
-} from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { memo, type ReactNode, useEffect, useEffectEvent, useLayoutEffect, useState } from "react";
@@ -20,6 +7,19 @@ import { memo, type ReactNode, useEffect, useEffectEvent, useLayoutEffect, useSt
 import { COLLECTION_PAGES, locate, PAGE, pageHref, pageName } from "@/modules/site/pages";
 import { pick, type SiteFrame, type SitePhoto } from "@/modules/site/types";
 
+import {
+  Book,
+  ChevronDown,
+  Close,
+  Download,
+  Emblem,
+  Home,
+  Menu,
+  Person,
+  Phone,
+  PublicWorks,
+  Report,
+} from "./icons";
 import { SetFrame } from "./latest";
 import { SiteLink } from "./site-link";
 import { SocialLinks } from "./social-links";
@@ -36,13 +36,7 @@ const FOOTER = [
 ];
 
 function Logo({ photo }: { photo: SitePhoto | null }) {
-  return photo ? (
-    <Image src={photo.url} alt="" width={52} height={52} unoptimized />
-  ) : (
-    <span>
-      <Landmark size={30} />
-    </span>
-  );
+  return photo ? <Image src={photo.url} alt="" width={52} height={52} unoptimized /> : <Emblem />;
 }
 
 /** A page by its name. `page` is the page that is open. */
@@ -175,11 +169,21 @@ export function Portal({ loaded, children }: { loaded: SiteFrame; children: Reac
       </a>
       <header className="siteHeader">
         <div className="island">
-          <SiteLink className="brand" href={pageHref(PAGE.home, kn)} onClick={close}>
+          <SiteLink
+            className="brand"
+            href={pageHref(PAGE.home, kn)}
+            onClick={(event) => {
+              close();
+              // On the home page itself: back to the top. A click for a new tab stays a link.
+              if (!home || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+              event.preventDefault();
+              window.scrollTo({ top: 0 });
+            }}
+          >
             <Logo photo={site.logo} />
             <div>
               {org}
-              <em>{t("Public service portal", "ಜನಸೇವಾ ತಾಣ")}</em>
+              <em>{t("Public Service Portal", "ಜನಸೇವಾ ತಾಣ")}</em>
             </div>
           </SiteLink>
           <nav
@@ -187,8 +191,8 @@ export function Portal({ loaded, children }: { loaded: SiteFrame; children: Reac
             aria-label={t("Main navigation", "ಮುಖ್ಯ ಮೆನು")}
             className={menu ? "open" : ""}
           >
-            {nav(PAGE.home, <House {...menuIcon} />)}
-            {nav(PAGE.about, <UserRound {...menuIcon} />)}
+            {nav(PAGE.home, <Home {...menuIcon} />)}
+            {nav(PAGE.about, <Person {...menuIcon} />)}
             <div className="relative">
               <button
                 id="work-toggle"
@@ -197,7 +201,7 @@ export function Portal({ loaded, children }: { loaded: SiteFrame; children: Reac
                 aria-controls="work-links"
                 onClick={() => setMore(!more)}
               >
-                <Briefcase {...menuIcon} />
+                <PublicWorks {...menuIcon} />
                 {t("Our Work", "ನಮ್ಮ ಕಾರ್ಯಗಳು")}
                 <ChevronDown size={15} aria-hidden />
               </button>
@@ -206,12 +210,12 @@ export function Portal({ loaded, children }: { loaded: SiteFrame; children: Reac
                 {OUR_WORK.map((target) => nav(target))}
               </div>
             </div>
-            {nav(PAGE.complaints, <MessageSquareText {...menuIcon} />)}
+            {nav(PAGE.complaints, <Report {...menuIcon} />)}
             {nav(PAGE.contact, <Phone {...menuIcon} />)}
             {site.bookUrl && (
               <div className="menuBook">
                 <a href={site.bookUrl} onClick={() => setMenu(false)}>
-                  <BookOpen size={16} aria-hidden="true" />
+                  <Book size={16} aria-hidden="true" />
                   <span>{t("Download Book", "ಪುಸ್ತಕ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ")}</span>
                   <Download size={16} aria-hidden="true" />
                 </a>
@@ -248,11 +252,11 @@ export function Portal({ loaded, children }: { loaded: SiteFrame; children: Reac
               if (!menu) setMore(false);
             }}
           >
-            {menu ? <X /> : <Menu />}
+            {menu ? <Close /> : <Menu />}
           </button>
         </div>
       </header>
-      <main id="main" className={home ? "publicHome" : undefined} inert={menu}>
+      <main id="main" className={home ? "publicHome" : "publicPage"} inert={menu}>
         {children}
       </main>
       <footer className={home ? "siteFooter homeFooter" : "siteFooter"} inert={menu}>
@@ -306,9 +310,17 @@ const FooterContent = memo(function FooterContent({
           </span>
         </p>
         <p>
-          <span>{t("Designed & Developed by", "ವಿನ್ಯಾಸ ಮತ್ತು ಅಭಿವೃದ್ಧಿ:")}</span>
-          <a href="https://www.florixtechnologies.com/" target="_blank" rel="noopener noreferrer">
-            Florix Technologies
+          <a
+            className="madeBy"
+            href="https://www.florixtechnologies.com/"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Image src="/images/florix-mark.webp" alt="" width={141} height={160} unoptimized />
+            <span>
+              <span>{t("Designed & Developed by", "ವಿನ್ಯಾಸ ಮತ್ತು ಅಭಿವೃದ್ಧಿ")}</span>{" "}
+              <strong>Florix Technologies</strong>
+            </span>
           </a>
         </p>
       </div>

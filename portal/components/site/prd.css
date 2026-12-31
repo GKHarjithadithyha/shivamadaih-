@@ -75,7 +75,7 @@ footer a {
   display: block;
   width: 64px;
   height: 4px;
-  background: linear-gradient(90deg, #138808 50%, #f93 50%);
+  background: linear-gradient(90deg, var(--green) 50%, var(--saffron) 50%);
   margin-bottom: 18px;
 }
 .portfolio,
@@ -109,7 +109,7 @@ footer a {
   display: flex;
   align-items: center;
   gap: 10px;
-  color: #08670a;
+  color: var(--green);
   font-weight: 600;
   margin-top: 10px;
 }
@@ -122,7 +122,7 @@ footer a {
 .rich {
   white-space: pre-line;
   overflow-wrap: anywhere;
-  color: #3e495f;
+  color: var(--muted);
   line-height: 1.75;
 }
 .rich p,
@@ -141,7 +141,7 @@ footer a {
 }
 .toolbar.filters button[aria-pressed="true"] {
   color: white;
-  background: #126611;
+  background: var(--green);
 }
 .viewer.single {
   grid-template-columns: 1fr;
@@ -162,7 +162,7 @@ footer a {
   align-items: center;
   gap: 14px;
   padding: 18px;
-  border: 1px solid #cfd9e0;
+  border: 1px solid var(--line);
   border-radius: 13px;
   text-align: left;
   font-weight: 600;
@@ -170,12 +170,12 @@ footer a {
 .issueGrid button:hover,
 .office aside button.active,
 .picks button:hover {
-  background: #edf6ea;
-  color: #085709;
+  background: var(--sage);
+  color: var(--pine);
 }
 .issueGrid svg {
   flex-shrink: 0;
-  color: #137610;
+  color: var(--green);
 }
 .error {
   color: #982619;
@@ -196,11 +196,11 @@ footer a {
   top: 6px;
   width: 13px;
   height: 13px;
-  background: #147511;
+  background: var(--green);
   border-radius: 50%;
 }
 .timeline li:last-child {
-  background: #edf6ea;
+  background: var(--sage);
   padding: 12px;
 }
 .office {
@@ -377,7 +377,7 @@ html:lang(kn) h3 {
   content: "";
   display: block;
   width: 105px;
-  background: linear-gradient(90deg, #138808 42%, #ff9933 42%);
+  background: linear-gradient(90deg, var(--green) 42%, var(--saffron) 42%);
   height: 4px;
   margin: 0 0 25px;
 }
@@ -912,7 +912,7 @@ html:lang(kn) .mast .intro h1 {
   }
   .showcase {
     border: 1px solid var(--navy);
-    outline: 1px solid #c9cdda;
+    outline: 1px solid var(--line);
     outline-offset: 3px;
     background: white;
     padding: 12px 12px 6px;
@@ -949,7 +949,7 @@ html:lang(kn) .mast .intro h1 {
     object-fit: contain;
   }
   .showcase .slide:focus-visible {
-    outline: 3px solid #172554;
+    outline: 3px solid var(--navy);
     outline-offset: -3px;
   }
   .slideCaption {
@@ -973,16 +973,12 @@ html:lang(kn) .mast .intro h1 {
   .slideCaption .photoPlace {
     font-size: 0.78rem;
   }
-  .showcaseControls {
-    display: flex;
-    align-items: center;
-  }
   .showcaseProgress {
     flex: 1;
     height: 2px;
     margin-right: 8px;
     overflow: hidden;
-    background: #dfe2ea;
+    background: var(--line);
   }
   .showcaseProgress i {
     display: block;
@@ -990,18 +986,11 @@ html:lang(kn) .mast .intro h1 {
     background: var(--navy);
     transition: transform 0.3s ease-out;
   }
-  .showcaseControls button {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    color: var(--navy);
-  }
   .showcase p {
     margin: 0;
     padding-top: 10px;
-    border-top: 1px solid #e2e4ec;
-    color: #454e60;
+    border-top: 1px solid var(--line);
+    color: var(--muted);
     font-size: 0.92rem;
     line-height: 1.65;
   }
@@ -1010,7 +999,7 @@ html:lang(kn) .mast .intro h1 {
     align-items: center;
     gap: 6px;
     min-height: 44px;
-    color: #075f08;
+    color: var(--green);
     font-size: 0.85rem;
     font-weight: 700;
     text-underline-offset: 4px;
@@ -1035,25 +1024,25 @@ html:lang(kn) .mast .intro h1 {
 /* Public events: the same spread as an evening programme, on navy. */
 @media (max-width: 700px) {
   .showcase.night {
-    border-color: #172554;
-    outline-color: #d9a441;
-    background: #172554;
+    border-color: var(--navy);
+    outline-color: var(--brass);
+    background: var(--navy);
   }
   .night h2 {
     text-align: center;
     color: white;
-    border-bottom-color: #d9a441;
+    border-bottom-color: var(--brass);
   }
   .showcase.night .slide {
     aspect-ratio: 4 / 3;
-    background: #0d1736;
+    background: var(--navy);
   }
   .showcase.night .slide:focus-visible {
     outline-color: white;
   }
   .night .slideCaption {
     background: #fbf7ee;
-    border-top-color: #d9a441;
+    border-top-color: var(--brass);
   }
   .night .showcaseProgress {
     background: #ffffff38;
@@ -1061,12 +1050,9 @@ html:lang(kn) .mast .intro h1 {
   .night .showcaseProgress i {
     background: #e8b65a;
   }
-  .night .showcaseControls button {
-    color: white;
-  }
   .showcase.night p {
     border-top-color: #ffffff2e;
-    color: #dfe3f1;
+    color: #e3eee7;
     text-align: center;
   }
   .showcase.night .link {
@@ -1083,7 +1069,7 @@ html:lang(kn) .mast .intro h1 {
 /* Upcoming projects: the same frame as a plan sheet. */
 @media (max-width: 700px) {
   .showcase.plan {
-    outline-color: #d9a441;
+    outline-color: var(--brass);
     background: #fbf7ee;
   }
   .showcase p.projectEmpty {
@@ -1101,7 +1087,7 @@ html:lang(kn) .mast .intro h1 {
   border: 1px solid #eadfca;
   border-radius: 18px;
   background: #fbf7ee;
-  color: #454e60;
+  color: var(--muted);
 }
 .soudha {
   position: absolute;
@@ -1120,7 +1106,7 @@ html:lang(kn) .mast .intro h1 {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #0f5132;
+  color: var(--green);
   font-size: 0.78rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -1129,7 +1115,7 @@ html:lang(kn) .mast .intro h1 {
   content: "";
   width: 20px;
   height: 2px;
-  background: #d9a441;
+  background: var(--brass);
 }
 .citizen h2 {
   max-width: 14ch;
@@ -1167,7 +1153,7 @@ html:lang(kn) .mast .intro h1 {
   transform: scale(0.98);
 }
 .serviceCard:focus-visible {
-  outline: 3px solid #d9a441;
+  outline: 3px solid var(--brass);
   outline-offset: 2px;
 }
 .serviceCard strong {
@@ -1202,7 +1188,7 @@ html:lang(kn) .mast .intro h1 {
 }
 .serviceCard.raise {
   padding-block: 18px;
-  background: #0f4a2c;
+  background: var(--green);
   color: white;
 }
 /* Two thin rings in the corner of the green card. */
@@ -1230,59 +1216,19 @@ html:lang(kn) .mast .intro h1 {
 }
 .raise .serviceArrow {
   background: #f2c772;
-  color: #0f4a2c;
+  color: var(--green);
 }
 .serviceCard.track {
-  border: 1.5px solid #0f4a2c;
+  border: 1.5px solid var(--green);
   background: white;
   color: var(--navy);
 }
 .track .serviceIcon {
-  background: #e8f1ea;
-  color: #0f4a2c;
+  background: var(--sage);
+  color: var(--green);
 }
 .track .serviceArrow {
-  color: #0f4a2c;
-}
-.serviceSteps {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  margin: 14px 0 0;
-  padding: 12px 0 0;
-  border-top: 1px solid #eadfca;
-  list-style: none;
-  color: var(--navy);
-  font-size: 0.78rem;
-  font-weight: 700;
-  text-align: center;
-}
-.serviceSteps li {
-  position: relative;
-  display: grid;
-  justify-items: center;
-  align-content: start;
-  gap: 5px;
-  line-height: 1.35;
-}
-.serviceSteps li span {
-  display: grid;
-  place-items: center;
-  width: 32px;
-  height: 32px;
-  border: 1px solid #d9c9a3;
-  border-radius: 50%;
-  background: white;
-  color: #0f4a2c;
-}
-/* The arrow between one step and the next. */
-.serviceSteps li + li::before {
-  content: "→";
-  position: absolute;
-  top: 5px;
-  left: -8px;
-  width: 16px;
-  color: #a8852f;
-  font-weight: 400;
+  color: var(--green);
 }
 @media (min-width: 701px) {
   .citizen {
@@ -1325,7 +1271,7 @@ html:lang(kn) .mast .intro h1 {
 .closing p {
   max-width: 40ch;
   margin: 0 0 16px;
-  color: #c9d0e8;
+  color: #d0dfd1;
   font-size: 0.95rem;
   line-height: 1.6;
 }
@@ -1352,7 +1298,7 @@ html:lang(kn) .mast .intro h1 {
   color: var(--navy);
 }
 .closing :is(a):focus-visible {
-  outline: 3px solid #ff9933;
+  outline: 3px solid var(--saffron);
   outline-offset: 3px;
 }
 footer.siteFooter {
@@ -1384,7 +1330,7 @@ footer.siteFooter {
   display: flex;
   flex-wrap: wrap;
   column-gap: 16px;
-  color: #c9d0e8;
+  color: #d0dfd1;
   font-style: normal;
   line-height: 1.5;
 }
@@ -1406,7 +1352,7 @@ footer.siteFooter {
 .footerCredit {
   border-top: 1px solid #ffffff26;
   padding-top: 6px;
-  color: #c9d0e8;
+  color: #d0dfd1;
   font-size: 13px;
 }
 .footerCredit p {
@@ -1422,10 +1368,98 @@ footer.siteFooter {
 .siteFooter .footerCredit a {
   color: #ffda8d;
 }
-.siteFooter .footerCredit p:last-child a {
-  font-weight: 700;
-  text-decoration: underline;
-  text-underline-offset: 4px;
+/* Maker's signature: mark, divider, two lines of text. */
+.siteFooter .footerCredit .madeBy {
+  gap: 21px;
+  min-height: 44px;
+  margin-block: 6px;
+  text-decoration: none;
+}
+/* No heavier than the print rule in home.css, which has to win on paper. */
+.footerCredit a.madeBy {
+  color: #f2eddf;
+}
+.siteFooter .madeBy:focus-visible {
+  box-shadow: none;
+}
+.madeBy img {
+  width: auto;
+  height: 36.7px;
+}
+.madeBy > span {
+  position: relative;
+  display: grid;
+  gap: 2.3px;
+}
+.madeBy span span {
+  font-size: 9.9px;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+  opacity: 0.8;
+}
+.madeBy strong {
+  /* Michroma is very wide: 9.9px fills the line above. */
+  font:
+    400 9.9px/16.5px var(--font-credit),
+    Arial,
+    sans-serif;
+  /* The font has one weight: this takes it towards the logo's. More would close the small letters. */
+  -webkit-text-stroke: 0.02em;
+  white-space: nowrap;
+}
+@media (min-resolution: 2dppx) {
+  .madeBy strong {
+    -webkit-text-stroke-width: 0.04em;
+  }
+}
+.madeBy:is(:hover, :focus-visible) strong {
+  color: white;
+}
+/* The divider sinks to its foot, then runs on from there as a stroke under the name. */
+.madeBy > span::before,
+.madeBy > span::after {
+  position: absolute;
+  left: -11px;
+  background: currentcolor;
+  content: "";
+}
+.madeBy > span::before {
+  inset-block: 3px;
+  width: 1px;
+  opacity: 0.5;
+  transform-origin: bottom;
+}
+.madeBy > span::after {
+  bottom: -3px;
+  width: 30px;
+  height: 1px;
+  background: #c4d1dc;
+  transform: translateX(0) scaleX(0);
+  transform-origin: left;
+}
+.madeBy:is(:hover, :focus-visible) > span::before {
+  transform: translateY(6px) scaleY(0);
+}
+.madeBy:is(:hover, :focus-visible) > span::after {
+  transform: translateX(11px) scaleX(1);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .madeBy strong {
+    transition: color 0.35s ease;
+  }
+  /* The part that moves second waits for the first, in both directions. */
+  .madeBy > span::before {
+    transition: transform 0.24s ease-out 0.2s;
+  }
+  .madeBy > span::after {
+    transition: transform 0.24s ease-in;
+  }
+  .madeBy:is(:hover, :focus-visible) > span::before {
+    transition: transform 0.24s ease-in;
+  }
+  .madeBy:is(:hover, :focus-visible) > span::after {
+    transition: transform 0.32s ease-out 0.2s;
+  }
 }
 @media (min-width: 701px) {
   .closing {
@@ -1437,6 +1471,7 @@ footer.siteFooter {
   .footerCredit {
     display: flex;
     flex-wrap: wrap;
+    align-items: center;
     justify-content: space-between;
   }
 }
@@ -1470,7 +1505,7 @@ footer.siteFooter {
 }
 .bioRole {
   margin: 6px 0 18px;
-  color: #0f5132;
+  color: var(--green);
   font-size: 0.9rem;
   font-weight: 700;
   line-height: 1.6;
@@ -1496,7 +1531,7 @@ footer.siteFooter {
   text-wrap: balance;
 }
 .bio .rich {
-  color: #33405c;
+  color: var(--muted);
   font-size: 1rem;
   line-height: 1.75;
 }
@@ -1529,7 +1564,7 @@ footer.siteFooter {
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #b08a2e;
+  background: var(--brass);
 }
 .journey li:not(:last-child)::after {
   content: "";
@@ -1548,7 +1583,7 @@ footer.siteFooter {
   font-size: 1rem;
 }
 .journey span {
-  color: #4a5470;
+  color: var(--muted);
   font-size: 0.92rem;
 }
 .bio section.bioWork {
@@ -1561,7 +1596,7 @@ footer.siteFooter {
   gap: 12px;
   min-height: 48px;
   border-bottom: 1px solid #e8ddc4;
-  color: #0f5132;
+  color: var(--green);
   font-size: 0.95rem;
   font-weight: 700;
   line-height: 1.5;
@@ -1618,31 +1653,10 @@ footer.siteFooter {
   aspect-ratio: 4 / 3;
   min-width: 0;
 }
-.photoControls {
-  display: flex;
-  justify-content: flex-end;
-  gap: 6px;
-  margin: -51px 0 10px;
-}
-.photoControls button {
-  display: grid;
-  place-items: center;
-  min-width: 44px;
-  min-height: 44px;
-  padding: 0 9px;
-  border-radius: 50%;
-  border: 1px solid #bad3bb;
-  background: white;
-  color: #096c08;
-  font-size: 14px;
-}
-.photoControls button:hover {
-  background: #eef8ee;
-}
 :is(.photoStrip, .work-grid) button:focus-visible {
   outline: 3px solid white;
   outline-offset: -6px;
-  box-shadow: 0 0 0 3px #172554;
+  box-shadow: 0 0 0 3px var(--navy);
 }
 .work-grid button,
 .placeTile {
@@ -1675,26 +1689,16 @@ footer.siteFooter {
     flex-basis: 40%;
   }
 }
-@media (max-width: 700px) {
-  .photoControls {
-    gap: 10px;
-    margin-bottom: 14px;
-  }
-}
 @media (max-width: 600px) {
   .photoStrip button {
     flex-basis: 82%;
   }
 }
 
-.photoControls button,
 .viewerTools button,
 .filters button {
   min-width: 44px;
   min-height: 44px;
-}
-.photoControls {
-  margin-top: -51px;
 }
 .case input,
 .case textarea,
@@ -1703,7 +1707,7 @@ footer.siteFooter {
   scroll-margin-block: 120px;
 }
 .case .timeline li:first-child {
-  border-inline-start: 3px solid #138808;
+  border-inline-start: 3px solid var(--green);
   padding-inline-start: 12px;
 }
 
@@ -1714,18 +1718,18 @@ footer.siteFooter {
   align-items: center;
 }
 :where(header, main, footer) :is(button, a, summary, input, select, textarea):focus-visible {
-  outline: 3px solid #172554;
+  outline: 3px solid var(--navy);
   outline-offset: 3px;
   box-shadow: 0 0 0 3px white;
 }
 :is(.photoStrip, .work-grid) button:focus-visible {
   outline: 3px solid white;
   outline-offset: -6px;
-  box-shadow: 0 0 0 3px #172554;
+  box-shadow: 0 0 0 3px var(--navy);
 }
 :is(.mast, footer, dialog) :is(a, button):focus-visible {
-  outline-color: #ff9933;
-  box-shadow: 0 0 0 3px #172554;
+  outline-color: var(--saffron);
+  box-shadow: 0 0 0 3px var(--navy);
 }
 .work-grid button,
 .cards button:has(img.thumb) {
@@ -1739,11 +1743,6 @@ img:is(.thumb, .cover):not([src]) {
   background: linear-gradient(transparent, rgba(9, 22, 45, 0.8) 60%, rgba(9, 22, 45, 0.94));
   font-weight: 600;
   padding: 42px 14px 13px;
-}
-.photoControls button {
-  border-radius: 50%;
-  background: white;
-  border-color: #bad3bb;
 }
 .sectionHead .link {
   white-space: nowrap;
@@ -1770,10 +1769,6 @@ main :is(.rich, .empty, .timeline) {
   .sectionHead .link {
     margin-left: auto;
   }
-  .photoControls {
-    gap: 10px;
-    margin-bottom: 14px;
-  }
   .case .box {
     padding-bottom: max(20px, env(safe-area-inset-bottom));
   }
@@ -1795,26 +1790,32 @@ main :is(.rich, .empty, .timeline) {
   padding-top: 36px;
   padding-bottom: 56px;
 }
-/* Each category has its own ink, paper tint and cover arrangement. */
+/* Each category takes its colours from its homepage section: `--cat` is its ink on a light page. */
 [data-category] {
   --cat: var(--navy);
-  --cat-tint: #eef1f7;
+  --cat-tint: var(--sage);
 }
 [data-category="works"] {
-  --cat: #8a4b1d;
-  --cat-tint: #f8efe4;
+  --cat: var(--gold);
+  --cat-tint: #f6ede1;
 }
 [data-category="inaugurations"] {
-  --cat: #8c2740;
-  --cat-tint: #f9ecee;
+  --cat: var(--pine);
 }
 [data-category="meetings"] {
-  --cat: #14583c;
-  --cat-tint: #e8f1eb;
+  --cat: var(--green);
 }
-[data-category="upcoming"] {
-  --cat: #29508a;
-  --cat-tint: #e9eff8;
+/* As on the homepage, the heading of Completed Works is navy and only its accent is warm. */
+[data-category="works"] .editorialHead {
+  --cat: var(--navy);
+  --cat-count: var(--gold);
+}
+/* The heading band of Functions & Inaugurations is the homepage's dark green panel. */
+[data-category="inaugurations"] .editorialHead {
+  --cat: #fffefa;
+  --cat-tint: #103a2c;
+  --cat-copy: #e3eee7;
+  --cat-count: #f3c99c;
 }
 .albumTitle {
   display: flex;
@@ -1825,7 +1826,7 @@ main :is(.rich, .empty, .timeline) {
 }
 .albumTitle .photoCount {
   flex: none;
-  color: var(--cat, #566074);
+  color: var(--cat-count, var(--cat, var(--muted)));
   font-size: 0.88rem;
   white-space: nowrap;
 }
@@ -1856,7 +1857,7 @@ main :is(.rich, .empty, .timeline) {
 .editorialHead p {
   max-width: 68ch;
   margin: 12px 0 0;
-  color: #454e60;
+  color: var(--cat-copy, var(--muted));
   line-height: 1.65;
 }
 /*
@@ -1880,7 +1881,7 @@ main :is(.rich, .empty, .timeline) {
   padding: 0;
   overflow: hidden;
   border-radius: 3px;
-  background: #eef0f4;
+  background: var(--sage);
 }
 .mosaicRow,
 .mosaicStack {
@@ -1921,7 +1922,7 @@ dialog .editorialGrid button {
   background: #ffffff14;
 }
 dialog .editorialGrid button:focus-visible {
-  outline-color: #ff9933;
+  outline-color: var(--saffron);
 }
 
 /* Gallery page: filters as quiet tabs over album covers. */
@@ -1943,7 +1944,7 @@ dialog .editorialGrid button:focus-visible {
   border-radius: 0;
   background: none;
   box-shadow: none;
-  color: #454e60;
+  color: var(--muted);
   font-size: 0.95rem;
 }
 .galleryFilters button:hover {
@@ -1951,7 +1952,7 @@ dialog .editorialGrid button:focus-visible {
   color: var(--navy);
 }
 .galleryFilters button[aria-pressed="true"] {
-  border-color: var(--cat, #c57a3f);
+  border-color: var(--cat, var(--saffron));
   color: var(--navy);
 }
 .albumGrid {
@@ -1990,7 +1991,7 @@ dialog .editorialGrid button:focus-visible {
 .albumFrames > span {
   position: relative;
   overflow: hidden;
-  background: #eef0f4;
+  background: var(--sage);
 }
 .albumFrames img {
   object-fit: cover;
@@ -2065,7 +2066,7 @@ dialog .editorialGrid button:focus-visible {
 }
 .albumCard p {
   margin: 6px 0 0;
-  color: #454e60;
+  color: var(--muted);
   font-size: 0.95rem;
 }
 .albumFacts {
@@ -2258,18 +2259,18 @@ dialog .editorialGrid button:focus-visible {
  * phones the frame is the one above; wider screens get the same frame, at the width of the content.
  */
 .showcase.live {
-  --live-ink: #454e60;
+  --live-ink: var(--muted);
   --live-strong: var(--navy);
-  --live-rule: #e2e4ec;
-  --live-link: #075f08;
+  --live-rule: var(--line);
+  --live-link: var(--green);
   --live-slide: #f3f1ec;
 }
 .showcase.live.night {
-  --live-ink: #dfe3f1;
+  --live-ink: #e3eee7;
   --live-strong: #fff;
   --live-rule: #ffffff2e;
   --live-link: #f2c772;
-  --live-slide: #0d1736;
+  --live-slide: var(--navy);
 }
 .showcase.live.plan {
   --live-rule: #eadfca;
@@ -2308,7 +2309,7 @@ dialog .editorialGrid button:focus-visible {
   max-width: 88%;
   padding: 8px 12px;
   background: #fbf7ee;
-  border-top: 2px solid #d9a441;
+  border-top: 2px solid var(--brass);
   color: var(--navy);
   text-align: left;
 }
@@ -2318,10 +2319,6 @@ dialog .editorialGrid button:focus-visible {
     700 0.95rem/1.4 Georgia,
     var(--font-kn-serif),
     serif;
-}
-.showcase.live .showcaseControls {
-  display: flex;
-  align-items: center;
 }
 .showcase.live .showcaseProgress {
   flex: 1;
@@ -2335,13 +2332,6 @@ dialog .editorialGrid button:focus-visible {
   height: 100%;
   background: var(--live-link);
   transition: transform 0.3s ease-out;
-}
-.showcase.live .showcaseControls button {
-  display: grid;
-  place-items: center;
-  width: 44px;
-  height: 44px;
-  color: var(--live-strong);
 }
 /* Both texts share one cell, so the cell is as tall as the taller one and the other stays hidden. */
 .slideInfo {
@@ -2402,10 +2392,10 @@ dialog .editorialGrid button:focus-visible {
   flex-shrink: 0;
   align-self: center;
   padding: 0 8px;
-  border: 1px solid #d9a441;
+  border: 1px solid var(--brass);
   border-radius: 999px;
   background: #fff8e6;
-  color: #6b4300;
+  color: var(--gold);
   font-size: 0.75rem;
   font-weight: 700;
   line-height: 1.4;
@@ -2420,7 +2410,7 @@ dialog .editorialGrid button:focus-visible {
 }
 .eventTags {
   margin: 0 0 12px;
-  color: #075f08;
+  color: var(--green);
   font-size: 0.85rem;
   font-weight: 700;
 }
@@ -2477,17 +2467,17 @@ dialog .editorialGrid button:focus-visible {
     margin-inline: auto;
     padding: 18px 18px 6px;
     border: 1px solid var(--navy);
-    outline: 1px solid #c9cdda;
+    outline: 1px solid var(--line);
     outline-offset: 3px;
     background: white;
   }
   .showcase.live.night {
-    border-color: #172554;
-    outline-color: #d9a441;
-    background: #172554;
+    border-color: var(--navy);
+    outline-color: var(--brass);
+    background: var(--navy);
   }
   .showcase.live.plan {
-    outline-color: #d9a441;
+    outline-color: var(--brass);
     background: #fbf7ee;
   }
   /* The section's own heading and its "View all" link are above the frame. */
@@ -2507,9 +2497,6 @@ dialog .editorialGrid button:focus-visible {
   }
   .showcase.live .showcaseTrack {
     grid-area: 1 / 1;
-  }
-  .showcase.live .showcaseControls {
-    grid-area: 2 / 1;
   }
   .showcase.live .slideInfo {
     grid-area: 1 / 2 / 4;
@@ -2576,8 +2563,8 @@ dialog .editorialGrid button:focus-visible {
   place-items: center;
   aspect-ratio: 4 / 3;
   overflow: hidden;
-  background: #eef0f4;
-  color: #8a93a6;
+  background: var(--sage);
+  color: var(--muted);
 }
 .eventThumb img {
   object-fit: cover;
@@ -2602,7 +2589,7 @@ dialog .editorialGrid button:focus-visible {
   flex-direction: column;
   gap: 2px;
   margin: 4px 10px 12px;
-  color: #566074;
+  color: var(--muted);
   font-size: 0.78rem;
   line-height: 1.5;
 }
@@ -2665,7 +2652,7 @@ dialog .editorialGrid button:focus-visible {
   width: 100%;
   overflow: hidden;
   border-radius: 8px;
-  background: #0d1736;
+  background: var(--navy);
 }
 .eventCover img {
   display: block;
@@ -2690,7 +2677,7 @@ dialog .editorialGrid button:focus-visible {
   flex-wrap: wrap;
   gap: 6px 18px;
   margin: 0 0 16px;
-  color: #454e60;
+  color: var(--muted);
   font-size: 0.95rem;
 }
 .eventWhen span {
@@ -2708,7 +2695,7 @@ dialog .editorialGrid button:focus-visible {
   aspect-ratio: 4 / 3;
   overflow: hidden;
   border-radius: 6px;
-  background: #eef0f4;
+  background: var(--sage);
 }
 .eventPhoto img {
   width: 100%;
@@ -2731,4 +2718,46 @@ dialog .editorialGrid button:focus-visible {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
+}
+
+/* Internal pages keep their own responsive sizes and Kannada type. */
+.publicPage:lang(en),
+.siteFooter:not(.homeFooter):lang(en) {
+  font-family: var(--public-text);
+}
+
+.publicPage:lang(en) :is(h1, h2, h3, .eventTitle, .post strong, .journey strong),
+.siteFooter:not(.homeFooter):lang(en) .footerName {
+  font-family: var(--public-heading);
+  font-weight: 500;
+  letter-spacing: -0.035em;
+}
+
+.publicPage:lang(en) :is(.serviceCard strong, .slideCaption strong, .photoCount b) {
+  font-family: var(--public-text);
+  font-weight: 600;
+}
+
+.publicPage :is(.btn, .link) {
+  font-family: inherit;
+  font-weight: 600;
+}
+
+.publicPage .outlineBtn {
+  border-color: #b3baad;
+  background: #fffdf7;
+}
+
+.publicPage .outlineBtn:hover {
+  background: var(--sage);
+  color: var(--green);
+}
+
+.publicPage .link {
+  color: var(--green);
+  text-underline-offset: 0.2em;
+}
+
+.publicPage .link:hover {
+  color: var(--pine);
 }

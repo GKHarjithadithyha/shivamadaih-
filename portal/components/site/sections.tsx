@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowRight, MapPin } from "lucide-react";
 import Image from "next/image";
 import type { ComponentProps } from "react";
 
@@ -13,9 +12,11 @@ import { CitizenServices } from "./citizen-services";
 import { Collection, Rich } from "./collection";
 import { Complaints } from "./complaints";
 import { ContactForm } from "./contact-form";
+import { ViewAll } from "./controls";
 import { EditorialGallery, GALLERIES } from "./editorial-gallery";
 import { EventCards } from "./event-cards";
 import { FeaturedEntries, Gallery, PhotoGrid, PhotoStrip, Showcase } from "./gallery";
+import { ArrowRight, MapPin } from "./icons";
 import { NewsList } from "./news";
 import { SiteLink } from "./site-link";
 import { SocialLinks } from "./social-links";
@@ -265,6 +266,9 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
               const text = showcases[target]!;
               const title = text.title ?? pageName(target, kn);
               const path = pageHref(target, false).slice(1);
+              const viewAll = <ViewAll href={href(target)}>{text.more}</ViewAll>;
+              const isStrip = (album?: SitePost) =>
+                target === PAGE.meetings && !!album && album.photos.length > 1;
               return (
                 <section
                   key={target}
@@ -291,21 +295,17 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                           <h2 id={`${path}-heading`}>{title}</h2>
                           <p>{text.about}</p>
                         </div>
-                        {target !== PAGE.works && (
-                          <SiteLink className="homeTextLink" href={href(target)}>
-                            {text.more} <ArrowRight size={18} aria-hidden />
-                          </SiteLink>
-                        )}
                       </div>
                       <FeaturedEntries events={events} kn={kn} />
-                      {slides.map((album) => (
+                      {slides.map((album, index) => (
                         <div className="homeAlbum" key={album.id}>
-                          {target === PAGE.meetings && album.photos.length > 1 ? (
+                          {isStrip(album) ? (
                             <PhotoStrip
                               album={album}
                               kn={kn}
                               heading={!bundled.has(album.id)}
                               captions={text.captions}
+                              more={index === slides.length - 1 && viewAll}
                             />
                           ) : (
                             <PhotoGrid
@@ -324,14 +324,10 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
                           )}
                         </div>
                       ))}
-                      {target === PAGE.works && (
-                        <SiteLink className="homeTextLink homeAlbumLink" href={href(target)}>
-                          {text.more} <ArrowRight size={16} aria-hidden />
-                        </SiteLink>
-                      )}
                       {slides.length === 0 && events.length === 0 && text.empty && (
                         <p className="homeEmpty">{text.empty}</p>
                       )}
+                      {!isStrip(slides.at(-1)) && viewAll}
                     </>
                   )}
                 </section>
@@ -341,11 +337,9 @@ export function PageSections({ data, kn, page }: { data: SiteData; kn: boolean; 
               <section id="news" className="homeSection">
                 <div className="homeSectionHead">
                   <h2>{pageName(PAGE.news, kn)}</h2>
-                  <SiteLink className="homeTextLink" href={href(PAGE.news)}>
-                    {t("View all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ")} <ArrowRight size={18} aria-hidden />
-                  </SiteLink>
                 </div>
                 <NewsList items={data.news} kn={kn} home />
+                <ViewAll href={href(PAGE.news)}>{t("View all", "ಎಲ್ಲವನ್ನೂ ನೋಡಿ")}</ViewAll>
               </section>
             )}
             {publication && (

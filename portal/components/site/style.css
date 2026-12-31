@@ -1,14 +1,21 @@
 /* Only the public site is scanned for utilities; the admin panel has its own stylesheet. */
 @import "tailwindcss" source(".");
 :root {
-  --saffron: #ff9933;
+  /* The public palette. home.css and nav.css name their own tokens after these. */
+  --saffron: #c57a3f;
   --white: #ffffff;
-  --green: #138808;
-  --navy: #172554;
+  --green: #14583c;
+  --pine: #123e2e;
+  --sage: #eaf1ec;
+  --navy: #172839;
+  --muted: #51605e;
+  --brass: #b18b48;
   --paper: #fafaf5;
+  --public-text: var(--font-text), "Segoe UI", "Nirmala UI", system-ui, sans-serif;
+  --public-heading: var(--font-heading), "Segoe UI", system-ui, sans-serif;
   --ink: var(--navy);
-  --gold: #925312;
-  --line: #e1e5ed;
+  --gold: #8d492a;
+  --line: #dbe3df;
   scroll-behavior: smooth;
   scroll-padding-top: 108px;
 }
@@ -31,10 +38,10 @@ a {
 }
 button:hover,
 a:hover {
-  color: #9b6616;
+  color: var(--gold);
 }
 :focus-visible {
-  outline: 3px solid #d38416;
+  outline: 3px solid var(--saffron);
   outline-offset: 4px;
 }
 .utility,
@@ -81,7 +88,7 @@ small:before {
   content: "";
   width: 38px;
   height: 2px;
-  background: #b78a3f;
+  background: var(--brass);
 }
 h1,
 h2,
@@ -102,11 +109,11 @@ h1 {
   margin: 22px 0 24px;
 }
 h1 i {
-  color: #23644d;
+  color: var(--green);
 }
 .copy p {
   max-width: 455px;
-  color: #364d45;
+  color: var(--muted);
   font-size: 1.15rem;
   line-height: 1.62;
   margin-bottom: 30px;
@@ -122,7 +129,7 @@ h1 i {
 }
 .btn:hover {
   color: white;
-  background: #28765b;
+  background: var(--pine);
 }
 .outlineBtn {
   color: var(--ink);
@@ -150,10 +157,10 @@ h1 i {
   border: none;
 }
 .quick span {
-  background: #edf4eb;
+  background: var(--sage);
   padding: 15px;
   border-radius: 50%;
-  color: #13614b;
+  color: var(--green);
 }
 .quick a > svg {
   margin-left: auto;
@@ -165,7 +172,7 @@ h1 i {
 }
 .quick p {
   font-size: 0.9rem;
-  color: #56655e;
+  color: var(--muted);
 }
 section {
   padding: 70px 0;
@@ -204,7 +211,7 @@ h3 {
   gap: 15px;
 }
 .priorities svg {
-  color: #94651f;
+  color: var(--brass);
   flex-shrink: 0;
 }
 .inner {
@@ -215,7 +222,7 @@ h3 {
   display: flex;
   justify-content: center;
   padding: 55px 20px;
-  color: #52695d;
+  color: var(--muted);
 }
 .link {
   margin: 15px 0;
@@ -235,7 +242,7 @@ select {
   border: 1px solid #9caea6;
   min-width: 0;
   max-width: 100%;
-  color: #163d32;
+  color: var(--pine);
 }
 label input:not([type="checkbox"]),
 label textarea,
@@ -415,15 +422,15 @@ dialog button {
   width: min(90%, 1530px);
 }
 .btn {
-  background: #096c08;
+  background: var(--green);
   color: white;
-  border-color: #096c08;
+  border-color: var(--green);
 }
 .btn:hover {
-  background: #075907;
+  background: var(--pine);
 }
 .outlineBtn {
-  color: #075f08;
+  color: var(--green);
   background: #ffffffdf;
 }
 .mast {
@@ -494,7 +501,7 @@ dialog button {
 }
 .intro p,
 .entry p {
-  color: #454e60;
+  color: var(--muted);
   font-size: clamp(1.15rem, 1.52vw, 1.65rem);
   line-height: 1.45;
   max-width: 26em;
@@ -530,11 +537,11 @@ dialog button {
   margin-bottom: 18px;
 }
 .entryTitle > svg {
-  color: #0c7308;
+  color: var(--green);
   flex-shrink: 0;
 }
 .entry:nth-child(even) .entryTitle > svg {
-  color: #bd5a00;
+  color: var(--gold);
 }
 .entryTitle > a {
   margin-left: auto;

@@ -1,10 +1,11 @@
 "use client";
 
-import { ArrowRight, ExternalLink, Newspaper } from "lucide-react";
 import Image from "next/image";
 import { useState } from "react";
 
 import { pick, type SiteData } from "@/modules/site/types";
+
+import { ArrowRight, ExternalLink, Newspaper } from "./icons";
 
 type NewsCard = SiteData["news"][number];
 

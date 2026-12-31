@@ -1,6 +1,5 @@
 "use client";
 
-import { ImageOff } from "lucide-react";
 import Image from "next/image";
 import { useRef, useState } from "react";
 
@@ -10,6 +9,7 @@ import { pick } from "@/modules/site/types";
 
 import { rememberOrigin } from "./event-origin";
 import { small } from "./gallery";
+import { NoPhoto } from "./icons";
 import { SiteLink } from "./site-link";
 
 interface More {
@@ -92,7 +92,7 @@ function Card({ event, kn }: { event: SiteEvent; kn: boolean }) {
               onError={() => setBroken(true)}
             />
           ) : (
-            <ImageOff aria-hidden />
+            <NoPhoto aria-hidden />
           )}
         </span>
         {event.status && <span className="eventStatus">{pick(event.status, kn)}</span>}

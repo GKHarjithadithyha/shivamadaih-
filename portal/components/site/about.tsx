@@ -1,4 +1,3 @@
-import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 
 import fallbackPortrait from "@/assets/about-portrait.webp";
@@ -6,6 +5,7 @@ import { COLLECTION_PAGES, pageHref, pageName } from "@/modules/site/pages";
 import { pick, type SiteData } from "@/modules/site/types";
 
 import { Rich } from "./collection";
+import { ArrowRight } from "./icons";
 import { SiteLink } from "./site-link";
 
 /** The biography page: portrait, three passages, milestones and the way into the work. */

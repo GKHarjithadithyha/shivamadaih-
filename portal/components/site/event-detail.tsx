@@ -1,6 +1,5 @@
 "use client";
 
-import { ArrowLeft, ArrowRight, CalendarDays, MapPin } from "lucide-react";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { type MouseEvent, useState } from "react";
@@ -12,6 +11,7 @@ import { pick, type SitePhoto, type SitePost } from "@/modules/site/types";
 import { Rich } from "./collection";
 import { cameFrom } from "./event-origin";
 import { small, Viewer } from "./gallery";
+import { ArrowLeft, ArrowRight, Calendar, MapPin } from "./icons";
 import { SiteLink } from "./site-link";
 
 /** The links back to each section: above the page, and at its end. English, Kannada. */
@@ -21,10 +21,7 @@ const LINKS: Record<EventSection, { back: [string, string]; all: [string, string
     all: ["Explore all works", "ಎಲ್ಲಾ ಕಾಮಗಾರಿಗಳನ್ನು ನೋಡಿ"],
   },
   [PAGE.inaugurations]: {
-    back: [
-      "Back to Functions & Inaugurations",
-      "ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಉದ್ಘಾಟನೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ",
-    ],
+    back: ["Back to Functions & Inaugurations", "ಕಾರ್ಯಕ್ರಮಗಳು ಮತ್ತು ಉದ್ಘಾಟನೆಗಳಿಗೆ ಹಿಂತಿರುಗಿ"],
     all: ["Explore all inaugurations", "ಎಲ್ಲಾ ಉದ್ಘಾಟನೆಗಳನ್ನು ನೋಡಿ"],
   },
   [PAGE.meetings]: {
@@ -131,7 +128,7 @@ export function EventDetail({ event }: { event: SiteEventPage }) {
             {event.status && <span className="eventStatus">{pick(event.status, kn)}</span>}
             {date && (
               <span>
-                <CalendarDays size={18} aria-hidden />
+                <Calendar size={18} aria-hidden />
                 {event.page === PAGE.works && `${t("Completed:", "ಪೂರ್ಣಗೊಂಡ ದಿನಾಂಕ:")} `}
                 {project && `${t("Start date:", "ಆರಂಭ ದಿನಾಂಕ:")} `}
                 <time dateTime={event.eventDate ?? undefined}>{date}</time>

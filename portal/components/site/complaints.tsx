@@ -1,25 +1,5 @@
 "use client";
 
-import {
-  Building,
-  Camera,
-  Check,
-  Construction,
-  Droplet,
-  GraduationCap,
-  HeartPulse,
-  ImagePlus,
-  Landmark,
-  Lightbulb,
-  LocateFixed,
-  type LucideIcon,
-  MoreHorizontal,
-  TrafficCone,
-  Trash2,
-  Trees,
-  Waves,
-  Zap,
-} from "lucide-react";
 import Image from "next/image";
 import { type FormEvent, useEffect, useState, useSyncExternalStore } from "react";
 
@@ -31,20 +11,40 @@ import type { CitizenComplaint, TrackedComplaint } from "@/types/tracking";
 
 import { callApi, problemOf, problemText, type Problem } from "./api";
 import { MobileSignIn } from "./citizen";
+import {
+  AddPhoto,
+  Bridge,
+  Camera,
+  Check,
+  Drain,
+  Education,
+  Health,
+  Locate,
+  OtherIssue,
+  Park,
+  Pylon,
+  Road,
+  Scheme,
+  type SiteIcon,
+  StreetLight,
+  Tap,
+  TrafficLight,
+  WasteBin,
+} from "./icons";
 
-const ICONS: Record<string, LucideIcon> = {
-  roads: Construction,
-  water: Droplet,
-  electricity: Zap,
-  streetlights: Lightbulb,
-  garbage: Trash2,
-  drainage_sewage: Waves,
-  public_infrastructure: Building,
-  parks_playgrounds: Trees,
-  health: HeartPulse,
-  education: GraduationCap,
-  government_schemes: Landmark,
-  traffic: TrafficCone,
+const ICONS: Record<string, SiteIcon> = {
+  roads: Road,
+  water: Tap,
+  electricity: Pylon,
+  streetlights: StreetLight,
+  garbage: WasteBin,
+  drainage_sewage: Drain,
+  public_infrastructure: Bridge,
+  parks_playgrounds: Park,
+  health: Health,
+  education: Education,
+  government_schemes: Scheme,
+  traffic: TrafficLight,
 };
 
 const MOBILE = "[6-9][0-9]{9}";
@@ -311,7 +311,7 @@ function SubmitForm({
 
   const upload = (camera: boolean) => (
     <label className="btn outlineBtn cursor-pointer">
-      {camera ? <Camera /> : <ImagePlus />}
+      {camera ? <Camera /> : <AddPhoto />}
       {camera ? t("Take photo", "ಫೋಟೋ ತೆಗೆಯಿರಿ") : t("Choose from gallery", "ಚಿತ್ರ ಆಯ್ಕೆಮಾಡಿ")}
       <input
         className="sr-only"
@@ -413,7 +413,7 @@ function SubmitForm({
       {step === 0 && (
         <div className="issueGrid">
           {categories.map((item) => {
-            const Icon = ICONS[item.slug] ?? MoreHorizontal;
+            const Icon = ICONS[item.slug] ?? OtherIssue;
             return (
               <button
                 key={item.id}
@@ -465,7 +465,7 @@ function SubmitForm({
           )}
           <Field {...field("address")} label={t("Location or ward", "ಸ್ಥಳ ಅಥವಾ ವಾರ್ಡ್")} />
           <button type="button" className="link" onClick={locate}>
-            <LocateFixed />
+            <Locate />
             {t("Use my location", "ನನ್ನ ಸ್ಥಳ ಬಳಸಿ")}
           </button>
           {values.latitude && (

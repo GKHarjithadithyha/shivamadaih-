@@ -1,12 +1,12 @@
 "use client";
 
-import { ArrowRight } from "lucide-react";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
 import { pick, type SitePost } from "@/modules/site/types";
 
 import { PhotoGrid } from "./gallery";
+import { ArrowRight } from "./icons";
 
 /** Paragraphs, "- " lists and **bold**, as typed in the admin editor. */
 export function Rich({ text }: { text: string }) {

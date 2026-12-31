@@ -1,10 +1,10 @@
 /*
- * The site's navigation: an ivory island that floats over every public page. The header keeps a
+ * The site's navigation: a white island that floats over every public page. The header keeps a
  * fixed height in the page, so the island can tighten on scroll without moving anything below it.
  */
 .siteHeader {
-  --nav-ink: #172839;
-  --nav-green: #14583c;
+  --nav-ink: var(--navy);
+  --nav-green: var(--green);
   --nav-emerald: #0b6b4b;
   --nav-tint: #0b6b4b14;
   --nav-ivory: #fffaf0;
@@ -13,6 +13,7 @@
   --tall: 64px;
   --short: 56px;
   --drop-in: 12px;
+  --nav-rem: 1rem;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -21,6 +22,12 @@
     max(16px, env(safe-area-inset-left));
   /* The page shows, and can be used, on either side of the island. */
   pointer-events: none;
+}
+/* The homepage's larger type (home.css) leaves the island as it is. */
+@media screen and (min-width: 1200px) {
+  html:has(.publicHome) .siteHeader {
+    --nav-rem: calc(1rem / 1.1);
+  }
 }
 .siteHeader:lang(kn) {
   --nav-font: "Nirmala UI", "Noto Sans Kannada", system-ui, sans-serif;
@@ -36,12 +43,15 @@
   height: var(--tall);
   margin-inline: auto;
   padding-inline: 18px 12px;
-  border: 1px solid var(--nav-rule);
+  border: 1px solid transparent;
   border-radius: 18px;
-  background: #fffaf0f0;
+  /* White inside; the second layer shows only under the clear border: saffron, white, green. */
+  background:
+    linear-gradient(#ffffff, #ffffff) padding-box,
+    linear-gradient(90deg, #e5a866, #f3d9bd 25%, #ffffff 50%, #c3dacb 75%, #7fae92) border-box;
   box-shadow: 0 6px 22px #17283914;
   color: var(--nav-ink);
-  font: 600 0.94rem/1.5 var(--nav-font);
+  font: 600 calc(0.94 * var(--nav-rem)) / 1.5 var(--nav-font);
   pointer-events: auto;
   backdrop-filter: blur(12px);
 }
@@ -60,37 +70,31 @@
   gap: 11px;
   min-width: 0;
   font:
-    700 1.16rem/1.25 Georgia,
-    var(--font-kn-serif),
+    400 calc(1.1875 * var(--nav-rem)) / 1.2 Georgia,
     serif;
-  letter-spacing: -0.01em;
+  color: #344452;
 }
+/* The Kannada serif is loaded in bold only. */
 .brand:lang(kn) {
+  font-family: var(--nav-font);
   line-height: 1.4;
-  letter-spacing: 0;
 }
-.brand > :is(img, span) {
+.brand > :is(img, svg) {
   flex: none;
-  width: 40px;
-  height: 40px;
+  width: 46px;
+  height: 46px;
+}
+/* The drawing's own empty margin: without it, the columns start and end where the space is measured. */
+.brand > svg {
+  margin-inline: -6px;
+}
+.brand > img {
   border-radius: 50%;
-}
-.brand > span {
-  display: grid;
-  place-items: center;
-  border: 2px solid var(--green);
-  border-top-color: var(--saffron);
-  border-left-color: var(--saffron);
-  background: white;
-}
-.brand svg {
-  width: 21px;
 }
 .brand em {
   display: block;
-  color: #51605e;
-  font: 500 0.76rem/1.4 var(--nav-font);
-  letter-spacing: 0;
+  color: #53645a;
+  font: 400 calc(0.75 * var(--nav-rem)) / 1.35 var(--nav-font);
 }
 .brand:hover {
   color: var(--nav-green);
@@ -140,7 +144,7 @@
   padding-inline: 13px;
   border-radius: 99px;
   color: #45524f;
-  font-size: 0.88rem;
+  font-size: calc(0.88 * var(--nav-rem));
 }
 .switch button:hover {
   color: var(--nav-green);
@@ -306,7 +310,7 @@
   }
 }
 
-/* Phones: the name, language choice and menu only. 67px keeps the home hero where it was. */
+/* Phones: the brand, language choice and menu only. 67px keeps the home hero where it was. */
 @media (max-width: 700px) {
   .siteHeader {
     --tall: 54px;
@@ -320,17 +324,44 @@
     padding-inline: 14px 4px;
     border-radius: 16px;
   }
-  .brand > :is(img, span),
+  .brand > :is(img, svg) {
+    width: clamp(32px, 9.7vw, 38px);
+    height: auto;
+  }
+  .brand > svg {
+    margin-inline: -5px;
+  }
   .brand em {
-    display: none;
+    font-size: 0.75rem;
   }
   .brand {
-    font-size: clamp(0.8rem, 4.2vw, 1.12rem);
+    gap: 8px;
+    font-size: clamp(0.8rem, 4.5vw, 1.1875rem);
     white-space: nowrap;
+  }
+  /* Kannada letters are wider. */
+  .brand:lang(kn) {
+    font-size: min(3.7vw, 1.1875rem);
   }
   .switch button {
     padding-inline: 10px;
     font-size: 0.82rem;
+  }
+}
+/* The narrowest phones: room for the emblem beside the name. */
+@media (max-width: 350px) {
+  .island {
+    padding-left: 10px;
+  }
+  .brand {
+    gap: 6px;
+    font-size: 0.84rem;
+  }
+  .brand em {
+    font-size: 0.7rem;
+  }
+  .switch button {
+    padding-inline: 7px;
   }
 }
 @media (max-height: 520px) and (orientation: landscape) {
@@ -353,27 +384,22 @@
 /* Another page is on its way and takes longer than a moment. */
 body:has(.pending) .island::after {
   position: absolute;
-  inset: auto 20px 0;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--saffron);
+  /* Over the border, and as round as the island, so the line follows its lower corners. */
+  inset: -1px;
+  border-radius: inherit;
+  background: linear-gradient(#ff9933, #ff9933) 0 100% / 90% 3px no-repeat;
   content: "";
-  transform: scaleX(0.9);
-  transform-origin: left;
+  pointer-events: none;
 }
 @keyframes pending {
   from {
-    transform: scaleX(0);
+    background-size: 0 3px;
   }
 }
 @keyframes islandCompact {
-  from {
-    background: #fffaf0cc;
-  }
   to {
     top: 7px;
     height: var(--short);
-    background: #fffaf0f5;
     box-shadow: 0 8px 26px #1728391f;
   }
 }

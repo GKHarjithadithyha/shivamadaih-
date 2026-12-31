@@ -1,24 +1,14 @@
 "use client";
 
-import {
-  ArrowRight,
-  CalendarDays,
-  ChevronLeft,
-  ChevronRight,
-  Images,
-  MapPin,
-  Pause,
-  Play,
-  X,
-  ZoomIn,
-} from "lucide-react";
 import Image from "next/image";
 import {
   type CSSProperties,
   type FocusEvent,
   type KeyboardEvent,
   type PointerEvent,
+  type ReactNode,
   type Ref,
+  type TouchEvent,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -35,7 +25,18 @@ import {
 import { PAGE, SITE_PATHS } from "@/modules/site/pages";
 import { pick, type SitePhoto, type SitePost } from "@/modules/site/types";
 
+import { SliderControls, ViewAll } from "./controls";
 import { rememberOrigin } from "./event-origin";
+import {
+  ArrowRight,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Close,
+  MapPin,
+  Photos,
+  ZoomIn,
+} from "./icons";
 import { SiteLink } from "./site-link";
 
 const FILTERS = [
@@ -284,7 +285,7 @@ export function Viewer({
           aria-label={kn ? "ಮುಚ್ಚಿ" : "Close"}
           onClick={() => (photo && hasOverview ? show(-1) : dialog.current?.close())}
         >
-          <X />
+          <Close />
         </button>
       </div>
       {photo ? (
@@ -398,8 +399,8 @@ export function PhotoGrid({
               sizes={
                 preview
                   ? position === 0
-                    ? "(max-width:480px) 92vw, (max-width:1350px) 57vw, 750px"
-                    : "(max-width:480px) 45vw, (max-width:1350px) 36vw, 490px"
+                    ? "(max-width:480px) 92vw, (max-width:1960px) 57vw, 1070px"
+                    : "(max-width:480px) 45vw, (max-width:1960px) 36vw, 690px"
                   : "(max-width:600px) 48vw, (max-width:950px) 32vw, 20vw"
               }
             />
@@ -413,9 +414,9 @@ export function PhotoGrid({
         ))}
       </div>
       {albumLink && (
-        <button className="homeTextLink homeAlbumLink" onClick={() => setView({ post, index: -1 })}>
-          {kn ? "ಚಿತ್ರಸಂಪುಟ ನೋಡಿ" : "View album"} ({count}) <ArrowRight size={16} aria-hidden />
-        </button>
+        <ViewAll onClick={() => setView({ post, index: -1 })}>
+          {kn ? "ಚಿತ್ರಸಂಪುಟ ನೋಡಿ" : "View album"} ({count})
+        </ViewAll>
       )}
       {view && (
         <Viewer
@@ -439,11 +440,14 @@ export function PhotoStrip({
   kn,
   heading = true,
   captions,
+  more,
 }: {
   album: SitePost;
   kn: boolean;
   heading?: boolean;
   captions?: Record<string, [string, string]>;
+  /** Link to the section page, on the same line as the arrows. */
+  more?: ReactNode;
 }) {
   const track = useRef<HTMLDivElement>(null);
   const hold = useRef(0);
@@ -559,14 +563,6 @@ export function PhotoStrip({
         {heading && <strong>{pick(album.title, kn)}</strong>}
         <PhotoCount count={allPhotos(album).length} kn={kn} />
       </div>
-      <div className="photoControls">
-        <button aria-label={kn ? "ಹಿಂದಿನ ಚಿತ್ರ" : "Previous photo"} onClick={() => move(-1)}>
-          <ChevronLeft size={18} />
-        </button>
-        <button aria-label={kn ? "ಮುಂದಿನ ಚಿತ್ರ" : "Next photo"} onClick={() => move(1)}>
-          <ChevronRight size={18} />
-        </button>
-      </div>
       <div
         ref={track}
         className="work-grid photoStrip"
@@ -586,6 +582,10 @@ export function PhotoStrip({
         {thumbnails(false)}
         {!reduced && thumbnails(true)}
       </div>
+      <div className="stripFoot">
+        {more}
+        <SliderControls step={move} kn={kn} />
+      </div>
       {view && (
         <Viewer
           view={{ ...view, post: album }}
@@ -599,128 +599,159 @@ export function PhotoStrip({
   );
 }
 
+/** Photographs repeated before the first and after the last, so both edges of the ribbon are filled. */
+const RIBBON_SPARE = 3;
+/** Pixels a second. */
+const RIBBON_SPEED = 28;
+
 /**
- * A scroll-snap track that moves on every three seconds while it is on screen. It waits while the
- * visitor touches it, points at it with a mouse or reads with the keyboard inside it.
+ * A ribbon of photographs that drifts to the left without an end while it is on screen, with one of
+ * them near the middle as the one on show. It slows to a stop while the visitor touches it, points
+ * at it with a mouse or reads with the keyboard in the section. `--pitch` (home.css) is the distance
+ * from one photograph to the next.
  *
  * `keys` names the slides in order. When the list changes while the page is open, the slide that
  * was on show stays on show, if it is still there.
  */
-function slideOffset(track: HTMLDivElement, index: number) {
-  return (track.children[index] as HTMLElement | undefined)?.offsetLeft ?? 0;
-}
-
-function useSlideshow(count: number, paused = false, keys?: readonly string[]) {
+function useRibbon(paused: boolean, keys: readonly string[]) {
+  const count = keys.length;
+  const signature = keys.join("\n");
   const frame = useRef<HTMLDivElement>(null);
-  const track = useRef<HTMLDivElement>(null);
+  const ribbon = useRef<HTMLDivElement>(null);
+  /** Where the ribbon is, its speed and where a step takes it, all counted in photographs. */
+  const place = useRef({ at: 0, speed: 0, goal: null as number | null, drift: false });
+  const shown = useRef(keys[0]);
+  const touch = useRef({ x: 0, y: 0 });
   const [current, setCurrent] = useState(0);
   const [seen, setSeen] = useState(false);
   const [held, setHeld] = useState(false);
+  const [pointed, setPointed] = useState(false);
   const [reading, setReading] = useState(false);
-  const [stopped, setStopped] = useState(false);
   const [reduced, setReduced] = useState(true);
-  const playing = seen && !held && !reading && !stopped && !reduced && !paused && count > 1;
-  const signature = keys?.join("\n");
-  const laidOut = useRef<string | undefined>(signature);
+  const moving = seen && !reduced && count > 1;
+  const drifting = moving && !held && !pointed && !reading && !paused;
 
-  // A new list (a fresh read of the site) keeps the slide on show, so a background refresh never
-  // sends the visitor back to the first one.
+  function draw() {
+    if (ribbon.current)
+      ribbon.current.style.transform = `translateX(calc(${-place.current.at} * var(--pitch)))`;
+  }
+
   useLayoutEffect(() => {
-    if (signature === undefined || signature === laidOut.current) return;
-    const before = (laidOut.current ?? "").split("\n");
-    const after = signature ? signature.split("\n") : [];
-    laidOut.current = signature;
-    // The slide on show has not moved (one further on left the list): leave the scroll alone, a
-    // jump now would cut across a transition that is still running.
-    if (after[current] === before[current]) return;
-    const index = after.indexOf(before[current] ?? "");
-    const target = index >= 0 ? index : Math.min(current, Math.max(after.length - 1, 0));
-    const el = track.current;
-    if (el) el.scrollLeft = slideOffset(el, target);
-    setCurrent(target);
+    const index = Math.max(signature.split("\n").indexOf(shown.current ?? ""), 0);
+    Object.assign(place.current, { at: index, goal: null });
+    draw();
+    setCurrent(index);
+  }, [signature]);
+
+  useEffect(() => {
+    shown.current = signature.split("\n")[current];
   }, [signature, current]);
 
   useEffect(() => {
-    const motion = matchMedia("(prefers-reduced-motion: reduce)");
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
     let onScreen = false;
     const sync = () => {
-      setReduced(motion.matches);
+      setReduced(preference.matches);
       setSeen(onScreen && !document.hidden);
     };
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        onScreen = entry?.isIntersecting ?? false;
-        sync();
-      },
-      { threshold: 0.4 },
-    );
+    const observer = new IntersectionObserver(([entry]) => {
+      onScreen = entry?.isIntersecting ?? false;
+      sync();
+    });
     if (frame.current) observer.observe(frame.current);
-    motion.addEventListener("change", sync);
+    preference.addEventListener("change", sync);
     document.addEventListener("visibilitychange", sync);
     return () => {
       observer.disconnect();
-      motion.removeEventListener("change", sync);
+      preference.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
     };
   }, []);
 
-  function show(index: number) {
-    const el = track.current;
-    el?.scrollTo({ left: slideOffset(el, index), behavior: reduced ? "instant" : "smooth" });
-  }
+  useEffect(() => {
+    place.current.drift = drifting;
+  }, [drifting]);
 
   useEffect(() => {
-    if (!playing) return;
-    const timer = setTimeout(() => {
-      const el = track.current;
-      // Keyboard users keep the slide they are on. The slide after the last is a copy of the first.
-      if (el && !frame.current?.querySelector(":focus-visible"))
-        el.scrollTo({ left: slideOffset(el, current + 1), behavior: "smooth" });
-    }, 3000);
-    return () => clearTimeout(timer);
-  }, [playing, current]);
+    if (!moving) return;
+    let request = 0;
+    let last = performance.now();
+    const tick = (now: number) => {
+      request = requestAnimationFrame(tick);
+      const seconds = Math.min(Math.max(now - last, 0), 50) / 1000;
+      last = now;
+      const to = place.current;
+      const [first, second] = (ribbon.current?.children ?? []) as unknown as HTMLElement[];
+      const pitch = first && second ? second.offsetLeft - first.offsetLeft : 0;
+      if (!pitch) return;
+      if (to.goal !== null) {
+        // A spring without overshoot: it takes over whatever speed the ribbon has.
+        to.speed += (36 * (to.goal - to.at) - 12 * to.speed) * seconds;
+      } else {
+        const speed = to.drift ? RIBBON_SPEED / pitch : 0;
+        to.speed += (speed - to.speed) * (1 - Math.exp(-4 * seconds));
+        if (!to.drift && Math.abs(to.speed) * pitch < 0.5) to.speed = 0;
+      }
+      to.at += to.speed * seconds;
+      if (to.goal !== null && Math.abs(to.goal - to.at) < 0.001) {
+        to.at = to.goal;
+        to.goal = null;
+      }
+      const round = to.at < 0 ? count : to.at >= count ? -count : 0;
+      to.at += round;
+      if (to.goal !== null) to.goal += round;
+      draw();
+      setCurrent(Math.round(to.at) % count);
+    };
+    request = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(request);
+  }, [moving, count]);
 
-  function onScroll() {
-    const el = track.current;
-    if (!el || !count) return;
-    if (count > 1 && el.scrollLeft >= slideOffset(el, count) - 1) {
-      el.scrollLeft = 0;
-      setCurrent(0);
-      return;
-    }
-    let nearest = 0;
-    for (let index = 1; index < count; index++) {
-      if (
-        Math.abs(slideOffset(el, index) - el.scrollLeft) <
-        Math.abs(slideOffset(el, nearest) - el.scrollLeft)
-      )
-        nearest = index;
-    }
-    setCurrent(nearest);
+  /** Moves smoothly to the photograph `direction` away, or brings the one on show into place with 0. */
+  function step(direction: number) {
+    if (count < 2) return;
+    const to = place.current;
+    to.goal = (to.goal ?? Math.round(to.at)) + direction;
+    if (!reduced) return;
+    to.at = (to.goal + count) % count;
+    to.goal = null;
+    draw();
+    setCurrent(to.at);
   }
-
-  const step = (direction: number) => show((current + direction + count) % count);
 
   return {
     frame,
-    track,
+    ribbon,
     current,
+    drifting,
     reduced,
-    stopped,
-    toggle: () => setStopped(!stopped),
     step,
-    trackEvents: {
-      onScroll,
-      onTouchStart: () => setHeld(true),
-      onTouchEnd: () => setHeld(false),
+    /** Swiping sideways moves the ribbon; swiping up and down still scrolls the page. */
+    ribbonEvents: {
+      onPointerEnter: (event: PointerEvent) => event.pointerType === "mouse" && setPointed(true),
+      onPointerLeave: () => setPointed(false),
+      onTouchStart: (event: TouchEvent) => {
+        const point = event.touches[0]!;
+        touch.current = { x: point.clientX, y: point.clientY };
+        setHeld(true);
+      },
+      onTouchEnd: (event: TouchEvent) => {
+        const point = event.changedTouches[0]!;
+        const x = point.clientX - touch.current.x;
+        setHeld(false);
+        if (Math.abs(x) > 40 && Math.abs(x) > Math.abs(point.clientY - touch.current.y))
+          step(x < 0 ? 1 : -1);
+      },
       onTouchCancel: () => setHeld(false),
     },
-    /** For the frame around the track: reading waits for the visitor, and arrow keys move on. */
+    /** For the whole section: reading with the keyboard waits, and arrow keys move on. */
     frameEvents: {
-      onPointerEnter: (event: PointerEvent) => event.pointerType === "mouse" && setReading(true),
-      onPointerLeave: (event: PointerEvent) => event.pointerType === "mouse" && setReading(false),
       // Only keyboard focus counts: a tap on a photograph also focuses it.
-      onFocus: (event: FocusEvent) => event.target.matches(":focus-visible") && setReading(true),
+      onFocus: (event: FocusEvent) => {
+        if (!event.target.matches(":focus-visible")) return;
+        setReading(true);
+        if (event.target.matches(".slide")) step(0);
+      },
       onBlur: () => setReading(false),
       onKeyDown: (event: KeyboardEvent) => {
         const direction = event.key === "ArrowRight" ? 1 : event.key === "ArrowLeft" ? -1 : 0;
@@ -733,52 +764,15 @@ function useSlideshow(count: number, paused = false, keys?: readonly string[]) {
   };
 }
 
-/** Progress line, previous, pause and next. */
-function SlideControls({
-  count,
-  current,
-  reduced,
-  stopped,
-  toggle,
-  step,
-  previous,
-  next,
-  kn,
-}: {
-  count: number;
-  current: number;
-  reduced: boolean;
-  stopped: boolean;
-  toggle: () => void;
-  step: (direction: number) => void;
-  previous: string;
-  next: string;
-  kn: boolean;
-}) {
-  const t = (en: string, knText: string) => (kn ? knText : en);
-  return (
-    <div className="showcaseControls">
-      <span className="showcaseProgress" aria-hidden>
-        <i style={{ width: `${100 / count}%`, transform: `translateX(${current * 100}%)` }} />
-      </span>
-      <button aria-label={previous} onClick={() => step(-1)}>
-        <ChevronLeft size={18} />
-      </button>
-      {!reduced && (
-        <button
-          aria-label={
-            stopped ? t("Play slideshow", "ಚಿತ್ರಸರಣಿ ಆರಂಭಿಸಿ") : t("Pause slideshow", "ಚಿತ್ರಸರಣಿ ನಿಲ್ಲಿಸಿ")
-          }
-          onClick={toggle}
-        >
-          {stopped ? <Play size={15} /> : <Pause size={15} />}
-        </button>
-      )}
-      <button aria-label={next} onClick={() => step(1)}>
-        <ChevronRight size={18} />
-      </button>
-    </div>
-  );
+/** Keeps a photograph that comes forward (home.css) inside the ribbon, also when it is at an edge. */
+function keepInside(event: PointerEvent<HTMLButtonElement>) {
+  const slide = event.currentTarget;
+  const edge = slide.parentElement!.parentElement!.getBoundingClientRect();
+  const box = slide.getBoundingClientRect();
+  const room = box.width * 0.095 + 14;
+  const nudge =
+    Math.max(edge.left + room - box.left, 0) + Math.min(edge.right - room - box.right, 0);
+  slide.style.setProperty("--nudge", `${nudge}px`);
 }
 
 /** Date or status, place, name, a short description and the link of an event, under its slide. */
@@ -793,7 +787,7 @@ function EventInfo({ event, kn }: { event: SiteEvent; kn: boolean }) {
         {/* A project shows its status here; its start date is on its card and its own page. */}
         {date && !event.status && (
           <span>
-            <CalendarDays size={15} aria-hidden />
+            <Calendar size={15} aria-hidden />
             <time dateTime={event.eventDate ?? undefined}>{date}</time>
           </span>
         )}
@@ -806,7 +800,7 @@ function EventInfo({ event, kn }: { event: SiteEvent; kn: boolean }) {
       </div>
       <strong className="eventTitle">{title}</strong>
       <div className="eventSummary">{pick(event.summary, kn)}</div>
-      {/* Not fetched ahead: a slide changes every three seconds, a page is read only when asked for. */}
+      {/* Not fetched ahead: a slide changes every few seconds, a page is read only when asked for. */}
       <SiteLink
         className="eventMore"
         href={eventHref(event, kn)}
@@ -867,8 +861,8 @@ export function FeaturedEntries({ events, kn }: { events: SiteEvent[]; kn: boole
 }
 
 /**
- * A home page section's photographs and events as one framed slideshow: one slide at a time,
- * moved every three seconds. Native scroll snapping handles both the controls and swiping.
+ * A home page section's photographs and events as one ribbon of equal frames that drifts slowly
+ * sideways.
  */
 export function Showcase({
   albums,
@@ -910,19 +904,57 @@ export function Showcase({
   const [broken, setBroken] = useState<ReadonlySet<string>>(new Set());
   const slides = slideItems(events, albums).filter((slide) => !broken.has(slide.key));
   const count = slides.length;
-  const widest = Math.max(1, ...slides.map(({ photo }) => photo.width / photo.height));
-  const { frame, track, current, reduced, stopped, toggle, step, trackEvents, frameEvents } =
-    useSlideshow(
-      count,
-      !!view,
-      slides.map((slide) => slide.key),
-    );
+  const track = useRef<HTMLDivElement>(null);
+  const { frame, ribbon, current, drifting, reduced, step, ribbonEvents, frameEvents } = useRibbon(
+    !!view,
+    slides.map((slide) => slide.key),
+  );
+  const ribbonOrder =
+    count > 1
+      ? Array.from(
+          { length: count + 2 * RIBBON_SPARE },
+          (_, position) => (position - RIBBON_SPARE + RIBBON_SPARE * count) % count,
+        )
+      : slides.map((_, index) => index);
   const onShow = slides[current];
   const event = onShow?.kind === "event" ? onShow.event : undefined;
   // With events, text under the photographs follows the slide. The text of an event stays in place,
   // hidden, while a bundled photograph is on show, so the section keeps its height.
   const placeholder = slides.find((slide) => slide.kind === "event")?.event;
   const live = events.length > 0;
+  const info = useRef<HTMLDivElement>(null);
+  const eventId = event?.id;
+
+  // Once, as the section is first scrolled to: the ribbon is uncovered from the bottom. The paused
+  // animation is what hides it, so without scripts it is simply there.
+  useEffect(() => {
+    const root = frame.current;
+    if (!root || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (root.getBoundingClientRect().top < innerHeight) return;
+    const reveal = track.current?.animate(
+      { clipPath: ["inset(100% 0 0)", "inset(0)"] },
+      { duration: 1000, easing: "cubic-bezier(0.22, 0.7, 0.2, 1)", fill: "backwards" },
+    );
+    reveal?.pause();
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        observer.disconnect();
+        reveal?.play();
+      },
+      { threshold: 0.3 },
+    );
+    observer.observe(root);
+    return () => {
+      observer.disconnect();
+      reveal?.cancel();
+    };
+  }, [frame]);
+
+  // The text under the photographs fades in with the slide it belongs to.
+  useEffect(() => {
+    if (!reduced) info.current?.animate({ opacity: [0, 1] }, { duration: 450, easing: "ease-out" });
+  }, [eventId, reduced]);
 
   return (
     <div
@@ -935,78 +967,76 @@ export function Showcase({
     >
       <h2 id={titleId}>{title}</h2>
       {count === 0 && <p className="projectEmpty">{empty}</p>}
-      <div
-        ref={track}
-        className="showcaseTrack"
-        style={{ "--widest-photo": widest } as React.CSSProperties}
-        {...trackEvents}
-      >
-        {[...slides, ...slides.slice(0, count > 1 ? 1 : 0)].map((slide, position) => {
-          const copy = position === count;
-          const ratio = slide.photo.width / slide.photo.height;
-          const style = { width: `min(100%, calc(var(--showcase-height) * ${ratio}))` };
-          if (slide.kind === "event") {
-            const alt = pick(slide.photo.alt, kn) || pick(slide.event.title, kn);
+      <div ref={track} className="showcaseTrack" {...ribbonEvents}>
+        <div ref={ribbon} className="ribbon" data-drifting={drifting || undefined}>
+          {ribbonOrder.map((index, position) => {
+            const slide = slides[index]!;
+            const copy = count > 1 && (position < RIBBON_SPARE || position >= RIBBON_SPARE + count);
+            // The frames are 4:3; a wider photograph is cropped, so it is needed larger.
+            const key = copy ? `copy ${position}` : slide.key;
+            const wide = Math.max(1, slide.photo.width / slide.photo.height / (4 / 3));
+            const common = {
+              className: "slide",
+              // A copy floats like its original, so the ribbon looks the same where it starts over.
+              style: { "--phase": index } as CSSProperties,
+              "aria-hidden": copy || undefined,
+              tabIndex: !copy && index === current ? 0 : -1,
+              onPointerEnter: keepInside,
+            };
+            const sizes = `(max-width: 840px) ${Math.round(215 * wide)}px, ${Math.round(440 * wide)}px`;
+            if (slide.kind === "event") {
+              const alt = pick(slide.photo.alt, kn) || pick(slide.event.title, kn);
+              return (
+                <button
+                  key={key}
+                  {...common}
+                  onClick={() => setView({ post: coverPost(slide.event), index: 0 })}
+                >
+                  <span className="ribbonFrame">
+                    <Image
+                      src={slide.photo.url}
+                      alt={alt}
+                      fill
+                      sizes={sizes}
+                      onError={() => setBroken((old) => new Set(old).add(slide.key))}
+                    />
+                  </span>
+                </button>
+              );
+            }
+            const { album, photo } = slide;
+            const bundledName = t(...(captions?.[photo.url] ?? ["", ""]));
+            const name =
+              pick(photo.alt, kn) || (untitled.has(album.id) ? bundledName : pick(album.title, kn));
+            const place = pick(photo.location, kn);
             return (
               <button
-                key={(copy ? "copy:" : "") + slide.key}
-                className="slide"
-                style={style}
-                aria-hidden={copy || undefined}
-                tabIndex={position === current ? 0 : -1}
-                onClick={() => setView({ post: coverPost(slide.event), index: 0 })}
+                key={key}
+                {...common}
+                onClick={() => setView({ post: album, index: slide.index })}
               >
-                <Image
-                  src={slide.photo.url}
-                  alt={alt}
-                  fill
-                  sizes="(max-width: 740px) 92vw, (max-width: 1300px) 55vw, 690px"
-                  loading={position === 0 ? "eager" : "lazy"}
-                  onError={() => setBroken((old) => new Set(old).add(slide.key))}
-                />
+                <span className="ribbonFrame">
+                  <Image
+                    src={photo.url}
+                    alt={photoAlt(photo, album, slide.index, kn)}
+                    fill
+                    sizes={sizes}
+                  />
+                  {(name || place) && (
+                    <span className="slideCaption">
+                      {name && <strong>{name}</strong>}
+                      <Place photo={photo} kn={kn} />
+                    </span>
+                  )}
+                </span>
               </button>
             );
-          }
-          const { album, photo, index } = slide;
-          const bundledName = t(...(captions?.[photo.url] ?? ["", ""]));
-          const name =
-            pick(photo.alt, kn) || (untitled.has(album.id) ? bundledName : pick(album.title, kn));
-          const place = pick(photo.location, kn);
-          return (
-            <button
-              key={(copy ? "copy:" : "") + photo.url}
-              className="slide"
-              style={style}
-              aria-hidden={copy || undefined}
-              tabIndex={position === current ? 0 : -1}
-              onClick={() => setView({ post: album, index })}
-            >
-              <Image
-                src={photo.url}
-                alt={photoAlt(photo, album, index, kn)}
-                fill
-                sizes="(max-width: 740px) 92vw, (max-width: 1300px) 55vw, 690px"
-                loading={position === 0 ? "eager" : "lazy"}
-              />
-              {(name || place) && (
-                <span className="slideCaption">
-                  {name && <strong>{name}</strong>}
-                  <Place photo={photo} kn={kn} />
-                </span>
-              )}
-            </button>
-          );
-        })}
+          })}
+        </div>
       </div>
-      {count > 1 && (
-        <SlideControls
-          {...{ count, current, reduced, stopped, toggle, step, kn }}
-          previous={t("Previous photo", "ಹಿಂದಿನ ಚಿತ್ರ")}
-          next={t("Next photo", "ಮುಂದಿನ ಚಿತ್ರ")}
-        />
-      )}
+      {count > 1 && <SliderControls step={step} kn={kn} />}
       {placeholder ? (
-        <div className="slideInfo">
+        <div ref={info} className="slideInfo">
           <div className="eventInfo" data-off={event ? undefined : ""}>
             <EventInfo event={event ?? placeholder} kn={kn} />
           </div>
@@ -1015,9 +1045,7 @@ export function Showcase({
       ) : (
         <p>{about}</p>
       )}
-      <SiteLink className="link" href={href}>
-        {more} <ArrowRight size={16} />
-      </SiteLink>
+      <ViewAll href={href}>{more}</ViewAll>
       {view && (
         <Viewer
           view={view}
@@ -1080,7 +1108,7 @@ export function AlbumCard({
         <p className="albumFacts">
           {date && (
             <span>
-              <CalendarDays size={15} aria-hidden />
+              <Calendar size={15} aria-hidden />
               <time dateTime={post.eventDate ?? undefined}>{date}</time>
             </span>
           )}
@@ -1129,7 +1157,7 @@ export function Gallery({ posts, kn }: { posts: SitePost[]; kn: boolean }) {
       </div>
       {albums.length === 0 && (
         <p className="empty">
-          <Images />
+          <Photos />
           {t("No published entries match this selection.", "ಈ ಆಯ್ಕೆಗೆ ಯಾವುದೇ ಪ್ರಕಟಿತ ದಾಖಲೆಗಳಿಲ್ಲ.")}
         </p>
       )}
